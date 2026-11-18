@@ -1,4 +1,4 @@
-import type { GuardContext, GuardRule } from "./context.ts";
+import { listDir, type GuardContext, type GuardRule } from "./context.ts";
 
 /**
  * Pages parses `public/_headers`, `public/_redirects` and `public/_routes.json` itself at deploy time; Vite only copies
@@ -107,6 +107,14 @@ function assertPagesRedirects(source: string, apiPrefix: string): void {
     if (from === apiPrefix || from.startsWith(`${apiPrefix}/`) || from.startsWith(`${apiPrefix}*`)) {
       throw new Error(`public/_redirects: "${from}" would answer an API URL with the SPA shell`);
     }
+    // A catch-all answers a path no asset matched with the 200 HTML shell, and `_headers` keeps that body immutable for a
+    // year under `/assets/<hash>.js`, where the next load reads HTML as a module script.
+    if (from === "/*") {
+      throw new Error(
+        `public/_redirects: "${text}" answers every path with the SPA shell, including a missing asset - Pages' own ` +
+          "fallback plus public/assets/404.html are what split those two apart",
+      );
+    }
     if (code !== undefined && !/^[1-9]\d\d$/.test(code)) {
       throw new Error(`public/_redirects: "${text}" has status "${code}", expected a three-digit code`);
     }
@@ -122,18 +130,44 @@ function assertPagesRedirects(source: string, apiPrefix: string): void {
 }
 
 /**
- * The three files Cloudflare Pages parses at deploy time: `_headers` may not carry a security or policy header,
- * `_routes.json` may only invoke a Function under the API prefix, `_redirects` may not answer an API URL with the SPA
- * shell. `apiPrefix` is passed in so this rule stays a pure function of the bytes handed in.
+ * Pages serves its implicit SPA fallback - the shell for any path that matches no file - only while `public/404.html`
+ * is absent; a `404.html` is answered instead, and the closest one above the request path wins. `public/assets/404.html`
+ * is therefore the one that turns a missing `/assets/<hash>.js` into a real 404, and a top-level `404.html` would trade
+ * every deep link for that.
+ */
+function assertSpaFallback(ctx: GuardContext): void {
+  const publicFiles = listDir(ctx.rootDir, "public").map((entry) => entry.name);
+  if (publicFiles.includes("404.html")) {
+    throw new Error(
+      "public/404.html: a top-level 404.html switches Pages' SPA fallback off, so every deep link answers 404 - the " +
+        "asset boundary belongs in public/assets/404.html",
+    );
+  }
+  const assetFiles = listDir(ctx.rootDir, "public/assets").map((entry) => entry.name);
+  if (!assetFiles.includes("404.html")) {
+    throw new Error(
+      "public/assets/404.html: missing, so a request for a file under /assets/ that the deployment no longer holds is " +
+        "answered with the 200 HTML shell and cached immutable for a year",
+    );
+  }
+}
+
+/**
+ * The files Cloudflare Pages parses at deploy time, plus the 404 placement its SPA fallback depends on: `_headers` may
+ * not carry a security or policy header, `_routes.json` may only invoke a Function under the API prefix, `_redirects`
+ * may not answer an API URL - or a path no asset matched - with the SPA shell. `apiPrefix` is passed in so this rule
+ * stays a pure function of the bytes handed in.
  */
 export function pagesRule(apiPrefix: string): GuardRule {
   return {
     id: "pages",
     watches: ["public/_headers", "public/_routes.json", "public/_redirects"],
+    watchesPrefix: "public/",
     run(ctx: GuardContext) {
       assertPagesHeaders(ctx.readText("public/_headers"));
       assertPagesRoutes(ctx.readText("public/_routes.json"), apiPrefix);
       assertPagesRedirects(ctx.readText("public/_redirects"), apiPrefix);
+      assertSpaFallback(ctx);
     },
   };
 }

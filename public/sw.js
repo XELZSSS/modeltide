@@ -48,6 +48,13 @@ function isImmutableAsset(pathname) {
   return pathname.startsWith("/assets/");
 }
 
+/** A 200 answer is not proof of a file: Pages answers a path no asset matched with the SPA shell, and an HTML body kept
+ * under an asset URL is read as a module script on the next load, forever, because `/assets/*` entries are immutable. */
+function storable(res) {
+  if (!res || !res.ok) return false;
+  return !(res.headers.get("content-type") || "").includes("html");
+}
+
 async function handleNavigation(event) {
   try {
     return await fetch(event.request);
@@ -62,10 +69,13 @@ async function handleAsset(event) {
   const { request } = event;
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request);
-  if (cached) return cached;
+  // An entry a previous deploy stored as HTML is dropped rather than served: that is the stale copy a reader cannot
+  // clear from the page itself.
+  if (cached && storable(cached)) return cached;
+  if (cached) await cache.delete(request);
   try {
     const res = await fetch(request);
-    if (res && res.ok) event.waitUntil(cache.put(request, res.clone()).catch(() => {}));
+    if (storable(res)) event.waitUntil(cache.put(request, res.clone()).catch(() => {}));
     return res;
   } catch {
     return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });
@@ -97,7 +107,7 @@ async function handleOther(event) {
   const cache = await caches.open(CACHE_NAME);
   try {
     const res = await fetch(request);
-    if (res && res.ok) event.waitUntil(writeAndTrim(cache, request, res.clone()));
+    if (storable(res)) event.waitUntil(writeAndTrim(cache, request, res.clone()));
     return res;
   } catch {
     const cached = await cache.match(request);

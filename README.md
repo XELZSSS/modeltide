@@ -28,7 +28,7 @@
 
 ## 架构
 
-- **前端**：Vite SPA，静态产物在 `dist`，由 `public/_redirects` 做 SPA 回退
+- **前端**：Vite SPA，静态产物在 `dist`，SPA 回退与缺失资源的 404 都由 Cloudflare Pages 自身处理
 - **API**：`/api/*` 运行为 Pages Functions（`functions/api/`），结果缓存于 KV / 内存
 
 ### 数据来源

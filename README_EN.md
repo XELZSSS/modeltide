@@ -28,7 +28,7 @@
 
 ## Architecture
 
-- **Frontend**: Vite SPA, static output in `dist`, SPA fallback via `public/_redirects`
+- **Frontend**: Vite SPA, static output in `dist`, with the SPA fallback and missing-asset 404s handled by Cloudflare Pages itself
 - **API**: `/api/*` runs as Pages Functions (`functions/api/`), cached in KV / memory
 
 ### Data sources

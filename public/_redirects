@@ -1,3 +1,8 @@
-# Cloudflare Pages: Functions (/api/*) run before redirects, so the SPA
-# fallback below does not swallow API responses.
-/* /index.html 200
+# Cloudflare Pages: Functions (/api/*) run before redirects, so nothing here can answer an API URL.
+#
+# This file deliberately carries no rule. A SPA fallback here (`/* /index.html 200`, which is the usual advice) also
+# answers a path no asset matched, so a stale or not-yet-replicated `/assets/<hash>.js` came back as the 200 HTML shell,
+# and the `/assets/*` rule in `_headers` stored that HTML immutable for a year: the browser kept HTML where a module
+# script was expected and only a hard reload could clear it. Pages' own fallback is the one that stops at the asset
+# boundary - it serves the shell for a route that matches no file, and `public/assets/404.html` answers a missing asset
+# under `/assets/` with a real 404. Both halves are pinned by build/guards/pages.ts.
