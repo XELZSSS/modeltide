@@ -4,7 +4,16 @@ import { useTranslation } from "@/client/i18n";
 import type { TranslationKey } from "@/shared/i18n";
 import type { ArtificialAnalysisModel } from "@/shared/types";
 import type { BenchmarkKey } from "@/shared/config";
-import { formatBoolean, formatDate, formatScore, formatSpeed, formatTokens, orNA, titleCase } from "@/shared/utils";
+import {
+  formatBoolean,
+  formatDate,
+  formatDurationMs,
+  formatScore,
+  formatSpeed,
+  formatTokens,
+  orNA,
+  titleCase,
+} from "@/shared/utils";
 import { getOutputSpeed } from "@/shared/utils/models";
 import StatGrid from "@/client/components/layout/stat-grid.vue";
 import InfoGrid from "@/client/components/layout/info-grid.vue";
@@ -63,6 +72,12 @@ const scoreStats = computed<[TranslationKey, string][]>(() => [
         <InfoRow v-if="model.size_class" :label="t('sizeClass')">{{ titleCase(model.size_class) }}</InfoRow>
         <InfoRow v-if="model.context_window_tokens != null" :label="t('contextWindow')">
           {{ formatTokens(model.context_window_tokens, t) }}
+        </InfoRow>
+        <InfoRow v-if="model.speed?.time_to_first_token != null" :label="t('timeToFirstToken')">
+          {{ formatDurationMs(model.speed.time_to_first_token * 1000, t) }}
+        </InfoRow>
+        <InfoRow v-if="model.speed?.time_to_first_answer_token != null" :label="t('timeToFirstAnswerToken')">
+          {{ formatDurationMs(model.speed.time_to_first_answer_token * 1000, t) }}
         </InfoRow>
         <InfoRow :label="t('slug')">{{ model.slug }}</InfoRow>
       </InfoCard>

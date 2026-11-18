@@ -57,10 +57,16 @@ function pricingOf(m: AaRow): ModelPricing | null {
   return { input, output, cacheHit, cacheWrite };
 }
 
-/** The median output speed the row publishes, or `null` when it publishes none. */
 function speedOf(m: AaRow): ArtificialAnalysisModel["speed"] {
   const speed = numCoerce(m.outputSpeed);
-  return speed == null ? null : { median_output_speed: speed };
+  const timeToFirstToken = numCoerce(m.timeToFirstToken);
+  const timeToFirstAnswerToken = numCoerce(m.timeToFirstAnswerToken);
+  if (speed == null && timeToFirstToken == null && timeToFirstAnswerToken == null) return null;
+  return {
+    median_output_speed: speed,
+    time_to_first_token: timeToFirstToken,
+    time_to_first_answer_token: timeToFirstAnswerToken,
+  };
 }
 
 function modalitiesOf(m: AaRow): ModelModalities {
@@ -72,7 +78,7 @@ export function compact(m: AaRow, warn?: RatioWarn): ArtificialAnalysisModel {
   const creator = creatorOf(m);
   return {
     id: str(m.id) || str(m.slug),
-    slug: str(m.slug),
+    slug: str(m.pageSlug),
     name: str(m.name),
     short_name: strOr(m.shortName) ?? null,
     model_creators: creator.name ? { name: creator.name, color: creator.color || null } : null,

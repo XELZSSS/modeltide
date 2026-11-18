@@ -8,8 +8,6 @@ import PartialNotice from "@/client/components/feedback/partial-notice.vue";
 import { useTranslation } from "@/client/i18n";
 import { useSuspenseClosedReleasesState } from "@/client/api/view-models";
 import { useMalformedGuard } from "@/client/hooks/use-malformed-guard";
-import { useRouteSearchTerm } from "@/client/hooks/use-route-search-term";
-import { filterByTerm } from "@/client/search/match";
 import { FOCUS_RING } from "@/client/components/ui/interactive-classes";
 import { formatDate, safeHref } from "@/shared/utils";
 import {
@@ -27,12 +25,6 @@ const state = await useSuspenseClosedReleasesState();
 useMalformedGuard(() => state.value.malformed, "closedReleases");
 
 const rows = computed(() => buildClosedReleaseRows(state.value.items));
-
-const { term } = useRouteSearchTerm();
-
-// What the table below actually shows: `data-table` filters by the same route term, so counting the whole feed read as a
-// lie the moment a search narrowed the list ("1,204 events" over three rows).
-const visibleRows = computed(() => filterByTerm(rows.value, term.value, getReleaseSearchFields));
 
 const dateLabels = computed(() => {
   const labels = new Map<string, string>();
@@ -92,7 +84,6 @@ const getRowName = (row: ReleaseRow) => row.name;
 
 <template>
   <div class="flex flex-col gap-4">
-    <span class="ui-meta tabular-nums">{{ translate("events", { count: visibleRows.length }) }}</span>
     <PartialNotice v-if="state.partial" />
     <SearchableDataTable
       :data="rows"
@@ -102,6 +93,10 @@ const getRowName = (row: ReleaseRow) => row.name;
       :get-row-name="getRowName"
       :get-search-fields="getReleaseSearchFields"
       :render-expanded-row="renderExpandedRow"
-    />
+    >
+      <template #summary="{ count }">
+        <span class="ui-meta tabular-nums">{{ translate("events", { count }) }}</span>
+      </template>
+    </SearchableDataTable>
   </div>
 </template>

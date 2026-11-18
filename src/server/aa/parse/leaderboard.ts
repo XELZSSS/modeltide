@@ -62,6 +62,7 @@ function normalizeRow(
   const normalized: AaRow = {
     slug,
     name,
+    pageSlug: releaseSlug,
     isReasoning: row.isReasoning,
     isOpenWeights: row.isOpenWeights,
     creator: { name: str(row.modelCreatorName), color: str(row.modelCreatorColor) },
@@ -77,6 +78,8 @@ function normalizeRow(
     cacheHitPrice: row.cacheHitPrice,
     cacheWritePrice: row.cacheWritePrice,
     outputSpeed: row.outputSpeed,
+    timeToFirstToken: row.timeToFirstToken,
+    timeToFirstAnswerToken: row.timeToFirstAnswerToken,
     contextWindowTokens: row.contextWindowTokens,
   };
   const shortName = text(row.shortName);

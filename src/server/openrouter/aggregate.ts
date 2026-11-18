@@ -38,15 +38,14 @@ function changeToPercent(value: unknown): number | null {
 
 export type PricingLookup = Lookup<PricingEntry>;
 
-/**
- * The key forms of the group being resolved, reused across every lookup a refresh makes. Safe as module state: both
- * resolvers run synchronously inside `mapModels`.
- */
-const candidateKeys = new Set<string>();
+function modelKeys(id: string, variantKey: string | undefined): Set<string> {
+  const keys = new Set<string>();
+  fillModelKeys(keys, [variantKey, id]);
+  return keys;
+}
 
 function resolvePricing(pricing: PricingLookup, id: string, variantKey: string | undefined): PricingEntry | undefined {
-  fillModelKeys(candidateKeys, [variantKey, id]);
-  for (const key of candidateKeys) {
+  for (const key of modelKeys(id, variantKey)) {
     const hit = lookupHit(pricing, key);
     if (hit) return hit;
   }
@@ -62,8 +61,7 @@ export type MetaLookup = Lookup<OrMetaEntry>;
 
 export function resolveExpiry(meta: MetaLookup | undefined, id: string, variantKey: string | undefined): string | null {
   if (!meta) return null;
-  fillModelKeys(candidateKeys, [variantKey, id]);
-  for (const key of candidateKeys) {
+  for (const key of modelKeys(id, variantKey)) {
     const hit = lookupHit(meta, key);
     if (hit?.expiresAt) return hit.expiresAt;
   }

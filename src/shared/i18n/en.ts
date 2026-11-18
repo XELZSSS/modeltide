@@ -22,6 +22,8 @@ export const en = {
   compareLimitTwo: "You can compare at most 2 models.",
   pickModels: "Pick models from the rankings",
   outputSpeed: "Output Speed",
+  timeToFirstToken: "Time to First Token",
+  timeToFirstAnswerToken: "Time to First Answer Token",
   hallucinationRate: "Hallucination Rate",
   accuracy: "Accuracy",
   attemptRate: "Attempt Rate",

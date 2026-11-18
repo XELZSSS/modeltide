@@ -15,6 +15,8 @@ export interface ModelPricing {
 
 interface ModelSpeed {
   median_output_speed: number | null;
+  time_to_first_token: number | null;
+  time_to_first_answer_token: number | null;
 }
 
 /**
@@ -40,6 +42,7 @@ export interface ModelModalities {
 
 export interface ArtificialAnalysisModel {
   id: string;
+  /** The slug AA serves this model's page at (its release family, e.g. `claude-fable-5-2`); `id` stays the row's own identity. */
   slug: string;
   name: string;
   short_name: string | null;

@@ -1,23 +1,13 @@
 import type { TranslationKey } from "@/shared/i18n";
-import { SOURCES } from "./sources";
 import { SITE_URLS } from "@/shared/config/sites";
+import { RANKING_TABS, type RankingTabId } from "./tab-ids";
+import { SOURCES } from "./sources";
+
+export { RANKING_TABS, type RankingTabId };
 
 // Both names describe the URL shape `src/client/router/paths.ts` owns, and are re-exported here because the tab hooks
 // that read them live next to the tab configuration rather than next to the router.
 export { TAB_PARAM, VIEW_PARAM } from "@/client/router/paths";
-
-export const RANKING_TABS = [
-  "modelRankings",
-  "openRouterRankings",
-  "openSourceRankings",
-  "hallucinationRankings",
-  "decisionRankings",
-  "cursorBenchRankings",
-  "codingAgentRankings",
-  "providerCompare",
-] as const;
-
-export type RankingTabId = (typeof RANKING_TABS)[number];
 
 export const DEFAULT_RANKING_TAB: RankingTabId = RANKING_TABS[0];
 

@@ -24,6 +24,8 @@ export const zh = {
   compareLimitTwo: "最多只能选择 2 个模型进行对比。",
   pickModels: "去排行榜挑选模型",
   outputSpeed: "输出速度",
+  timeToFirstToken: "首 Token 延迟",
+  timeToFirstAnswerToken: "首个回答 Token 延迟",
   hallucinationRate: "幻觉率",
   accuracy: "准确率",
   attemptRate: "尝试回答率",

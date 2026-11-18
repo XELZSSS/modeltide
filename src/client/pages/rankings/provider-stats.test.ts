@@ -5,7 +5,10 @@ import { useProviderStats } from "./provider-stats";
 const model = (creator: string, speed: number | null) =>
   aaModel({
     model_creators: { name: creator, color: null },
-    speed: speed == null ? null : { median_output_speed: speed },
+    speed:
+      speed == null
+        ? null
+        : { median_output_speed: speed, time_to_first_token: null, time_to_first_answer_token: null },
   });
 const models = [
   model("OpenAI", 100),

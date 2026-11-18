@@ -23,7 +23,6 @@ const ENRICH_BASE_FIELDS: readonly (keyof AaRow)[] = [
   "price1mInputTokens",
   "price1mOutputTokens",
   "cacheHitPrice",
-  "cacheWritePrice",
   "creator",
 ];
 
@@ -37,6 +36,7 @@ export const MODELS_PATH_FIELDS: readonly (keyof AaRow)[] = [
 export const OMNISCIENCE_PATH_FIELDS: readonly (keyof AaRow)[] = [
   ...ENRICH_BASE_FIELDS,
   "outputSpeed",
+  "cacheWritePrice",
   "omniscienceBreakdown",
   ...omniscienceBenchmarkWireNames,
   ...OMNISCIENCE_MODALITY_WIRE_NAMES,

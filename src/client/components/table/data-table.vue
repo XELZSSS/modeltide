@@ -28,7 +28,10 @@ const props = defineProps<
   }
 >();
 
-defineSlots<{ expandedRow?: (props: { row: T }) => VNodeChild }>();
+defineSlots<{
+  expandedRow?: (props: { row: T }) => VNodeChild;
+  summary?: (props: { count: number }) => VNodeChild;
+}>();
 
 const slots = useSlots();
 const isMobile = useDevice();
@@ -87,6 +90,7 @@ function handlePageChange(next: number): void {
 
 <template>
   <div class="flex min-w-0 flex-col gap-4">
+    <slot name="summary" :count="dedupedData.length" />
     <EmptyState v-if="dedupedData.length === 0" :message="emptyMessage">
       <template v-if="foldedTerm !== ''" #action>
         <Button variant="outline" size="sm" @click="setTerm('')">{{ t("clear") }}</Button>

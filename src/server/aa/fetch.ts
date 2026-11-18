@@ -30,7 +30,18 @@ function parseEnrich(spec: EnrichSpec, body: string): AaRow[] {
     throw new UpstreamError(`${spec.label} enrichment parse failed: ${parsed.error}`, { retryable: true });
   }
   // The projection runs on every row before anything reads them, so a row that is not an object is a parse failure here.
-  return parsed.data.map(projectFields(spec.fields));
+  return parsed.data.map(projectFields(spec.fields)).map(keyByModelId);
+}
+
+/**
+ * The enrichment pages name a row's release family in `slug` and its own identity in `id`; `mergeBySlug` keys catalog
+ * rows on the identity, so the id becomes the key and the family slug travels beside it as `pageSlug`.
+ */
+function keyByModelId(row: AaRow): AaRow {
+  const pageSlug = row.slug;
+  row.slug = row.id;
+  row.pageSlug = pageSlug;
+  return row;
 }
 
 /**

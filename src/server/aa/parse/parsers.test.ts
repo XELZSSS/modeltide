@@ -22,7 +22,8 @@ function unwrap<T>(res: { ok: true; data: T } | { ok: false; error: string }): T
 function rawModel(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     id: "m1",
-    slug: "gpt-6-1-sol",
+    slug: "m1",
+    pageSlug: "gpt-6-1-sol",
     name: "GPT-6.1 Sol (Max)",
     intelligenceIndex: 80,
     isOpenWeights: false,
@@ -293,6 +294,8 @@ describe("parseLeaderboardModels", () => {
     cacheHitPrice: 0.2,
     cacheWritePrice: 5,
     outputSpeed: 146.5,
+    timeToFirstToken: 3.2,
+    timeToFirstAnswerToken: 8.4,
     // The leaderboard files benchmarks under `scores`, keyed by the upstream's kebab-case evaluation names. Reading
     // the camelCase fields off the row dropped every benchmark for the models the enrichment pages do not cover.
     scores: {
@@ -313,7 +316,7 @@ describe("parseLeaderboardModels", () => {
     const first = rows[0]!;
     expect(compact(first)).toMatchObject({
       id: "claude-opus-5-5-high-id",
-      slug: "claude-opus-5-5-high-id",
+      slug: "claude-opus-5-5",
       name: "Claude Opus 5.5 (High)",
       short_name: "Opus 5.5 (high)",
       model_creators: { name: "Anthropic", color: "#cc785c" },
@@ -323,7 +326,7 @@ describe("parseLeaderboardModels", () => {
       size_class: "large",
       is_reasoning: true,
       pricing: { input: 4, output: 20, cacheHit: 0.2, cacheWrite: 5 },
-      speed: { median_output_speed: 146.5 },
+      speed: { median_output_speed: 146.5, time_to_first_token: 3.2, time_to_first_answer_token: 8.4 },
     });
     expect(compact(first).benchmarks).toMatchObject({ terminalbench_v2_1: 0.6, gpqa: 0.83 });
     // The leaderboard files the same Elo under `gdpval-aa-normalized`; the public field keeps it as an absolute score.
@@ -335,9 +338,13 @@ describe("parseLeaderboardModels", () => {
     expect(total?.omniscience).toBe(46.4);
   });
 
-  it("reads the output speed AA sends", () => {
+  it("reads the output speed and the two latency figures AA sends", () => {
     const rows = unwrap(parseLeaderboardModels(leaderboardBody()));
-    expect(compact(rows[0]!).speed).toEqual({ median_output_speed: 146.5 });
+    expect(compact(rows[0]!).speed).toEqual({
+      median_output_speed: 146.5,
+      time_to_first_token: 3.2,
+      time_to_first_answer_token: 8.4,
+    });
   });
 
   it("drops deprecated rows and rows without a usable identity", () => {
@@ -415,14 +422,13 @@ describe("toClosedReleases", () => {
       "DeepSeek V4.1 Flash 1017 (Max)",
       "DeepSeek V4.1 Flash 1017 (Non-reasoning)",
     ]);
-    // The row is its model page: AA serves `claude-opus-5-5-high`, and a release slug only coincides with a page for some
-    // releases.
+    // The row links to its release family: AA serves `claude-opus-5-5`, and a variant effort has no page of its own.
     const claude = entries.find((e) => e.id === "claude-opus-5-5-high")!;
     expect(claude).toMatchObject({
       model: "Claude Opus 5.5 (High)",
       provider: "Anthropic",
       releaseDate: "2026-09-21",
-      link: "https://artificialanalysis.ai/models/claude-opus-5-5-high",
+      link: "https://artificialanalysis.ai/models/claude-opus-5-5",
     });
   });
 });

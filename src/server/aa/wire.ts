@@ -38,6 +38,8 @@ export interface AaLeaderboardRow {
   cacheWritePrice?: unknown;
   /** The median output speed, which AA spells `outputSpeed` on every page that carries it. */
   outputSpeed?: unknown;
+  timeToFirstToken?: unknown;
+  timeToFirstAnswerToken?: unknown;
   contextWindowTokens?: unknown;
   scores?: unknown;
 }
@@ -75,7 +77,6 @@ export interface AaChangelogRow {
 /** The release object AA now nests on each `initialModels` row. */
 export interface AaModelRelease {
   slug?: unknown;
-  name?: unknown;
 }
 
 /** One entry of the leaderboard body's `releases` array: the release family a model belongs to. */
@@ -184,6 +185,9 @@ interface AaRowFields {
   cacheHitPrice?: unknown;
   cacheWritePrice?: unknown;
   outputSpeed?: unknown;
+  timeToFirstToken?: unknown;
+  timeToFirstAnswerToken?: unknown;
+  pageSlug?: unknown;
   omniscience?: unknown;
   omniscienceBreakdown?: unknown;
   omniscienceHallucinationRate?: unknown;
