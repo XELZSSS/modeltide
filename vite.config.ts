@@ -30,5 +30,5 @@ export default defineConfig({
     outDir: CLIENT_OUT_DIR_NAME,
   },
   // The API answers same-origin GET/HEAD only and ships no CORS headers, so keep vite's dev CORS layer off too.
-  server: { cors: false },
+  server: { cors: false, host: "127.0.0.1" },
 });

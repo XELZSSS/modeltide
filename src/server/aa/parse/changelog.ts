@@ -2,14 +2,39 @@ import { text } from "@/server/formats/scalars";
 import { isUnsuitableContent } from "@/server/formats/content-guards";
 import { mapRows } from "@/server/formats/parse-rows";
 import { MAX_SCAN_CHARS } from "@/server/formats/limits";
-import type { AaChangelogRow, ChangelogModel } from "../wire";
-import { rowArrays, scanReleaseIndex, type ReleaseInfo } from "./release-index";
+import type { AaChangelogRow, AaModelRelease, ChangelogModel } from "../wire";
+import { scanReleaseIndex, type ReleaseInfo } from "./release-index";
 import { parseFail, parseOk, type ParseResult } from "@/server/formats/parse-result";
 
 const CHANGELOG_FIELD_MAX = 500;
 
 function isUsableField(value: string): boolean {
   return value.length <= CHANGELOG_FIELD_MAX && !isUnsuitableContent(value);
+}
+
+function collectModelsFrom(
+  rows: readonly unknown[],
+  releases: Map<string, ReleaseInfo>,
+): { models: ChangelogModel[]; skipped: number } {
+  const { rows: models, dropped } = mapRows(rows, (raw) => {
+    const entry: AaChangelogRow = raw;
+    const release = entry.release as AaModelRelease;
+    const slug = text(entry.id);
+    const name = text(entry.name);
+    const releaseSlug = text(release.slug);
+    const releaseInfo = releases.get(releaseSlug);
+    if (!releaseInfo) return null;
+    if (!isUsableField(slug) || !isUsableField(name) || !isUsableField(releaseInfo.name)) return null;
+    return {
+      slug,
+      name,
+      releaseSlug,
+      releaseName: releaseInfo.name,
+      releaseDate: releaseInfo.releaseDate,
+      creatorName: releaseInfo.creatorName,
+    };
+  });
+  return { models, skipped: dropped };
 }
 
 function collectModels(
@@ -21,30 +46,15 @@ function collectModels(
   // Distinct row counts, not one entry per array: the RSC scan reaches the same `models` array through several windows,
   // and its repeated copies are one candidate, not a competing one.
   const sources = new Set<number>();
-  for (const rows of rowArrays(modelArrays)) {
-    const { rows: mapped, dropped } = mapRows(rows, (raw) => {
-      const entry: AaChangelogRow = raw;
-      const slug = text(entry.slug);
-      const name = text(entry.name);
-      const releaseSlug = text(entry.releaseSlug);
-      const release = releases.get(releaseSlug);
-      if (!release) return null;
-      if (!isUsableField(slug) || !isUsableField(name) || !isUsableField(release.name)) return null;
-      return {
-        slug,
-        name,
-        releaseSlug,
-        releaseName: release.name,
-        releaseDate: release.releaseDate,
-        creatorName: release.creatorName,
-      };
-    });
-    if (mapped.length === 0) continue;
+  for (const rows of modelArrays) {
+    if (!Array.isArray(rows)) continue;
+    const { models, skipped: dropped } = collectModelsFrom(rows, releases);
+    if (models.length === 0) continue;
     // Every array that yields changelog rows is recorded, not just the winner: "the longest one" is a choice between
     // candidates, and a second candidate appearing is the day that choice can start being wrong.
-    sources.add(mapped.length);
-    if (mapped.length > best.length) {
-      best = mapped;
+    sources.add(models.length);
+    if (models.length > best.length) {
+      best = models;
       skipped = dropped;
     }
   }

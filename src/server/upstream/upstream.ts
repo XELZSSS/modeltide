@@ -13,8 +13,6 @@ export const upstreamEndpoints = {
   aaOmniscience: "/evaluations/omniscience",
   aaDecisionIndex: "/evaluations/artificial-analysis-decision-index",
   aaCodingAgents: "/agents/coding-agents",
-  openRouterRankings: "/api/frontend/v1/rankings/models",
-
   openRouterDirectory: "/api/v1/models",
   cursorBench: "/cn/cursorbench",
 } as const;

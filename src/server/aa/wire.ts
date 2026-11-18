@@ -20,7 +20,8 @@ export type LeaderboardScores = Partial<Record<LeaderboardScoreField, unknown>>;
 
 /** One row of the leaderboard's `initialModels` prop, as AA sends it. */
 export interface AaLeaderboardRow {
-  slug?: unknown;
+  id?: unknown;
+  release?: unknown;
   name?: unknown;
   shortName?: unknown;
   paramClass?: unknown;
@@ -66,9 +67,15 @@ export interface AaCodingAgentRow {
 
 /** One entry of the leaderboard body's `models` array, which is where the changelog's release links come from. */
 export interface AaChangelogRow {
+  id?: unknown;
+  name?: unknown;
+  release?: unknown;
+}
+
+/** The release object AA now nests on each `initialModels` row. */
+export interface AaModelRelease {
   slug?: unknown;
   name?: unknown;
-  releaseSlug?: unknown;
 }
 
 /** One entry of the leaderboard body's `releases` array: the release family a model belongs to. */
@@ -80,10 +87,9 @@ export interface AaReleaseRow {
   creator?: unknown;
 }
 
-/** The two names the row gates in `wire-read.ts` test for; `satisfies keyof` ties each to its interface, so a rename fails the build. */
+/** The one name the row gate tests for; `satisfies keyof` ties it to the interface, so a rename fails the build. */
 export const AA_ROW_GATES = {
   leaderboardIndex: "intelligenceIndex" satisfies keyof AaLeaderboardRow,
-  releaseLink: "releaseSlug" satisfies keyof AaChangelogRow,
 } as const;
 
 /** The Decision Index's score block, as its page spells it: every member is a 0-100 percentage point. */
@@ -152,9 +158,10 @@ export const OMNISCIENCE_MODALITY_WIRE_NAMES: readonly ModalityWireName[] = [
   "inputModalityVideo",
 ];
 
-/** A field the upstream spells more than one way: `/models` capitalizes the B in `itbenchSre`, omniscience does not. */
+/** Fields the upstream spells more than one way: `/models` capitalizes the B in `itbenchSre`, and `/models` score payloads still use the retired `vialsScore` name. */
 const AA_FIELD_ALIASES: Record<string, readonly string[]> = {
   itbenchSre: ["itbenchSre", "itBenchSre"],
+  "vials-aa": ["vials-aa", "vialsScore"],
 };
 
 /** The scalar fields of the normalized row, in the spelling `/models` uses. */

@@ -25,25 +25,6 @@ export function benchmarkScaleOf(key: string): BenchmarkScale {
   return ABSOLUTE_SCORE_BENCHMARKS.has(key as BenchmarkKey) ? "index" : "ratio";
 }
 
-/** The badge AA prints beside an evaluation, mirrored from its own `type`/`removeAfter` map; re-sync when AA flags another evaluation. */
-export interface BenchmarkNotice {
-  kind: "new" | "underReview";
-  /** Last day the badge is shown (AA's `removeAfter`), ISO `YYYY-MM-DD`. */
-  until?: string;
-}
-
-const BENCHMARK_NOTICES: Partial<Record<BenchmarkKey, BenchmarkNotice>> = {
-  mka: { kind: "new", until: "2026-11-24" },
-  vials: { kind: "new", until: "2026-11-20" },
-  scicode: { kind: "underReview" },
-};
-
-export function benchmarkNoticeOf(key: BenchmarkKey, today: string): BenchmarkNotice | undefined {
-  const notice = BENCHMARK_NOTICES[key];
-  if (notice?.until === undefined) return notice;
-  return today > notice.until ? undefined : notice;
-}
-
 export const BENCHMARK_LABELS: Record<BenchmarkKey, TranslationKey> = {
   gpqa: "benchmarkGpqa",
   hle: "benchmarkHle",

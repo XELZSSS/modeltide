@@ -43,11 +43,6 @@ export function isLeaderboardRow(row: Record<string, unknown>): row is Record<st
   return AA_ROW_GATES.leaderboardIndex in row;
 }
 
-/** Whether a slice of the leaderboard body is the model-link array rather than one of the rows beside it: the gate is on `releaseSlug`, which only a model link carries. */
-export function hasReleaseLink(row: Record<string, unknown>): boolean {
-  return AA_ROW_GATES.releaseLink in row;
-}
-
 /** The creator record a normalized row carries: AA sends `{ name, color }` or nothing. */
 export function creatorOf(row: AaRow): { name: string; color: string } {
   const creator = isRecord(row.creator) ? row.creator : undefined;

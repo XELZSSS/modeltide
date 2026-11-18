@@ -52,8 +52,13 @@ export function mapEntry(entry: AaCodingAgentRow): CodingAgentEntry | null {
   };
 }
 
-/** The model(s) one row was scored on: a single-model pairing carries a `model` object whose `shortName` is what the page prints, and a router pairing (`isRouter: true`) carries `model: null` and spells the models in `display.model`. Both are that row's model, so the object wins where it exists. */
+function modelShortName(model: Record<string, unknown>): string | null {
+  const release = model.release as { shortName?: unknown; name?: unknown };
+  return textOrNull(release.shortName) ?? textOrNull(release.name);
+}
+
+/** The model(s) one row was scored on: a single-model pairing carries a `model` object whose `shortName` (now under `model.release`) is what the page prints, and a router pairing (`isRouter: true`) carries `model: null` and spells the models in `display.model`. Both are that row's model, so the object wins where it exists. */
 function modelOf(entry: AaCodingAgentRow): string | null {
-  if (isRecord(entry.model)) return textOrNull(entry.model.shortName);
+  if (isRecord(entry.model)) return modelShortName(entry.model);
   return isRecord(entry.display) ? textOrNull(entry.display.model) : null;
 }

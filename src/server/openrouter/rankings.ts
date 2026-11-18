@@ -2,7 +2,7 @@ import { isRecord } from "@/server/formats/scalars";
 import { ONE_HOUR } from "@/shared/config";
 import type { ServedPayload } from "@/server/served-payload";
 import { cacheKeys } from "@/server/cache/keys";
-import { upstreamConfig, upstreamEndpoints, upstreamUrl } from "@/server/upstream/upstream";
+import { SITE_URLS } from "@/shared/config/sites";
 import type { OpenRouterRankEntry } from "@/shared/types";
 import { UpstreamError, wrapUpstream } from "@/server/api/errors";
 
@@ -31,7 +31,7 @@ export const getOpenRouterRankings = defineSource<OpenRouterRaw, OpenRouterRankE
       {
         label: "rankings",
         // The body is `unknown` because the wire shape is decided below: declaring `{ data: unknown[] }` here would claim a validation that had not happened.
-        run: () => ctx.http.json<unknown>(upstreamUrl(upstreamConfig.openrouter, upstreamEndpoints.openRouterRankings)),
+        run: () => ctx.http.json<unknown>(SITE_URLS.openRouterRankingsApi),
       },
       { label: "directory", run: () => getModelDirectory(ctx) },
     ]);
@@ -43,7 +43,7 @@ export const getOpenRouterRankings = defineSource<OpenRouterRaw, OpenRouterRankE
     if (!isRecord(rankings)) {
       throw new UpstreamError("OpenRouter: rankings upstream returned a non-array response");
     }
-    const rows = requireArrayBody(upstreamEndpoints.openRouterRankings, rankings.data, "OpenRouter rankings");
+    const rows = requireArrayBody(SITE_URLS.openRouterRankingsApi, rankings.data, "OpenRouter rankings");
     const totalRows = rows.length;
     const stats: RankingScanStats = { validRows: 0, expiredRows: 0 };
     return { rows, totalRows, stats, directory: values[1] };

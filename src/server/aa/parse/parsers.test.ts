@@ -153,7 +153,7 @@ describe("mapEntry (coding agents)", () => {
   const base: AaCodingAgentRow = {
     id: "9983e10d68576074ad63407d0ca81e4b",
     agentName: "Claude Code",
-    model: { shortName: "Claude Sonnet 5.5 (max with fallback)" },
+    model: { release: { shortName: "Claude Sonnet 5.5 (max with fallback)" } },
     agentCreator: { name: "Anthropic" },
     indexScore: 0.593,
   };
@@ -193,7 +193,7 @@ describe("mapEntry (coding agents)", () => {
       id: "b",
       agentName: "Claude Code",
       indexScore: 0.617,
-      model: { shortName: "Claude Opus 5.5" },
+      model: { release: { shortName: "Claude Opus 5.5" } },
     };
     const body = [
       `2:${JSON.stringify({ benchmarkRows: [tableRow, "$32:props:children:props:rows:0"] })}`,
@@ -220,7 +220,11 @@ function clModel(over: Partial<ChangelogModel> = {}): ChangelogModel {
 
 /** The creator record both AA page seeds carry, and the two record shapes they share. */
 const ANTHROPIC_CREATOR = { slug: "anthropic", name: "Anthropic", logo: "/img/logos/anthropic.svg" };
-const modelLink = (slug: string, name: string, releaseSlug: string) => ({ slug, name, releaseSlug });
+const currentModel = (slug: string, name: string, releaseSlug: string) => ({
+  id: `${slug}-id`,
+  name,
+  release: { slug: releaseSlug, name },
+});
 const claudeOpusRelease = (deprecated: boolean) => ({
   slug: "claude-opus-5-5",
   name: "Claude Opus 5.5",
@@ -244,24 +248,19 @@ function changelogReleases(): unknown[] {
 
 function changelogHtml(): string {
   const models = [
-    modelLink("claude-opus-5-5-high", "Claude Opus 5.5 (High)", "claude-opus-5-5"),
-    modelLink("claude-opus-5-5", "Claude Opus 5.5 (Max, Default Fallback)", "claude-opus-5-5"),
-    modelLink("deepseek-v4-1-flash-1017", "DeepSeek V4.1 Flash 1017", "deepseek-v4-1-flash"),
+    currentModel("claude-opus-5-5-high", "claude-opus-5-5-high", "claude-opus-5-5"),
+    currentModel("claude-opus-5-5", "Claude Opus 5.5 (Max, Default Fallback)", "claude-opus-5-5"),
+    currentModel("deepseek-v4-1-flash-1017", "deepseek-v4-1-flash-1017", "deepseek-v4-1-flash"),
   ];
-  const QUOTE = String.fromCharCode(34);
-  const ESCAPED_QUOTE = String.fromCharCode(92, 34);
-  const payload = JSON.stringify({ modelsAndReleases: { releases: changelogReleases() }, models })
-    .split(QUOTE)
-    .join(ESCAPED_QUOTE);
-  return `<html><body><script>self.__next_f.push([1,"${payload}"])</script></body></html>`;
+  return `2:${JSON.stringify({ releases: changelogReleases(), initialModels: models })}\n`;
 }
 
 describe("parseChangelogModels", () => {
-  it("extracts the models array from flight-escaped HTML, skipping deprecated releases", () => {
+  it("extracts nested release references from the leaderboard flight payload, skipping deprecated releases", () => {
     const models = unwrap(parseChangelogModels(changelogHtml()));
     expect(models).toHaveLength(1);
     expect(models[0]).toMatchObject({
-      slug: "deepseek-v4-1-flash-1017",
+      slug: "deepseek-v4-1-flash-1017-id",
       releaseSlug: "deepseek-v4-1-flash",
       releaseName: "DeepSeek V4.1 Flash",
       releaseDate: "2026-10-17",
@@ -270,16 +269,15 @@ describe("parseChangelogModels", () => {
   });
 });
 
-function leaderboardHtml(rows: unknown[], links: unknown[], releases: unknown[]): string {
-  const linksPayload = JSON.stringify({ models: links, modelsAndReleases: { releases } });
-  return `<script>push([1,${linksPayload}])</script>\n2:${JSON.stringify({ initialModels: rows })}\n`;
+function leaderboardHtml(rows: unknown[], releases: unknown[]): string {
+  return JSON.stringify({ releases, initialModels: rows });
 }
 
 describe("parseLeaderboardModels", () => {
   const releases = [claudeOpusRelease(false)];
-  const links = [modelLink("claude-opus-5-5-high", "Claude Opus 5.5 (High)", "claude-opus-5-5")];
   const row = {
-    slug: "claude-opus-5-5-high",
+    id: "claude-opus-5-5-high-id",
+    release: { slug: "claude-opus-5-5", name: "Claude Opus 5.5" },
     name: "Claude Opus 5.5 (High)",
     shortName: "Opus 5.5 (high)",
     deprecated: false,
@@ -307,16 +305,15 @@ describe("parseLeaderboardModels", () => {
     },
   };
 
-  const leaderboardBody = (rows: unknown[] = [row], modelLinks: unknown[] = links) =>
-    leaderboardHtml(rows, modelLinks, releases);
+  const leaderboardBody = (rows: unknown[] = [row]) => leaderboardHtml(rows, releases);
 
   it("normalizes leaderboard rows onto the index shape and joins the release date", () => {
     const rows = unwrap(parseLeaderboardModels(leaderboardBody()));
     expect(rows).toHaveLength(1);
     const first = rows[0]!;
     expect(compact(first)).toMatchObject({
-      id: "claude-opus-5-5-high",
-      slug: "claude-opus-5-5-high",
+      id: "claude-opus-5-5-high-id",
+      slug: "claude-opus-5-5-high-id",
       name: "Claude Opus 5.5 (High)",
       short_name: "Opus 5.5 (high)",
       model_creators: { name: "Anthropic", color: "#cc785c" },
@@ -346,10 +343,10 @@ describe("parseLeaderboardModels", () => {
   it("drops deprecated rows and rows without a usable identity", () => {
     const rows = unwrap(
       parseLeaderboardModels(
-        leaderboardHtml([row, { ...row, slug: "old-1", deprecated: true }, { slug: "", name: "" }], links, releases),
+        leaderboardHtml([row, { ...row, id: "old-1", deprecated: true }, { id: "", name: "" }], releases),
       ),
     );
-    expect(rows.map((r) => r.slug)).toEqual(["claude-opus-5-5-high"]);
+    expect(rows.map((r) => r.slug)).toEqual(["claude-opus-5-5-high-id"]);
   });
 
   it("warns only about the benchmarks the leaderboard path serves", () => {
@@ -369,9 +366,9 @@ describe("parseLeaderboardModels", () => {
   });
 
   it("fails when the initialModels prop is missing or not the model matrix", () => {
-    const linksPayload = JSON.stringify({ models: [], modelsAndReleases: { releases } });
-    expect(parseLeaderboardModels(`<script>push([1,${linksPayload}])</script>\n`).ok).toBe(false);
-    expect(parseLeaderboardModels(leaderboardHtml([{ slug: "a", name: "A", releaseSlug: "a" }], [], releases)).ok).toBe(
+    const payload = JSON.stringify({ releases, initialModels: [] });
+    expect(parseLeaderboardModels(`2:${JSON.stringify(payload)}\n`).ok).toBe(false);
+    expect(parseLeaderboardModels(leaderboardHtml([{ id: "a", name: "A", release: { slug: "a" } }], releases)).ok).toBe(
       false,
     );
   });

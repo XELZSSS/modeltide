@@ -1,14 +1,24 @@
 import { isRecord, numCoerce, str, text } from "@/server/formats/scalars";
 import { mapRows } from "@/server/formats/parse-rows";
-import { collectModelReleaseLinksFromArrays, scanReleaseIndex, type ReleaseInfo } from "./release-index";
+import { extractNeedleJsonArrays, type NeedleScanStats } from "@/server/formats/rsc-scan";
+import { collectReleasesFromSlices, type ReleaseInfo } from "./release-index";
 import { benchmarkWireName, LEADERBOARD_BENCHMARK_KEYS, LEADERBOARD_SCORE_KEYS } from "./benchmark-fields";
 import { parseFail, parseOk, type ParseResult } from "@/server/formats/parse-result";
 import { findLongestData } from "@/server/formats/rsc-data";
 import { parseRscPayload } from "@/server/formats/rsc-parser";
 import type { BenchmarkKey } from "@/shared/config";
 import { AA_FLIGHT_MARKERS } from "../markers";
-import { AA_SCORE_FIELDS, setField, type AaLeaderboardRow, type AaRow, type LeaderboardScores } from "../wire";
+import {
+  AA_SCORE_FIELDS,
+  setField,
+  type AaLeaderboardRow,
+  type AaModelRelease,
+  type AaRow,
+  type LeaderboardScores,
+} from "../wire";
 import { isLeaderboardRow, leaderboardScores } from "../wire-read";
+
+const AA_RELEASE_MARKER = "releases";
 
 function hallucinationRate(nonHallucination: unknown): number | null {
   const value = numCoerce(nonHallucination);
@@ -40,14 +50,14 @@ function addBenchmarkValues(
 function normalizeRow(
   row: AaLeaderboardRow,
   releases: Map<string, ReleaseInfo>,
-  links: Map<string, string>,
   seenKeys: Set<BenchmarkKey>,
 ): AaRow | null {
-  const slug = text(row.slug);
+  const release = row.release as AaModelRelease;
+  const slug = text(row.id);
   const name = text(row.name);
   if (!slug || !name || row.deprecated === true) return null;
-  const releaseSlug = links.get(slug);
-  const release = releaseSlug ? releases.get(releaseSlug) : undefined;
+  const releaseSlug = text(release.slug);
+  const releaseInfo = releases.get(releaseSlug);
   const scores = leaderboardScores(row);
   const normalized: AaRow = {
     slug,
@@ -73,15 +83,17 @@ function normalizeRow(
   if (shortName) normalized.shortName = shortName;
   const sizeClass = text(row.paramClass);
   if (sizeClass) normalized.sizeClass = sizeClass;
-  if (release) normalized.releaseDate = release.releaseDate;
+  if (releaseInfo) normalized.releaseDate = releaseInfo.releaseDate;
   addBenchmarkValues(normalized, row, scores, seenKeys);
   return normalized;
 }
 
 export function parseLeaderboardModels(html: unknown): ParseResult<AaRow[]> {
   if (typeof html !== "string" || !html) return parseFail("AA leaderboard page is not a string");
-  const { releases, modelArrays, unparsableSlices } = scanReleaseIndex(html);
-  const links = collectModelReleaseLinksFromArrays(modelArrays);
+  const releaseStats: NeedleScanStats = { unparsableSlices: 0 };
+  const scanOpts = { prefixChars: 64, smallSuffixChars: 256 * 1024, maxSuffixChars: 8_000_000 };
+  const slices = extractNeedleJsonArrays(html, `"${AA_RELEASE_MARKER}"`, scanOpts, releaseStats);
+  const releases = collectReleasesFromSlices(slices);
   const seenKeys = new Set<BenchmarkKey>();
   const prop = parseRscPayload<unknown[]>(html, AA_FLIGHT_MARKERS.models, (tree) =>
     findLongestData(tree, AA_FLIGHT_MARKERS.models, (row) => isRecord(row) && isLeaderboardRow(row)),
@@ -89,7 +101,7 @@ export function parseLeaderboardModels(html: unknown): ParseResult<AaRow[]> {
   // `parseRscPayload` only answers `ok` with a non-empty array, so an empty read is a parse failure, not a payload.
   // The array it picks is the longest one whose first row passes `isLeaderboardRow`.
   if (!prop.ok) return parseFail(prop.error);
-  const { rows: kept, dropped } = mapRows(prop.data, (raw) => normalizeRow(raw, releases, links, seenKeys));
+  const { rows: kept, dropped } = mapRows(prop.data, (raw) => normalizeRow(raw, releases, seenKeys));
   if (kept.length === 0) return parseFail("AA leaderboard page yielded no usable model rows");
   const missing = LEADERBOARD_BENCHMARK_KEYS.filter((key) => !seenKeys.has(key));
   const warnings: string[] = [];
@@ -100,6 +112,7 @@ export function parseLeaderboardModels(html: unknown): ParseResult<AaRow[]> {
     warnings.push(`Leaderboard omitted ${missing.length} benchmark wire name(s): ${missing.join(", ")}`);
   // A slice the needle scan could not parse is reported, not swallowed: a payload carrying fewer arrays than it should
   // is the failure this warning exists for.
-  if (unparsableSlices > 0) warnings.push(`Leaderboard had ${unparsableSlices} unparsable JSON slice(s)`);
+  if (releaseStats.unparsableSlices > 0)
+    warnings.push(`Leaderboard had ${releaseStats.unparsableSlices} unparsable JSON slice(s)`);
   return parseOk(kept, warnings);
 }

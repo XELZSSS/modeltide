@@ -43,7 +43,7 @@ const BENCHMARK_WIRE_NAMES = {
   code2video_elo: "code2videoElo",
   aa_3d: "aa3dElo",
   mka: "mkaClimbWsr",
-  vials: "vialsScore",
+  vials: "vials-aa",
 } as const satisfies Record<BenchmarkKey, string>;
 
 /** Every spelling a projected AA row may carry a benchmark under — the keys `AaRow` accepts. */
