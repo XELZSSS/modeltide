@@ -31,11 +31,9 @@ export interface OrPricingBlock {
   input_cache_write_1h?: string | number | null;
 }
 
-/** The AA index block a directory row may carry: the three names `formats/meta-fields.ts` backfills from. */
+/** The AA index block a directory row may carry: the one name `formats/meta-fields.ts` backfills from. */
 export interface OrAaBenchmarksBlock {
   intelligence_index?: unknown;
-  coding_index?: unknown;
-  agentic_index?: unknown;
 }
 
 /** One row of `/api/v1/models`: every field is optional and `unknown` because the metadata pass reads a row before `isOrDirectoryRow` has established the pricing half. */
@@ -57,11 +55,9 @@ export interface OrPriceableRow {
 /** A directory row after the pricing gate: the row's own fields plus the half the gate established. */
 export type OrPricedRow = OrDirectoryRow & OrPriceableRow;
 
-/** One row's index values and expiry date, as the directory parser files them under every model key. */
+/** One row's index value and expiry date, as the directory parser files them under every model key. */
 export interface OrMetaEntry {
   intelligenceIndex?: number;
-  agenticIndex?: number;
-  codingIndex?: number;
   expiresAt?: string | null;
 }
 

@@ -86,6 +86,11 @@ export interface DecisionIndexEntry {
   index: number;
   costPerTaskUsd: number | null;
   timePerTaskMs: number | null;
+  /** The accuracy half of the composite, 0-100, and the calibration error behind it, 0-1. */
+  accuracyIndex: number | null;
+  brier: number | null;
+  /** The host that served the runs, as the page names it (`Anthropic`, `Microsoft Azure`). */
+  host: string | null;
   scores: DecisionScores;
 }
 

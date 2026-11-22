@@ -53,6 +53,9 @@ export interface ArtificialAnalysisModel {
   is_open_weights: boolean;
   parameters: number | null;
   size_class: string | null;
+  /** What one intelligence-index task costs and takes, as the leaderboard publishes it: USD, and seconds. */
+  cost_per_task_usd: number | null;
+  time_per_task_s: number | null;
   /** Context window in tokens; the upstream publishes it on every leaderboard row. */
   context_window_tokens: number | null;
   coding_index: number | null;

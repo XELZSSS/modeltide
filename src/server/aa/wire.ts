@@ -31,6 +31,9 @@ export interface AaLeaderboardRow {
   modelCreatorName?: unknown;
   modelCreatorColor?: unknown;
   intelligenceIndex?: unknown;
+  /** What the index costs and takes per task: USD, and seconds — the units AA quotes every evaluation in. */
+  intelligenceIndexCostPerTask?: unknown;
+  intelligenceIndexTimePerTask?: unknown;
   omniscience?: unknown;
   price1mInputTokens?: unknown;
   price1mOutputTokens?: unknown;
@@ -53,6 +56,10 @@ export interface AaContestantRow {
   indexScore?: unknown;
   costPerTaskUsd?: unknown;
   timePerTaskMs?: unknown;
+  /** The accuracy half of the composite and the calibration error behind it, on the page's own 0-100 and 0-1 scales. */
+  accuracyIndexScore?: unknown;
+  brier?: unknown;
+  hostName?: unknown;
   scores?: unknown;
 }
 
@@ -187,6 +194,9 @@ interface AaRowFields {
   outputSpeed?: unknown;
   timeToFirstToken?: unknown;
   timeToFirstAnswerToken?: unknown;
+  /** The leaderboard's cost and time per task: USD, and seconds — the units AA quotes every evaluation in. */
+  costPerTaskUsd?: unknown;
+  timePerTaskS?: unknown;
   pageSlug?: unknown;
   omniscience?: unknown;
   omniscienceBreakdown?: unknown;

@@ -31,6 +31,9 @@ const { t } = useTranslation();
         </InfoRow>
         <InfoRow :label="t('contestantId')">{{ props.entry.id }}</InfoRow>
         <InfoRow :label="t('timePerTask')">{{ formatDurationMs(props.entry.timePerTaskMs, t) }}</InfoRow>
+        <InfoRow :label="t('accuracyIndex')">{{ formatScore(props.entry.accuracyIndex, t) }}</InfoRow>
+        <InfoRow :label="t('brier')">{{ formatScore(props.entry.brier, t) }}</InfoRow>
+        <InfoRow :label="t('host')">{{ orNA(props.entry.host, t) }}</InfoRow>
       </InfoCard>
       <InfoCard :title="t('evalAccuracy')">
         <InfoRow :label="t('omniscienceAccuracy')">

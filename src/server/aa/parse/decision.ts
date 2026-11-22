@@ -1,4 +1,4 @@
-import { numCoerce, text } from "@/server/formats/scalars";
+import { numCoerce, text, textOrNull } from "@/server/formats/scalars";
 import { findLongestData } from "@/server/formats/rsc-data";
 import { parseRscRows } from "@/server/formats/rsc-rows";
 import type { ParseResult } from "@/server/formats/parse-result";
@@ -50,6 +50,9 @@ function mapContestant(raw: AaContestantRow): DecisionIndexEntry | null {
     index,
     costPerTaskUsd: numCoerce(raw.costPerTaskUsd),
     timePerTaskMs: numCoerce(raw.timePerTaskMs),
+    accuracyIndex: numCoerce(raw.accuracyIndexScore),
+    brier: numCoerce(raw.brier),
+    host: textOrNull(raw.hostName),
     scores: scoresOf(decisionScoresOf(raw)),
   };
 }

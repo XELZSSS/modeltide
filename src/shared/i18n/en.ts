@@ -176,6 +176,9 @@ export const en = {
   decisionIndex: "Decision Index",
   costPerTask: "Cost per task",
   timePerTask: "Time per task",
+  accuracyIndex: "Accuracy index",
+  brier: "Brier score",
+  host: "Host",
   cursorBenchRankings: "Coding",
   cursorBenchSource: "Data Source: CursorBench",
   cursorBenchAbout:

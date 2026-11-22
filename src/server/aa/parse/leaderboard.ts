@@ -80,6 +80,8 @@ function normalizeRow(
     outputSpeed: row.outputSpeed,
     timeToFirstToken: row.timeToFirstToken,
     timeToFirstAnswerToken: row.timeToFirstAnswerToken,
+    costPerTaskUsd: row.intelligenceIndexCostPerTask,
+    timePerTaskS: row.intelligenceIndexTimePerTask,
     contextWindowTokens: row.contextWindowTokens,
   };
   const shortName = text(row.shortName);

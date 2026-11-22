@@ -126,27 +126,24 @@ describe("backfillFromMeta", () => {
   const aaModel = (over: Record<string, unknown> = {}): ArtificialAnalysisModel =>
     ({ slug: "a", name: "Model A", ...over }) as ArtificialAnalysisModel;
 
-  it("fills only null values via loose key matching and reports the filled count", () => {
+  it("fills only null index values via loose key matching and reports the filled count", () => {
     const models = [
-      aaModel({ agentic_index: null }),
-      aaModel({ slug: "b", name: "Model B", agentic_index: 40 }),
-      aaModel({ slug: "c", name: "Model C", agentic_index: null }),
+      aaModel({ intelligence_index: null }),
+      aaModel({ slug: "b", name: "Model B", intelligence_index: 40 }),
+      aaModel({ slug: "c", name: "Model C", intelligence_index: null }),
       aaModel({ slug: "d", name: "Model D", intelligence_index: null }),
-      aaModel({ slug: "e", name: "Model E", agentic_index: null }),
     ];
     const filled = backfillFromMeta(models, {
-      [normalizeModelKey("Model A")]: { agenticIndex: 55.4 },
-      [normalizeModelKey("Model B")]: { agenticIndex: 99 },
-      [normalizeModelKey("Unknown")]: { agenticIndex: 1 },
-      [normalizeModelKey("Model D")]: { intelligenceIndex: 61.2 },
-      [normalizeModelKey("Model E")]: { agenticIndex: 0.9 },
+      [normalizeModelKey("Model A")]: { intelligenceIndex: 55.4 },
+      [normalizeModelKey("Model B")]: { intelligenceIndex: 99 },
+      [normalizeModelKey("Model D")]: { intelligenceIndex: 0.9 },
+      [normalizeModelKey("Unknown")]: { intelligenceIndex: 1 },
     });
-    expect(filled).toBe(3);
-    expect(models[0]).toMatchObject({ agentic_index: 55.4 });
-    expect(models[1]).toMatchObject({ agentic_index: 40 });
-    expect(models[2]).toMatchObject({ agentic_index: null });
-    expect(models[3]!.intelligence_index).toBe(61.2);
-    expect(models[4]).toMatchObject({ agentic_index: 0.9 });
+    expect(filled).toBe(2);
+    expect(models[0]).toMatchObject({ intelligence_index: 55.4 });
+    expect(models[1]).toMatchObject({ intelligence_index: 40 });
+    expect(models[2]).toMatchObject({ intelligence_index: null });
+    expect(models[3]).toMatchObject({ intelligence_index: 0.9 });
   });
 });
 

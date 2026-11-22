@@ -7,6 +7,7 @@ import type { BenchmarkKey } from "@/shared/config";
 import {
   formatBoolean,
   formatDate,
+  formatDollar,
   formatDurationMs,
   formatScore,
   formatSpeed,
@@ -72,6 +73,12 @@ const scoreStats = computed<[TranslationKey, string][]>(() => [
         <InfoRow v-if="model.size_class" :label="t('sizeClass')">{{ titleCase(model.size_class) }}</InfoRow>
         <InfoRow v-if="model.context_window_tokens != null" :label="t('contextWindow')">
           {{ formatTokens(model.context_window_tokens, t) }}
+        </InfoRow>
+        <InfoRow v-if="model.cost_per_task_usd != null" :label="t('costPerTask')">
+          {{ formatDollar(model.cost_per_task_usd, t) }}
+        </InfoRow>
+        <InfoRow v-if="model.time_per_task_s != null" :label="t('timePerTask')">
+          {{ formatDurationMs(model.time_per_task_s * 1000, t) }}
         </InfoRow>
         <InfoRow v-if="model.speed?.time_to_first_token != null" :label="t('timeToFirstToken')">
           {{ formatDurationMs(model.speed.time_to_first_token * 1000, t) }}

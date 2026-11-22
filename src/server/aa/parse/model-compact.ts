@@ -86,6 +86,8 @@ export function compact(m: AaRow, warn?: RatioWarn): ArtificialAnalysisModel {
     is_open_weights: bool(m.isOpenWeights) ?? false,
     parameters: parametersOf(m),
     size_class: strOr(m.sizeClass) ?? numericLabel(m.sizeClass),
+    cost_per_task_usd: numCoerceNonNegative(m.costPerTaskUsd),
+    time_per_task_s: numCoerceNonNegative(m.timePerTaskS),
     context_window_tokens: numCoerceNonNegative(m.contextWindowTokens),
     intelligence_index: numCoerce(m.intelligenceIndex),
     coding_index: compactCodingIndex(m, warn),
