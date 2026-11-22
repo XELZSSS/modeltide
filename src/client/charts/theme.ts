@@ -15,7 +15,6 @@ import { CHART_PALETTE, DONUT_PALETTE } from "@/shared/config/ui";
 
 interface ChartTheme {
   grid: string;
-  /** Axis and legend text: the one quiet-but-legible step, AA on both backgrounds at 11–12px. */
   tickSecondary: string;
   tooltipBg: string;
   tooltipText: string;
@@ -23,18 +22,15 @@ interface ChartTheme {
   readonly donut: readonly string[];
 }
 
-/** The app toggles the `.dark` class and `color-scheme` on <html>; either is authoritative over the OS preference. */
 function documentIsDark(): boolean {
   const root = document.documentElement;
   return root.classList.contains("dark") || root.style.colorScheme === "dark";
 }
 
-/** Motion is a preference, not a decoration: motion.css zeroes every duration for it, and Chart.js is not covered by CSS. */
 function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Fallback when a token cannot be read (no layout yet, renamed variable): it mirrors theme.css and needs a dark set — a light grid on a dark canvas is worse than nothing. */
 function fallbackTheme(): ChartTheme {
   const dark = documentIsDark();
   return {
@@ -51,10 +47,8 @@ export const CHART_HEIGHT = "h-40 sm:h-45";
 
 export const FLEX_CHART_HEIGHT = `flex-1 min-h-40 ${CHART_HEIGHT}`;
 
-// A radar's plot is square, so the height has to reach the card's phone width before the polygon stops growing.
 export const RADAR_CHART_HEIGHT = "h-80 sm:h-100";
 
-/** Ten ranked categories of two bars: the height pays for the label row and legend — bar thickness comes from the plot width. */
 export const RANKING_CHART_HEIGHT = "flex-1 min-h-55 sm:min-h-60";
 
 export const CHART_EMPTY_CLASS = "flex items-center justify-center text-center ui-body-secondary";
@@ -66,14 +60,8 @@ function chartFontFamily(): string {
 
 const CHART_FONT_SIZE = 12;
 
-/** A fade long enough to read as an arrival, short enough that a panel following the cursor never feels laggy. */
 const TOOLTIP_FADE_MS = 150;
 
-/**
- * Chart.js tweens tooltip numbers, so a laid-out value visibly slides while the panel follows the cursor: numbers snap,
- * only opacity fades (and not at all under reduced motion — motion.css zeroes CSS durations, Chart.js is not CSS).
- * Plugin defaults exist only once the Tooltip plugin is registered, so `register.ts` calls this again after each `register()`.
- */
 export function applyChartDefaults(chart: typeof ChartJS): void {
   chart.defaults.font.family = chartFontFamily();
   chart.defaults.font.size = CHART_FONT_SIZE;
@@ -81,14 +69,12 @@ export function applyChartDefaults(chart: typeof ChartJS): void {
   const tooltip = plugins?.tooltip as
     | { animations?: Record<string, { duration?: number }>; callbacks?: { labelColor?: unknown } }
     | undefined;
-  // The stock `labelColor` hard-codes a square box; overriding it keeps every tooltip marker rounded.
   if (tooltip?.callbacks) tooltip.callbacks.labelColor = tooltipLabelColor;
   if (!tooltip?.animations?.numbers || !tooltip.animations.opacity) return;
   tooltip.animations.numbers.duration = 0;
   tooltip.animations.opacity.duration = prefersReducedMotion() ? 0 : TOOLTIP_FADE_MS;
 }
 
-/** Responsive base for every chart: `maintainAspectRatio: false` lets the frame own the height. No `animation` here — `ChartCanvas` owns `animation: { duration: 0 }` and is the only caller of `chart.update("none")`. */
 export const chartBase = {
   responsive: true,
   maintainAspectRatio: false,
@@ -96,7 +82,6 @@ export const chartBase = {
 
 export const axisTickStyle = (theme: ChartTheme) => ({ color: theme.tickSecondary, font: { size: 12 } });
 
-/** The axis line and its grid share one colour: a lighter or dashed frame reads as an unfinished plot. */
 const axisStyle = (theme: ChartTheme) => ({ color: theme.grid });
 
 const TOOLTIP_MARKER_RADIUS = 3;
@@ -212,8 +197,6 @@ export function legendStyle(theme: ChartTheme) {
     labels: {
       color: theme.tickSecondary,
       font: { size: LEGEND_DOT_SIZE },
-      // A legend marker is one shape everywhere: Chart.js derives a point marker's radius as `boxHeight * √2 / 2`, so
-      // `boxHeight = size / √2` draws a circle as tall as the 12px label instead of a full colour box.
       usePointStyle: true,
       pointStyle: "circle" as const,
       pointStyleWidth: LEGEND_DOT_SIZE,
@@ -240,7 +223,6 @@ export function cartesianChartOptions<Type extends "line" | "bar", X extends "ca
   return {
     ...chartBase,
     ...(interaction ? { interaction } : {}),
-    // The caller's own keys win: the category axis of a bar chart hides its gridlines, and that override arrives here.
     scales: {
       x: { grid: axisStyle(theme), border: axisStyle(theme), ...x },
       y: { grid: axisStyle(theme), border: axisStyle(theme), ...y },

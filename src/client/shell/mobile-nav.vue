@@ -14,7 +14,6 @@ const { touch } = usePrefetch();
 
 const BAR_BUTTON = `flex-1 flex flex-col items-center justify-center gap-1 text-center ui-label font-medium ui-motion ui-press ${FOCUS_RING} focus-visible:ring-inset min-h-16 py-2`;
 
-// Selection is the raised pill behind the glyph, the same surface change the desktop segmented controls use.
 const barItemClass = (active: boolean) =>
   `${BAR_BUTTON} relative ${active ? "text-text-primary" : "text-text-secondary"}`;
 
@@ -25,12 +24,6 @@ const isMoreActive = computed(() => mobileMore.value.some(isActive));
 </script>
 
 <template>
-  <!--
-    The bar is the shell's last flex row, not a `fixed` overlay. As a fixed box it painted over the scrollport, so on iOS —
-    where a fixed bottom edge tracks the layout viewport while the toolbar collapses — content showed in the gap under it,
-    and its 95% background let the page texture through. In flow it simply cannot overlap content, the scrollport ends
-    above it, and the safe-area inset becomes padding that grows the bar instead of eating its height.
-  -->
   <nav
     class="flex shrink-0 items-stretch border-t border-border bg-bg-primary pb-[env(safe-area-inset-bottom,0px)] md:hidden"
     :aria-label="t('navPrimaryMobile')"

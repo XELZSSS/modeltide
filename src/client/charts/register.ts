@@ -20,11 +20,9 @@ applyChartDefaults(ChartJS);
 
 function registerChart(...elements: Parameters<(typeof ChartJS)["register"]>[number][]): void {
   (ChartJS.register as (...args: unknown[]) => void)(...elements);
-  // Re-apply after registering: plugin defaults (including the tooltip's) only exist once the plugin is registered.
   applyChartDefaults(ChartJS);
 }
 
-/** The home ranking bars: horizontal bars need the controller, the element and both scale types. */
 export function registerBar(): void {
   registerChart(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 }

@@ -36,8 +36,6 @@ const SOURCE_PRIORITY: Record<SearchResultSource, number> = {
   openRouterRankings: 1,
   openSourceRankings: 2,
   hallucinationRankings: 3,
-  // Last, so that on an equal match the *model* page wins and a contestant row only answers for a model the other
-  // sources cannot name — the decision page is one evaluation, not a model profile.
   decisionRankings: 4,
 };
 
@@ -73,8 +71,6 @@ export function collect(
     if (candidates.length >= limit) break;
     if (fuzzyHit(entry.fields, needle)) candidates.push({ item: entry.item, match: 1 });
   }
-  // Map only the survivors: `config.map` builds a result object plus a detail URL, and a two-letter query can match
-  // hundreds of rows in one source before the strongest `limit` are picked.
   return topPerSource(candidates, limit).map(({ item, match }) => ({ result: config.map(item), match }));
 }
 
@@ -87,8 +83,6 @@ export function detailLink(source: SearchResultSource, id: string): string {
   return modelDetailPath(SEARCH_SOURCE_TO_MODEL_SOURCE[source], id);
 }
 
-/** Descending by score, with a missing score last. Two missing scores tie explicitly: `-Infinity - -Infinity` is `NaN`, and
- * a comparator that returns `NaN` leaves the order to the sort's stability rather than to a stated rule. */
 function compareScores(a: number | null, b: number | null): number {
   if (a == null) return b == null ? 0 : 1;
   if (b == null) return -1;
@@ -105,7 +99,6 @@ export function rankSearchHits(hits: { result: SearchResult; match: number }[]):
   const seen = new Set<string>();
   const deduped: SearchResult[] = [];
   for (const c of ordered) {
-    // No per-key guard: an empty key is still a key, so a row with neither a name nor an id de-dupes to one entry.
     const key = normalizeModelKey(c.result.name || c.result.id) || c.result.id.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);

@@ -31,5 +31,4 @@ export type {
 export type { SourcePayload } from "./payload.ts";
 export type { ApiErrorBody, ApiErrorKind } from "./api-error.ts";
 
-/** The one enum in this tree that also has to be read at runtime (first paint, settings validation). */
 export { THEME_MODES } from "./app.ts";

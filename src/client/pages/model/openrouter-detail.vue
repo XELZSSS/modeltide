@@ -33,7 +33,6 @@ const priceRows = computed<[TranslationKey, number | null | undefined][]>(() =>
 
 const cacheWrite = computed(() => (pricing.value ? PRICE_LEGS.cacheWritePrice(pricing.value) : null));
 
-/** Headline numbers only, taken from the same columns the usage ranking prints; the text facts live in the info card below. */
 const usageStats = computed<[TranslationKey, string][]>(() => [
   ["totalTokens", formatShortNumber(props.model.totalTokens, t("notAvailable"))],
   ["inputTokens", formatShortNumber(props.model.promptTokens, t("notAvailable"))],

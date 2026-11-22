@@ -7,8 +7,6 @@ import ExpandToggle from "./expand-toggle.vue";
 import { ExpandedRowPanel } from "./expanded-row-panel.ts";
 import { useRowList } from "./use-row-list";
 
-/** The mobile table body: one card per row. Roles are resolved once per column set instead of per row: a primary cell,
- * an optional headline stat beside it, and the remaining columns as a two-column label/value grid. */
 const props = defineProps<RowListProps<T>>();
 
 const emit = defineEmits<RowListEmits>();
@@ -23,7 +21,6 @@ const layout = computed(() => resolveMobileColumns(props.columns));
 
 const { rows, renderExpanded } = useRowList(props);
 
-// Static per row, so the merge runs once at setup rather than once per card on every render.
 const CARD_CLASS = cn("ui-card overflow-hidden", "ui-anim-swap", "hoverable:hover:border-text-tertiary/40");
 const CARD_CLASS_EXPANDED = cn(
   "ui-card overflow-hidden",
@@ -32,9 +29,6 @@ const CARD_CLASS_EXPANDED = cn(
   "border-text-tertiary/40",
 );
 
-/** The card layout for a phone: the primary column is the title, the `mobilePrimary` column the right-hand figure, the
- * rest a two-column label/value grid. Every table definition opens with a column that is not `hiddenMd`, so the first
- * column is the card's title. */
 function resolveMobileColumns(columns: DataTableColumn<T>[]): MobileColumnLayout<T> {
   const primaryCol = columns.find((col) => !col.hiddenMd)!;
   const others = columns.filter((col) => col !== primaryCol);
@@ -46,10 +40,6 @@ function resolveMobileColumns(columns: DataTableColumn<T>[]): MobileColumnLayout
 <template>
   <div class="flex flex-col gap-3">
     <template v-for="item in rows" :key="item.id">
-      <!--
-        The row and its detail panel are one surface, exactly like the desktop table keeps its expanded <tr> inside the
-        table's card: `overflow-hidden` clips both halves to the card's radius, and a divider separates the panel.
-      -->
       <div :class="item.expanded ? CARD_CLASS_EXPANDED : CARD_CLASS">
         <div class="flex min-w-0 items-start gap-2 p-4">
           <ExpandToggle
@@ -60,28 +50,20 @@ function resolveMobileColumns(columns: DataTableColumn<T>[]): MobileColumnLayout
             :size="16"
             @toggle-expand="emit('toggleExpand', $event)"
           />
-          <!-- One content column for the whole card: the metric grid and the name share its left edge. -->
           <div class="flex min-w-0 flex-1 flex-col gap-3">
             <div class="flex min-w-0 items-start gap-2">
               <div class="min-w-0 flex-1">
                 <CellView :render="layout.primaryCol.cell" :row="item.row" />
               </div>
-              <!-- Stacked, not inline: "Hallucination Rate" and "Avg Intelligence" do not fit beside the value in that
-                   narrow column, and truncating the header left the number unlabelled on touch, where `title` never
-                   fires. -->
               <div v-if="layout.mainStatCol" class="flex max-w-[45%] shrink-0 flex-col items-end gap-0.5">
                 <span v-if="layout.mainStatCol.header" class="text-right ui-meta leading-tight">
                   {{ layout.mainStatCol.header }}
                 </span>
-                <!-- The value wraps instead of being clipped: the column is capped at 45%, and the card clips its own
-                     overflow. -->
                 <div class="min-w-0 text-right ui-mono-value font-semibold [overflow-wrap:anywhere]">
                   <CellView :render="layout.mainStatCol.cell" :row="item.row" />
                 </div>
               </div>
             </div>
-            <!-- Two fixed columns keep the labels aligned down the card list; the label sits above the value so neither
-                 has to be clipped when a license name or a provider does not fit. -->
             <div
               v-if="layout.secondaryCols.length > 0"
               class="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border/60 pt-3"

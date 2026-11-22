@@ -3,7 +3,6 @@ import { ValidationError } from "./errors";
 import { qEnum, qStr, validateQuery, type QuerySchema } from "./validation";
 
 const SORTS = ["trendingScore", "downloads"] as const;
-/** One char past the shared identifier cap, so the spec-type-agnostic rejection fires. */
 const TOO_LONG = "x".repeat(501);
 const ID_SCHEMA: QuerySchema = { id: qStr() };
 const SORT_SCHEMA: QuerySchema = { sort: qEnum(SORTS, "trendingScore") };

@@ -28,8 +28,6 @@ export async function onRequest(context: PagesFunctionContext): Promise<Response
   }
   if (request.method !== "GET" && request.method !== "HEAD") return methodNotAllowedResponse();
   const waitUntil = context.waitUntil;
-  // `waitUntil` keeps a detached cache refresh alive after the response is sent. Where the host does not provide it,
-  // the same work still runs — nothing just waits for it.
   const hooks = waitUntil === undefined ? undefined : { onDetach: (work: Promise<unknown>) => waitUntil(work) };
   return handleApiRoute(request, env, url, route, hooks);
 }

@@ -1,11 +1,5 @@
 import { nextTick, onMounted, onUnmounted, watch, type Ref } from "vue";
 
-/**
- * The modal lock behind `sheet.vue`: scroll lock on <body>, `inert` on the rest of the app, and a focus trap inside the
- * panel. The lock is global while the machine is per sheet, so only the oldest entry in `lockStack` holds <body>, and
- * closing a later sheet hands the lock back to it instead of releasing it outright.
- */
-
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -18,7 +12,6 @@ let bodyOwner: LockEntry | null = null;
 let prevOverflow = "";
 let prevPaddingRight = "";
 
-/** The app's own children, which are what gets `inert` while a sheet is open. */
 function appRootChildren(): HTMLElement[] {
   const root = document.getElementById("root");
   if (!root) return [];
@@ -48,7 +41,6 @@ function releaseInert(entry: LockEntry): void {
   entry.inerted = [];
 }
 
-/** Gives the lock to the topmost open sheet, releasing whichever entry holds it now. */
 function syncLock(): void {
   const owner = lockStack[0];
   if (bodyOwner === owner) return;
@@ -60,11 +52,8 @@ function syncLock(): void {
 }
 
 interface SheetLockOptions {
-  /** Whether the sheet is open. Watched post-flush so the teleported panel already exists when the lock runs. */
   open: () => boolean;
-  /** The panel that receives focus and traps Tab. */
   panel: Readonly<Ref<HTMLElement | null>>;
-  /** Escape was pressed while the sheet was open. */
   onClose: () => void;
 }
 
@@ -75,7 +64,6 @@ export function useSheetLock(options: SheetLockOptions): void {
   let openToken = 0;
 
   function onKeydown(event: KeyboardEvent): void {
-    // A sheet can hold a text field, so an Escape that dismisses an IME candidate list belongs to the field.
     if (event.key === "Escape" && !event.isComposing) options.onClose();
     if (event.key !== "Tab") return;
     const panel = options.panel.value;
@@ -124,8 +112,6 @@ export function useSheetLock(options: SheetLockOptions): void {
     trigger = null;
   }
 
-  // A sheet may be mounted already open (the shell mounts its sheets on first use), and the watcher's post-flush tick
-  // runs before a Teleport child is attached in that case, so lock explicitly on mount.
   onMounted(() => {
     if (options.open()) lock();
   });

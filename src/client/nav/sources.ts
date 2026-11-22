@@ -10,7 +10,6 @@ interface SourceDecl {
   backLabelKey: TranslationKey;
 }
 
-/** A rankings-tab link. `view` opens one of that tab's sub-views; the AA tab keeps its rankings/pricing mode there. */
 export function rankingTabHref(tab: RankingTabId, view?: string): string {
   const params = new URLSearchParams({ [TAB_PARAM]: tab });
   if (view !== undefined) params.set(VIEW_PARAM, view);

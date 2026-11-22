@@ -17,10 +17,8 @@ import {
 
 export type { RankingScanStats };
 
-/** One group as `compareRanked` sorts it: `RankingGroup` is private in `aggregate.ts`, so the shape comes from the comparator rather than a second declaration. */
 type RankedGroup = Parameters<typeof compareRanked>[0];
 
-/** A model is free only when every leg its price states is zero: a `null` leg is the upstream's `-1` ("not applicable") after coercion, so only a quoted leg can make it paid. */
 function isFreePricing(pricing: PricingEntry | undefined): boolean {
   if (pricing === undefined) return false;
   return (
@@ -31,7 +29,6 @@ function isFreePricing(pricing: PricingEntry | undefined): boolean {
   );
 }
 
-/** One ranked group as the payload row, or `null` when the directory retired it before `today`. Expiry is resolved before the price: a retired model needs no price. */
 function rankEntry(
   ranked: RankedGroup,
   pricing: PricingLookup,
@@ -45,7 +42,6 @@ function rankEntry(
   if (isRetiredRankEntry(expiresAt, today)) return null;
   const name = titleFromSlug(id) || id;
   const resolved = resolvePricing(pricing, id, variantKey);
-  // Each wire count is read once: `numOr` coerces (and `totalTokens` is the sum of the other two).
   const promptTokens = numOr(row.total_prompt_tokens);
   const completionTokens = numOr(row.total_completion_tokens);
   return {
@@ -65,7 +61,6 @@ function rankEntry(
   };
 }
 
-/** The rankings payload as rows: group by model, order the groups, then map each onto an entry. Retirement is the only thing that removes a row, and it is counted here (`expiredRows`), not in `groupRows`. */
 export function mapModels(
   rows: readonly unknown[],
   pricing: PricingLookup,

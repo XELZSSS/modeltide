@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/** A dot plus its label: the legend entry used wherever a colour has to be explained. */
 import { computed } from "vue";
 import { cn } from "@/client/utils/cn";
 import Dot from "@/client/components/ui/dot.vue";

@@ -34,8 +34,6 @@ const props = defineProps<{ rankings: OpenSourceModelEntry[] }>();
 
 const getOpenSourceRowId = (model: OpenSourceModelEntry) => model.id;
 
-// The server answers this list in trending-score order, so the delivered order *is* the ranking: the row's position is
-// what the name cell prints, and it links to the same detail page the search box opens.
 const buildColumns = useRankedColumns(() => props.rankings, getOpenSourceRowId, "os", buildOpenSourceColumns);
 </script>
 

@@ -3,7 +3,6 @@ import { keepOpenSourceRanking, mapListModel, mapModel } from "./parse";
 import { LicenseDropTally } from "./license-tally";
 import type { OpenSourceModelEntry } from "@/shared/types";
 
-/** The tag lists the drop tally has to classify: no tag, a foreign tag, an unknown licence tag. */
 const RECORDED_TAG_LISTS: string[][] = [[], ["other"], ["made-up-lab-license"]];
 
 function hfRow(overrides: Partial<Record<string, unknown>> = {}): Record<string, unknown> {
@@ -21,7 +20,6 @@ function hfRow(overrides: Partial<Record<string, unknown>> = {}): Record<string,
   };
 }
 
-/** One field of the mapped entry: the row override, the reader for that field, and the value it has to end up with. */
 type FieldCase = [
   title: string,
   overrides: Partial<Record<string, unknown>>,

@@ -32,14 +32,12 @@ function cleanTitle(raw: string): string {
   return truncateSafe(clean, MAX_NEWS_TITLE_CHARS).trim();
 }
 
-/** The name a feed's items are attributed to, or `null` when neither the feed nor its URL names anything. `preferred` comes from the feed table (`news/feeds.ts`): live channel titles are written for their own site — `blog.google` ships `AI`, TechCrunch `AI News & Artificial Intelligence | TechCrunch` — and no heuristic that cut `|` tags fixed them. */
 export function channelTitle(channel: Record<string, unknown>, sourceUrl: string, preferred?: string): string | null {
   if (preferred !== undefined) return preferred;
   const text = textOf(channel[FEED_ELEMENTS.title]) ?? "";
   return cleanTitle(text) || channelHost(sourceUrl);
 }
 
-/** Where a feed's `link` element points: a bare string, or the first of the three attributes a feed spells it in. */
 function linkTargetOf(link: unknown): unknown {
   if (typeof link === "string") return link;
   if (!isRecord(link)) return undefined;
@@ -64,11 +62,6 @@ function itemLink(item: Record<string, unknown>): string | null {
   return null;
 }
 
-/**
- * The item's publication time as ISO 8601, or "" when none of the feed's date elements can be parsed. Feeds send this as
- * RFC 822 (`Sun, 01 Aug 2026 10:00:00 GMT`), ISO (`2026-08-01T10:00:00Z`) or an Atom `updated` element; a malformed
- * `pubDate` falls through to `published`/`updated`, and when nothing parses the caller drops the item.
- */
 function feedDate(item: Record<string, unknown>): string {
   for (const key of FEED_DATE_KEYS) {
     const value = textOf(item[key])?.trim();

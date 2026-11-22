@@ -23,21 +23,15 @@ export function modelDetailPath(source: ModelSource, id: string): string {
   return `/model/${source}/${encodeModelIdPath(id)}`;
 }
 
-/** The detail link for a row, or `undefined` when its id is blank; every caller passes a `string` id, so the parameter is narrowed to that. */
 export function modelDetailHref(source: ModelSource, id: string): string | undefined {
   const key = id.trim();
   return key ? modelDetailPath(source, key) : undefined;
 }
 
-/** The Artificial Analysis page for a model slug — the only place that URL is assembled. */
 export function aaModelPageUrl(site: string, modelSlug: string): string {
   return `${site}/models/${encodeURIComponent(modelSlug)}`;
 }
 
-/**
- * Row id → position in the delivered ranking. Every ranking payload arrives sorted, so the array order *is* the ranking;
- * the first occurrence of an id wins, which is what keeps a duplicated row from renumbering the rows below it.
- */
 export function rankMapOf<T>(rows: readonly T[], idOf: (row: T) => string): Map<string, number> {
   const ranks = new Map<string, number>();
   for (let i = 0; i < rows.length; i++) {
@@ -79,10 +73,6 @@ export interface ProviderStats {
   avgIntelligence: number | null;
 }
 
-/**
- * Per-provider averages, accumulated in a single pass over each group: the sums are added in the same group order the
- * `reduce` behind `avg` used, so the floating-point result is identical to the six arrays it replaced.
- */
 function averageOf<T>(group: readonly T[], read: (row: T) => number | null | undefined): number | null {
   let sum = 0;
   let count = 0;

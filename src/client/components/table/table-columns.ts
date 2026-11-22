@@ -1,6 +1,3 @@
-/** The data-table contract: what a column is, how to build one, and the props/emits the desktop and mobile bodies share.
- * Views never declare these shapes themselves, which is what keeps a column definition working in both layouts. */
-
 import { h, type FunctionalComponent, type VNodeChild } from "vue";
 import { cn } from "@/client/utils/cn";
 import RankingNameCell from "./ranking-name-cell.vue";
@@ -11,8 +8,6 @@ export interface DataTableColumn<T> {
   cell: (row: T) => VNodeChild;
   align?: "left" | "right";
   width?: number | string;
-  /** Leave this column out of the mobile card. Only for a value that the primary cell already renders on a phone: every
-   * other column belongs in the card, because a hidden column is data the reader cannot reach at all. */
   hiddenMd?: boolean;
   mobilePrimary?: boolean;
 }
@@ -22,8 +17,6 @@ export interface RowAccessors<T> {
   getRowName?: (row: T) => string;
 }
 
-/** The row decorations a ranking table adds to its model-name cell: the row's rank in the delivered ranking and the link
- * to its detail page. Both are optional, because a table that is not a ranking simply omits them. */
 export interface NameCellExtras<T> {
   rankOf?: (row: T) => number | null;
   hrefOf?: (row: T) => string | undefined;
@@ -37,7 +30,6 @@ export interface RowListProps<T> extends RowAccessors<T> {
   renderExpandedRow?: (row: T) => VNodeChild;
 }
 
-/** What a table body emits: the row id to expand, or `null` when the open row is collapsed again. */
 export type RowListEmits = { toggleExpand: [rowId: string | null] };
 
 interface ColOpts {
@@ -56,8 +48,6 @@ export function trendClass(change: number | null | undefined): string {
   return change > 0 ? "text-success" : "text-destructive";
 }
 
-/** A right-aligned column: the one place that shape is built, so a value that is also the phone card's right-hand figure
- * opts into `mobilePrimary` here. `width` is only read on a wide screen; the mobile card sizes its own primary cell. */
 export function rightCol<T>(
   id: string,
   header: string,
@@ -84,14 +74,8 @@ export function monoCol<T>(
 }
 
 export const RightAlignedText: FunctionalComponent<{ class?: string }> = (props, { slots }) =>
-  // Mobile cards stack the label above the value, so a column's alignment must not be baked into the cell: the desktop
-  // table supplies `justify-end text-right` from `align: "right"`, and here the value wraps instead of truncating.
   h("p", { class: cn("min-w-0 break-words md:truncate", props.class) }, slots.default?.());
 
-/**
- * The model-name column. `textOf` is the cell text and the tooltip title unless `titleOf` says otherwise: the open-source
- * table prints the short id and needs the full one on hover, and every other table prints one string.
- */
 export function modelNameCol<T>(
   header: string,
   textOf: (row: T) => string,

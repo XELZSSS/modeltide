@@ -5,7 +5,6 @@ import { FONT_LOAD_SPECS } from "@/shared/pwa";
 import { preloadChunk } from "./router/lazy-view";
 import { loadMobileMoreSheet, loadSettingsSheet } from "./shell/sheet-loaders";
 
-/** Idle work is warming, not startup: the timeout only bounds how long the browser may defer it. */
 const IDLE_TIMEOUT_MS = 2000;
 
 function loadFonts(): void {
@@ -16,8 +15,6 @@ function boot(): void {
   registerServiceWorker();
   unregisterStaleServiceWorker();
   if (router.resolve(window.location.pathname).name === "home") void import("./charts/register");
-  // The sheets are mounted lazily on their first open; warming their chunk now keeps a cold first tap from waiting on
-  // a round-trip with nothing on screen (see src/client/shell/sheet-loaders.ts).
   preloadChunk(loadSettingsSheet);
   preloadChunk(loadMobileMoreSheet);
   loadFonts();
@@ -28,7 +25,6 @@ function bootWhenLoaded(): void {
   else window.addEventListener("load", boot, { once: true });
 }
 
-/** Runs `work` at idle, or right away where `requestIdleCallback` is missing (the Safari floor the build targets). */
 export function whenIdle(work: () => void): void {
   if (typeof requestIdleCallback === "function") requestIdleCallback(work, { timeout: IDLE_TIMEOUT_MS });
   else work();

@@ -22,8 +22,6 @@ watch(lang, (value) => syncDocumentMeta(value), { immediate: true });
 <template>
   <AppShell>
     <SuspenseQuery :key="routeKey">
-      <!-- The wrapper is keyed with the route (through the SuspenseQuery key above), so a page switch mounts a fresh
-           cross-fade rather than swapping both views in one frame. -->
       <div class="ui-anim-swap"><RouterView /></div>
     </SuspenseQuery>
   </AppShell>

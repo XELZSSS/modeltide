@@ -6,9 +6,6 @@ import { rankMapOf } from "@/shared/utils/models";
 
 import RankedTableView from "@/client/components/table/ranked-table-view.vue";
 import { col, modelNameCol, monoCol, type DataTableColumn } from "@/client/components/table/table-columns.ts";
-/** One row per agent, at the model it scored highest on: the source already deduped the agent × model pairings and sorted
- * them by the Coding Agent Index, so the rank is the row order, read through the shared position map. The index prints
- * at AA's whole number, and the name carries no detail link: this ranks an agent, not a model page. */
 const props = defineProps<{ rows: CodingAgentEntry[] }>();
 
 const ranks = computed(() => rankMapOf(props.rows, (row) => row.id));

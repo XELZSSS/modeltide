@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/** The padding box inside a card; `compact` is the one-padding-step-down used by a card that is already a grid cell. */
 import { computed } from "vue";
 import { cn } from "@/client/utils/cn";
 

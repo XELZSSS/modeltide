@@ -15,7 +15,6 @@ import { resolveEffectivePricing, PRICE_LEGS, type EffectivePricing, type PriceL
 
 export interface PricingRow {
   model: ArtificialAnalysisModel;
-  /** The same object the monthly and blended columns read, so the two figures cannot diverge. */
   estimate: CostEstimate | null;
 }
 
@@ -40,8 +39,6 @@ export function buildPricingColumns(
     pricingLegCol("cacheHitPrice", t("cacheHitPrice"), PRICE_LEGS.cacheHitPrice),
     pricingLegCol("cacheWritePrice", t("cacheWritePrice"), PRICE_LEGS.cacheWritePrice),
     rightCol("blendedPrice", t("blendedPrice"), (row: PricingRow) =>
-      // A $/M figure sitting next to a monthly total: spelling the unit out on this column is what keeps the two from
-      // being read as the same kind of number.
       formatPricePerMillion(row.estimate?.blendedPrice ?? null, t),
     ),
     rightCol("monthlyCost", t("monthlyCost"), (row) => formatDollar(row.estimate?.monthlyCost ?? null, t), {

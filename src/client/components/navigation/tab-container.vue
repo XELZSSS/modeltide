@@ -5,8 +5,6 @@ import SegmentedGroup from "@/client/components/ui/segmented-group.vue";
 import TabButton from "@/client/components/navigation/tab-button.vue";
 import { useRovingRadio, type TabItem } from "@/client/components/navigation/tabs";
 
-/** The tab strip plus its panel. Arrow/Home/End handling comes from the shared roving-radio helper rather than a local
- * `keydown`: the strip is one tab stop that the arrow keys move inside, and the panel is labelled by the active tab. */
 const props = withDefaults(
   defineProps<{
     tabs: TabItem[];
@@ -20,8 +18,6 @@ const props = withDefaults(
 
 const emit = defineEmits<{ tabChange: [tabId: string]; tabIntent: [tabId: string, active: boolean] }>();
 
-// Wrap rather than scroll: an edge fade over a strip that already fits faded the last tab's own label, and a hidden
-// scroller with no affordance left tabs 4 and 5 invisible on a phone.
 const groupClasses = computed(() => cn("w-fit max-w-full flex-wrap", props.fill && "w-full sm:w-full"));
 
 const { onKeydown } = useRovingRadio({
@@ -50,8 +46,6 @@ const { onKeydown } = useRovingRadio({
         {{ tab.label }}
       </TabButton>
     </SegmentedGroup>
-    <!-- `ui-anim-swap` is the vocabulary's "content that replaces other content in place" step: a fast cross-fade with no
-         stagger and no travel. The panel is keyed per tab, so each switch mounts this fade. -->
     <div
       :key="activeTab"
       role="tabpanel"

@@ -23,8 +23,6 @@ interface HomeStats {
   codingAgents: ComputedRef<CodingAgentEntry[]>;
 }
 
-/** The dashboard payload already carries the top-N slices the home cards need, in the order they are drawn, so this hook
- * only formats them. Keeping the aggregation server-side is what lets `/` skip the full AA index. */
 export function useHomeStats(dashboardData: MaybeRefOrGetter<NormalizedHomeDashboard>, t: TFunction): HomeStats {
   const codingAgents = computed(() => toValue(dashboardData).codingAgents);
 
@@ -44,7 +42,6 @@ export function useHomeStats(dashboardData: MaybeRefOrGetter<NormalizedHomeDashb
 
   const providerStats = computed<HomeProviderStat[]>(() =>
     toValue(dashboardData).providers.map(({ name, color, avgSpeed }) => ({
-      // `null` is the payload's way of saying "creator unknown"; the translated label can only come from here.
       name: name ?? t("unknown"),
       color,
       avgSpeed,

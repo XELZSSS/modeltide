@@ -29,8 +29,6 @@ const source = computed<ModelSource | null>(() => {
 const decodedId = computed(() => {
   const at = rawId.value.indexOf("/");
   const id = at < 0 ? "" : rawId.value.slice(at + 1);
-  // The API answers 400 for an id past MAX_MODEL_ID_CHARS and the page cannot recover from that, so a URL over the
-  // limit takes the missing-model path instead of becoming a dead error boundary.
   return id.length > MAX_MODEL_ID_CHARS ? "" : id;
 });
 

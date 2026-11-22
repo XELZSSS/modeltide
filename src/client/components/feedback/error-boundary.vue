@@ -1,6 +1,4 @@
 <script setup lang="ts">
-/** Catches render and async errors from everything below it, reports them once, and offers a retry that remounts the
- * subtree through the `Suspense` key. Retrying is blocked while the browser reports itself offline. */
 import { computed, onErrorCaptured, onMounted, onUnmounted, ref } from "vue";
 import { TriangleAlert } from "@lucide/vue";
 import { useTranslation } from "@/client/i18n";

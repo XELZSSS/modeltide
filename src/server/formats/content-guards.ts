@@ -43,10 +43,6 @@ function isNonEmptyString(v: unknown): v is string {
   return typeof v === "string" && v.trim().length > 0;
 }
 
-/**
- * `PLACEHOLDER_TEXTS` holds only short words, so the lowercase copy is skipped past the longest of them; the bound is
- * derived from the set, so a longer placeholder cannot become unreachable behind this guard.
- */
 const MAX_PLACEHOLDER_CHARS = Math.max(...[...PLACEHOLDER_TEXTS].map((t) => t.length));
 
 function isPlaceholderText(t: string): boolean {

@@ -1,7 +1,3 @@
-/**
- * The envelope every route answers with: the rows, and whether they could be fully refreshed. The moment of production
- * is deliberately not part of it - it names the ETag on the server side and no client ever read the field.
- */
 export interface SourcePayload<T> {
   data: T;
   partial: boolean;

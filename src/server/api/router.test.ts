@@ -6,7 +6,6 @@ import { cacheDurationsForTtl } from "./headers";
 import { ClientAbortError, UpstreamError } from "./errors";
 import { served } from "@/server/served-payload";
 
-/** Stands in for the pipeline, which is what stamps a payload in production; the fixed moment keeps two calls comparable. */
 const STAMPED_AT = Date.parse("2026-01-01T00:00:00.000Z");
 const payloadOf = (partial: boolean) => served({ data: [], partial }, { producedAt: STAMPED_AT });
 
@@ -23,7 +22,6 @@ function route(overrides: Partial<ApiRouteDef> = {}): ApiRouteDef {
   };
 }
 
-/** The route whose only declared param is `sort`; the contract version rides along with every query. */
 const SORT_ROUTE = route({
   query: { sort: { type: "enum", values: ["trendingScore"], default: "trendingScore" } },
 });

@@ -13,10 +13,6 @@ const { t } = useTranslation();
 </script>
 
 <template>
-  <!--
-    The page frame (back button, title, source line) is rendered before any data is read, so a cold open shows a real page
-    that is still filling in rather than an empty screen; only the comparison body suspends.
-  -->
   <DetailPageLayout
     back-label-key="back"
     :back-to="props.backTo"

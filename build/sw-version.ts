@@ -9,10 +9,6 @@ import { PRECACHE_URLS } from "../src/shared/pwa.ts";
 const clientOutDir = path.join(rootDir, CLIENT_OUT_DIR_NAME);
 const SW_VERSION_DECL = /const SW_VERSION = "[^"]*";/;
 const SW_SHELL_DECL = /const PRECACHE_SHELL = \[[\s\S]*?\];/;
-/**
- * The service worker cannot import TypeScript, so `public/sw.js` restates the API prefix; the build overwrites it from
- * `src/shared/config/api.ts`, which is why no rule has to compare the two.
- */
 const SW_PREFIX_DECL = /const API_PREFIX = "[^"]*";/;
 const SHELL_ASSET = /<(?:script|link)\b[^>]*\s(?:src|href)="(\/assets\/[^"]+)"/g;
 

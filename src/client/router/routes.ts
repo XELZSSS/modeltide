@@ -49,8 +49,6 @@ export const ROUTES: RouteRecordRaw[] = [
   },
   {
     path: PATHS.rankings,
-    // Named for the page it renders rather than for its path segment: this is the ranking hub whose tabs are
-    // `RANKING_TABS` in `nav/nav-config.ts`, and a route named after the URL segment read as if it were a model list.
     name: "rankings",
     component: RankingsHubView,
     meta: {

@@ -5,7 +5,6 @@ import { BACKOFF_MAX_MS, RETRY_AFTER_MAX_MS } from "./timeouts";
 const BACKOFF_BASE_MS = 500;
 const BACKOFF_JITTER_MS = 250;
 
-/** The attempts the documented band has to hold for: base * 2^attempt, capped at BACKOFF_MAX_MS. */
 const BACKOFF_ATTEMPTS = [0, 1, 2, 3, 4, 5];
 
 function retryAfterResponse(value?: string): Response {
@@ -47,7 +46,6 @@ describe("computeBackoff", () => {
   });
 });
 
-/** The header values that are read as a number of seconds, and the ones that are not a delay at all. */
 const RETRY_AFTER_CASES: ReadonlyArray<[title: string, header: string | undefined, expected: number | null]> = [
   ["reads delta-seconds as milliseconds", "3", 3000],
   ["ignores spaces around the value", " 12 ", 12_000],

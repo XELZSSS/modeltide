@@ -24,11 +24,5 @@ export {
 } from "./time";
 export { NEWS_CATEGORIES } from "@/shared/types/news";
 export { BENCHMARK_KEYS, type BenchmarkKey } from "@/shared/types/benchmark";
-export {
-  ABSOLUTE_SCORE_BENCHMARKS,
-  BENCHMARK_GROUPS,
-  BENCHMARK_GROUP_OF,
-  benchmarkScaleOf,
-  type BenchmarkGroupId,
-} from "./benchmarks";
+export { ABSOLUTE_SCORE_BENCHMARKS, BENCHMARK_GROUPS, BENCHMARK_GROUP_OF, benchmarkScaleOf } from "./benchmarks";
 export { THEME_COLORS } from "./ui";

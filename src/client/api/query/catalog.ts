@@ -24,8 +24,6 @@ export const qOpenRouterList = createApiQuery("openRouterRankings", queryKeys.op
   isPartialData: isPartialPayload,
 });
 
-// The dashboard's client TTL must match its origin TTL (`FIVE_MINUTES`); every other domain holds for at most the server
-// TTL — see `cacheDurationsForTtl`. How long a stale payload stays resident is `createApiQuery`'s default.
 export const qHomeDashboard = createApiQuery("homeDashboard", queryKeys.homeDashboard, {
   ttl: FIVE_MINUTES,
   partialRefetchMs: ONE_MINUTE,
@@ -48,10 +46,6 @@ function memoQuery<K extends string, T>(max: number, create: (key: K) => T): (in
 
 type NewsQuery = ReturnType<typeof createApiQuery<"news">>;
 
-/**
- * One query per news category: the API serves a single category per request, so each tab owns its cache entry, its
- * partial flag and its refetch timing.
- */
 export const qNewsByCategory: (category: NewsCategory) => NewsQuery = memoQuery(8, (category): NewsQuery =>
   createApiQuery("news", queryKeys.news(category), {
     ttl: NEWS_TTL_MS,
@@ -72,8 +66,6 @@ type OpenSourceModelQuery = ReturnType<typeof createApiQuery<"openSourceModels">
 export const qOpenSourceModelById: (id: string) => OpenSourceModelQuery = memoQuery(64, (id): OpenSourceModelQuery =>
   createApiQuery("openSourceModels", queryKeys.openSourceModels(OPEN_SOURCE_SORT, id), {
     ttl: FIVE_MINUTES,
-    // Matches the origin's own window for a by-id miss (`cacheFor` in server/registry.ts), so a model indexed a minute
-    // after the first read is found on the next visit instead of after five.
     missTtlMs: ONE_MINUTE,
     partialRefetchMs: PARTIAL_FAIL_TTL_MS,
     isPartialData: isPartialPayload,

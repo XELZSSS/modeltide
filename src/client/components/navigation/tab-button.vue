@@ -4,24 +4,14 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/client/utils/cn";
 import { FOCUS_RING } from "@/client/components/ui/interactive-classes";
 
-/**
- * One tab in a tab strip, acting as a `tab` in a tablist or a `radio` in a segmented control — hence the selected state
- * binding to `aria-selected` or `aria-checked` rather than always the same attribute. The strip is the muted container
- * (see `segmented-group.vue`) and the active trigger a raised `bg-background` pill: selection is a surface change.
- * Defaults live in the prop defaults below; the variants carry no `defaultVariants`.
- */
 const tabButtonVariants = cva(
   `relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap ui-motion ${FOCUS_RING} disabled:pointer-events-none disabled:opacity-50`,
   {
     variants: {
       active: {
-        // The pill has no border, so this lift is its only edge: without it the white fill on the muted track is a
-        // barely-there step and the selected tab reads as unselected.
         true: "bg-background text-text-primary shadow-xs",
         false: "text-text-secondary hoverable:hover:bg-background/60 hoverable:hover:text-text-primary",
       },
-      // Touch first again: `h-10` under the `md:` breakpoint keeps a 40px target, then the desktop height matches the
-      // 32px pill the reference segmented control uses.
       size: {
         sm: "h-10 px-3 ui-label md:h-7 md:px-2.5",
         md: "h-10 px-3.5 ui-label md:h-8 md:px-3",

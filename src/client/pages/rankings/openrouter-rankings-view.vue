@@ -55,8 +55,6 @@ const getModelRowName = (r: OpenRouterRankEntry) => r.name;
 
 const props = defineProps<{ rows: OpenRouterRankEntry[] }>();
 
-// The usage ranking arrives ordered by the metric the tab sorts on, so a row's position in it is its rank; the name opens
-// the OpenRouter detail page, which is also where the expanded row's own numbers come from.
 const buildColumns = useRankedColumns(() => props.rows, getModelRowId, "or", buildOpenRouterBodyColumns);
 </script>
 

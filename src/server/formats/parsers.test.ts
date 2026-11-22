@@ -33,8 +33,6 @@ describe("capItems", () => {
 
   it.each([
     ["keeps the first `keep` items and reuses the document's own tail", rss(manyItems(200)), "</channel></rss>"],
-    // Namespaced tags, a comment between the closers and CRLF are shapes a literal tail list would miss, and an
-    // un-capped feed is the cost this function exists to prevent.
     [
       "caps a namespaced container with a comment and CRLF tail",
       `<rss:rss><rss:channel><title>T</title>${manyItems(200)}</rss:channel>\r\n<!--f--></rss:rss>`,
@@ -47,8 +45,6 @@ describe("capItems", () => {
   });
 
   it("does not count a closer carried inside a CDATA body", () => {
-    // The 50 closers inside the CDATA are HTML in a description, not items: counting them would put the cut inside the
-    // first item and leave the document malformed.
     const body = `<item><description><![CDATA[${manyItems(50)}]]></description></item>`;
     const capped = capItems(rss(body + manyItems(200)), 120);
     expect(capped).toContain("<title>t118</title>");
@@ -89,7 +85,6 @@ describe("stripHtml", () => {
 });
 
 describe("findLongestData", () => {
-  // The gate the AA leaderboard parser passes: a row is only usable if it carries the index the ranking orders by.
   const hasIndex = (row: unknown) => typeof row === "object" && row !== null && "intelligenceIndex" in row;
   const LOOKUPS: [string, () => unknown, unknown][] = [
     [
@@ -227,9 +222,6 @@ describe("parseRscPayloads", () => {
   });
 
   it("resolves the marker on a real AA line: one long JSON line with sibling keys carrying the same text", () => {
-    // The shape a live AA leaderboard body takes: the page arrives as one long JSON stream
-    // line, `initialModels` sits deep inside a `["$","div",null,{…}]` node, and the marker text also appears in earlier
-    // sibling keys that hold no array.
     const rows = [
       { slug: "m0", url: "https://example.com/a" },
       { slug: "m1", url: "https://example.com/b" },
@@ -297,10 +289,6 @@ describe("parseFeed", () => {
     expect(readFeed(xml)[0]?.title).toBe("Real News");
   });
 
-  /**
-   * The declared name wins over the channel title: four of the twelve live feeds ship a title that is a section name, a
-   * tagline or the bare word `AI`, so the name is declared in `news/feeds.ts`; a feed the table does not list falls back.
-   */
   it("prefers the declared source name and falls back to the channel title", () => {
     const xml = rssFeed(`<title>Keep</title><link>https://y.example/keep</link>`);
     expect(unwrap(parseFeedResult(xml, "https://y.example/feed", "Example Wire")).at(0)?.source).toBe("Example Wire");

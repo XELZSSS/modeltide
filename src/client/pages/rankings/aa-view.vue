@@ -58,9 +58,6 @@ const viewItems = computed(() => [
   { id: "pricing" as const, label: t("pricing") },
 ]);
 
-/** A row's position in the delivered order is its rank, and the name links to the AA detail page. Only a row the upstream
- * has scored on the current index holds a rank: numbering the models AA has not evaluated would print places it does not
- * give them, so they stay in the list without a rank badge. */
 const rankedRows = computed(() => props.rankings.filter((model) => model.intelligence_index != null));
 const rowExtras = useRankExtras(rankedRows, modelId, "aa");
 

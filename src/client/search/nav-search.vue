@@ -1,7 +1,4 @@
 <script setup lang="ts">
-/** The navigation's search: a panel under its trigger, not a field that takes the trigger's place — a field swapped into
- * the bar would reflow everything to its right. The term lives here instead of in the route, since `?q=` on whatever
- * page the reader is on would filter that page under them. `⌘K` / `Ctrl+K` opens it, `Esc` and a click outside close. */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from "vue";
 import { Search } from "@lucide/vue";
 import Input from "@/client/components/ui/input.vue";
@@ -15,7 +12,6 @@ import { useDebouncedTerm } from "./use-debounced-term";
 import { useListKeyboard } from "./use-list-keyboard";
 import { useSearchAllRankings } from "./use-search";
 
-/** The bar exists from `md` up; below it the phone's "more" sheet carries the way into the search. */
 const NAV_QUERY = "(min-width: 48rem)";
 
 const { t } = useTranslation();
@@ -38,7 +34,6 @@ const { activeIndex, setActiveIndex, handleKeyDown } = useListKeyboard(
   () => close(),
 );
 
-/** One result, from the keyboard or from a click: navigate, then put the panel away. */
 function selectAt(index: number): void {
   const result = results.value[index];
   if (result === undefined) return;

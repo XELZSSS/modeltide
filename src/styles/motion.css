@@ -1,9 +1,3 @@
-/*
- * The motion system: the only place a duration, curve or travel distance is written down; build/motion-guard.ts
- * fails the build when a component hands in its own milliseconds, a raw `cubic-bezier()`, `transition-all` or
- * `will-change`.
- */
-
 :root {
   --motion-duration-fast: 160ms;
   --motion-duration-base: 220ms;
@@ -22,7 +16,6 @@
   --motion-ease-emphasized: cubic-bezier(0.33, 1, 0.68, 1);
 }
 
-/* Under a coarse pointer the desktop stagger tail only delays content that already sits under the reader's thumb. */
 @media (pointer: coarse) {
   :root {
     --motion-stagger-step: 12ms;
@@ -30,25 +23,17 @@
   }
 }
 
-/* The default transition: paint properties only, nothing that triggers layout and nothing that moves. */
 @utility ui-motion {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, box-shadow, opacity;
   transition-duration: var(--motion-duration-fast);
-  /* Colour/border/press changes ease in both directions: a pure ease-out snaps to the target on the first frame. */
   transition-timing-function: var(--motion-ease-in-out);
 }
 
-/* A pressed control only recolours its label: no background, no border, no `scale`, so the box never shifts. */
 @utility ui-press {
   &:active {
     color: var(--press-text, var(--accent));
   }
 }
-
-/*
- * Nothing on first paint animates: a fade or staggered reveal holds back the data the reader came for. The two
- * entrances that remain (`ui-anim-pop`, `ui-anim-swap`) are fades, and both fill `backwards`, never `both`.
- */
 
 @keyframes ui-motion-fade {
   from {
@@ -62,7 +47,6 @@
   }
 }
 
-/* `animation` is a shorthand that also resets `animation-delay`, so the stagger offset has to come *after* it. */
 @utility ui-anim-stagger {
   animation-delay: calc(min(var(--motion-stagger-index, 0), var(--motion-stagger-max)) * var(--motion-stagger-step));
 }
@@ -72,7 +56,6 @@
   @apply ui-anim-stagger;
 }
 
-/* Content that replaces other content in place: no stagger, just a cross-fade. */
 @utility ui-anim-swap {
   animation: ui-motion-fade var(--motion-duration-fast) var(--motion-ease-out) backwards;
 }
@@ -88,7 +71,6 @@
   }
 }
 
-/* Three dots on a shared timeline, each offset by a sixth of it; sizing comes from `--motion-dot-size`. */
 @utility ui-dots {
   display: inline-flex;
   align-items: flex-end;
@@ -111,9 +93,6 @@
   }
 }
 
-/* Plain classes: Vue builds the names (`ui-fade-enter-active`, ...) at runtime, so Tailwind would never emit an `@utility`. */
-
-/* Fade: content that replaces other content in place, and the scrim behind a sheet. */
 .ui-fade-enter-active {
   transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
 }
@@ -140,7 +119,6 @@
   transition: opacity var(--motion-duration-fast) var(--motion-ease-in);
 }
 
-/* Sheet: the panel that owns the bottom edge on a phone, faded in place rather than slid. */
 .ui-sheet-enter-active {
   transition: opacity var(--motion-duration-base) var(--motion-ease-emphasized);
 }
@@ -154,15 +132,12 @@
   opacity: 0;
 }
 
-/* The boundary is MOBILE_MAX_WIDTH_PX in src/shared/config/ui.ts (767, one pixel inside the 768px below). */
 @media (width < 768px) {
-  /* A phone sheet covers the surface, so its fade reads slower than the base step. */
   .ui-sheet-enter-active {
     transition-duration: var(--motion-duration-slow);
   }
 }
 
-/* The tokens collapse, and the blanket rule catches anything that carries a transition of its own. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-duration-fast: 1ms;

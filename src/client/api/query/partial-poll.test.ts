@@ -5,7 +5,6 @@ const REFETCH_MS = 600_000;
 
 const PARTIAL = { partial: true, data: [] };
 const COMPLETE = { partial: false, data: [] };
-/** Every settled update count that still falls inside one polling budget. */
 const SETTLED_COUNTS = [0, 1, 2, 3, 4];
 
 const isPartial = (data: unknown): boolean => (data as { partial?: unknown } | null)?.partial === true;

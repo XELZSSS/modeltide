@@ -2,13 +2,10 @@ import { describe, expect, it } from "vitest";
 import { acquireSlot, createSlotPool, releaseSlot, type SlotPool } from "./pools";
 import { UPSTREAM_MAX_CONNECTIONS } from "./timeouts";
 
-/** Every production caller passes a composed attempt signal; the pool only needs one it can listen on. */
 const live = (): AbortSignal => new AbortController().signal;
 
-/** The reason a reader hands up: both abort cases abort with exactly this. */
 const handedUp = (): DOMException => new DOMException("handed up", "AbortError");
 
-/** A pool with every slot taken, which is the starting point of every queueing case. */
 async function filledPool(): Promise<SlotPool> {
   const pool = createSlotPool();
   for (let i = 0; i < pool.max; i++) await acquireSlot(live(), pool);

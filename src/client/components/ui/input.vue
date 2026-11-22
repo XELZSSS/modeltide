@@ -1,7 +1,4 @@
 <script setup lang="ts">
-/** A text input bound with `v-model`. It exposes its element so a caller can focus it, and takes `ariaInvalid` as a prop
- * rather than a fall-through attribute so the invalid styling and the attribute can never disagree. Shape is the
- * reference design system's filled input: a muted fill, `rounded-md` and a 2px low-opacity ring, no visible border. */
 import { computed, ref } from "vue";
 import { cn } from "@/client/utils/cn";
 import { FOCUS_RING } from "@/client/components/ui/interactive-classes";

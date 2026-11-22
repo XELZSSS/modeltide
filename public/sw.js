@@ -1,7 +1,6 @@
 const SW_VERSION = "dev-local";
 const CACHE_NAME = `modeltide-${SW_VERSION}`;
 
-// The value `vite dev` serves verbatim; `build/sw-version.ts` overwrites it from src/shared/config/api.ts in the build.
 const API_PREFIX = "/api";
 
 const OTHER_CACHE_MAX = 100;
@@ -29,7 +28,6 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") void self.skipWaiting();
 });
 
-/** The URL this request may be answered from our cache, or null when it has to go straight to the network. */
 function cacheableUrl(request) {
   if (request.method !== "GET") return null;
   let url;
@@ -48,8 +46,6 @@ function isImmutableAsset(pathname) {
   return pathname.startsWith("/assets/");
 }
 
-/** A 200 answer is not proof of a file: Pages answers a path no asset matched with the SPA shell, and an HTML body kept
- * under an asset URL is read as a module script on the next load, forever, because `/assets/*` entries are immutable. */
 function storable(res) {
   if (!res || !res.ok) return false;
   return !(res.headers.get("content-type") || "").includes("html");
@@ -69,8 +65,6 @@ async function handleAsset(event) {
   const { request } = event;
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request);
-  // An entry a previous deploy stored as HTML is dropped rather than served: that is the stale copy a reader cannot
-  // clear from the page itself.
   if (cached && storable(cached)) return cached;
   if (cached) await cache.delete(request);
   try {

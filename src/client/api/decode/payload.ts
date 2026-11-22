@@ -46,8 +46,6 @@ const LIST_FIELDS = [
 
 type HomeListField = (typeof LIST_FIELDS)[number];
 
-/** Each list field is read as its declared type: a missing or wrongly-typed one degrades to `[]` and sets `malformed`,
- * so one bad field cannot blank the dashboard the other five still fill. */
 export function normalizeHomeDashboard(payload: unknown): NormalizedHomeDashboard {
   const label = "homeDashboard";
   let raw: HomeDashboardData | null = null;

@@ -10,32 +10,22 @@ export interface CostScenario {
   daysPerMonth: number;
 }
 
-/**
- * One model priced under one scenario. `blendedPrice` and `monthlyCost` come from the same numbers, so the invariant
- * `monthlyCost === blendedPrice * dailyTokensM * days` (days clamped to at least one) holds by construction.
- */
 export interface CostEstimate {
-  /** Millions of tokens per day across input, output and reasoning. */
   dailyTokensM: number;
-  /** USD per month, using at least one day. */
   monthlyCost: number | null;
-  /** Scenario-weighted $/M across every daily token. */
   blendedPrice: number | null;
 }
 
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 const nonNeg = (v: number): number => Math.max(0, v);
 
-/** The only price calculation in the app: the blended $/M and the monthly estimate are derived here from the same effective rates and the same scenario. */
 export function estimateCost(pricing: ModelPricing | null | undefined, scenario: CostScenario): CostEstimate | null {
-  // The wire parser produces only finite numbers or `null` (`numCoerceNonNegative`), so a leg is either priced or absent.
   if (pricing == null || pricing.input == null || pricing.output == null) return null;
 
   const hitRate = clamp01(scenario.cacheHitRate);
   const cacheHit = pricing.cacheHit;
   const cacheWrite = pricing.cacheWrite;
   const hasWriteTier = cacheWrite != null;
-  // A write rate without a separate write price would charge the same input twice; the write tier is dropped instead.
   const writeRate = hasWriteTier ? clamp01(Math.min(scenario.cacheWriteRate, 1 - hitRate)) : 0;
   const cached = cacheHit ?? pricing.input;
   const inputRate =

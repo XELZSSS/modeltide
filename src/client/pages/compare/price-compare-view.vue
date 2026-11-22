@@ -13,7 +13,6 @@ const { t } = useTranslation();
 
 const priceRows = computed(() => buildPriceRows(t));
 
-/** Back to the AA rankings tab with its pricing mode open — the list this page breaks down. */
 const backTo = rankingTabHref("modelRankings", "pricing");
 
 const renderPrice = makeWinnerRenderer(t, (value) => formatDollar(value, t));

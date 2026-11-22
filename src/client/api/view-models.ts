@@ -62,8 +62,6 @@ function enabledListState<T>(query: ListQueryLike, label: string, enabled: Maybe
   };
 }
 
-/** The shape every list state hook repeats: decode one query's payload into a `ListState`, using the same label for the
- * payload validator and for the state's error text, once the route's suspense has resolved. */
 async function suspenseListState<T>(query: SuspenseQueryLike, label: string): Promise<ComputedRef<ListState<T>>> {
   await query.suspense();
   return computed(() => {
@@ -87,9 +85,8 @@ export function useArtificialRankings(enabled: MaybeRefOrGetter<boolean> = true)
 export const useSuspenseArtificialRankingsState = () =>
   suspenseListState<ArtificialAnalysisModel>(qArtificialList.use(), "artificialIndex");
 
-export interface SuspenseHomeDashboard {
+interface SuspenseHomeDashboard {
   data: ComputedRef<NormalizedHomeDashboard>;
-  /** When the payload last arrived, in `Date.now()` ms: the page header prints it as the data's age. */
   updatedAt: ComputedRef<number>;
 }
 
@@ -104,9 +101,6 @@ export const useSuspenseHomeDashboard = async (): Promise<SuspenseHomeDashboard>
 
 const OPEN_ROUTER_LABEL = "openRouterRankings";
 
-/** Non-suspense OpenRouter ranking query. Returns the decoded list state too, so consumers get the same
- * `partial`/`malformed`/`error` view instead of unwrapping the raw payload.
- * Rows arrive as served, retired ones included: whether a retired row may occupy a rank is the ranking's decision. */
 export function useOpenRouterRankings(enabled: MaybeRefOrGetter<boolean> = true) {
   const query = qOpenRouterList.use(enabled);
   const state = computed(() => enabledListState<OpenRouterRankEntry>(query, OPEN_ROUTER_LABEL, enabled));
@@ -119,13 +113,9 @@ export const useSuspenseOpenRouterRankings = () =>
 export const useSuspenseOpenSourceModelsState = () =>
   suspenseListState<OpenSourceModelEntry>(qOpenSourceModelsList.use(), "openSourceModels");
 
-/** Single-model state, decoded like every other source so the detail page can show the same `partial` notice the list
- * views do. `items` holds zero or one entry; `items[0]` is the not-found signal (`getModelById` answers 200 + empty). */
 export const useSuspenseOpenSourceModelState = (id: string) =>
   suspenseListState<OpenSourceModelEntry>(qOpenSourceModelById(id).use(), "openSourceModels");
 
-/** Non-suspense Decision Index query: the search layer folds every ranking list in as it loads, so it needs the same
- * `partial`/`malformed`/`error` view without suspending the page that happens to be open. */
 export function useDecisionIndex(enabled: MaybeRefOrGetter<boolean> = true) {
   const query = qDecisionIndex.use(enabled);
   const state = computed(() => enabledListState<DecisionIndexEntry>(query, "decisionIndex", enabled));
@@ -141,7 +131,6 @@ export const useSuspenseClosedReleasesState = () =>
 export const useSuspenseNewsState = (category: NewsCategory) =>
   suspenseListState<NewsItem>(qNewsByCategory(category).use(), `news:${category}`);
 
-/** Every open-source row arrives already filtered by the parser (an id the loader could not key never reaches the payload). */
 export function useAllOpenSourceModels(enabled: MaybeRefOrGetter<boolean> = true) {
   const query = qOpenSourceModelsList.use(enabled);
   const state = computed(() => enabledListState<OpenSourceModelEntry>(query, "openSourceModels", enabled));

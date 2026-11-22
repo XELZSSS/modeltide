@@ -10,7 +10,6 @@ import type { PricingEntry } from "./parse-directory";
 
 const SUM_KEYS = ["total_prompt_tokens", "total_completion_tokens", "count"] as const;
 
-/** `-1` marks a row whose usage counters are both absent, so it can never win a dominant-row comparison. */
 function usageTotal(row: OrRankingRow): number {
   const p = numCoerce(row.total_prompt_tokens);
   const c = numCoerce(row.total_completion_tokens);
@@ -27,10 +26,6 @@ interface Group {
   metric: number | null;
 }
 
-/**
- * Converts the upstream `change` figure to percent. `change` is a **ratio** on every row: OpenRouter's page prints it
- * times 100, so a ratio above 1 is genuine growth over the seven-day window.
- */
 function changeToPercent(value: unknown): number | null {
   const n = numCoerce(value);
   return n == null ? null : n * 100;
@@ -70,7 +65,6 @@ export function resolveExpiry(meta: MetaLookup | undefined, id: string, variantK
 
 function groupRows(rows: readonly unknown[], stats?: RankingScanStats): Map<string, Group> {
   const grouped = new Map<string, Group>();
-  // `rankings.ts` proves the body is an array with `requireArrayBody` before these rows get here.
   const count = Math.min(rows.length, MAX_RANKING_ROWS);
   let valid = 0;
   for (let i = 0; i < count; i++) {
@@ -114,8 +108,6 @@ function groupRows(rows: readonly unknown[], stats?: RankingScanStats): Map<stri
     }
     if (metric != null && (group.metric == null || metric > group.metric)) group.metric = metric;
   }
-  // `validRows` is the one counter `groupRows` produces; `expiredRows` is not — `mapModels` counts retired groups after
-  // this returns, so resetting it here made the count depend on call order.
   if (stats) stats.validRows = valid;
   return grouped;
 }

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-/** The shared "nothing to show" state, in three roles: `empty` (a card, nothing matched), `error` (a card, announced as
- * an alert) and `plain` (no card chrome, for a tab body that already sits inside one). */
 import { computed, type Component } from "vue";
 import { cn } from "@/client/utils/cn";
 import Card from "@/client/components/layout/card.vue";
@@ -10,7 +8,6 @@ const props = withDefaults(
     icon?: Component;
     message: string;
     title?: string;
-    /** Localized technical lines shown under the message: which source failed, which statuses came back. */
     details?: string[];
     variant?: "empty" | "error" | "plain";
     compact?: boolean;

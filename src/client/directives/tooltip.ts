@@ -7,8 +7,6 @@ interface TooltipState {
 
 const states = new WeakMap<HTMLElement, TooltipState>();
 
-/** The current binding per element: `mounted` closes over the binding it was called with and Vue hands the directive a
- * fresh one on every update, so `updated` refreshes this and `enter` reads it. */
 const bindings = new WeakMap<HTMLElement, DirectiveBinding>();
 
 function textOf(el: HTMLElement, binding: DirectiveBinding): string {
@@ -30,8 +28,6 @@ function show(el: HTMLElement, text: string): void {
   hide(el);
 
   const tip = document.createElement("div");
-  // `max-w-[min(...)]` rather than `max-w-xs`: the bubble is clamped inside the viewport on both sides below, so a
-  // flat rem cap would put its right edge past the viewport on a narrow screen.
   tip.className =
     "ui-surface pointer-events-none fixed z-[9999] max-w-[min(20rem,calc(100vw-16px))] rounded-lg bg-popover px-2.5 py-1.5 ui-label text-text-primary break-words";
   tip.setAttribute("role", "tooltip");
@@ -43,7 +39,6 @@ function show(el: HTMLElement, text: string): void {
   const tipRect = tip.getBoundingClientRect();
   let left = rect.left + rect.width / 2 - tipRect.width / 2;
   left = Math.max(8, Math.min(left, window.innerWidth - tipRect.width - 8));
-  // Above the element unless that would leave the viewport, then below it and clamped to the bottom edge.
   let top = rect.top - tipRect.height - 6;
   if (top < 8) top = Math.min(rect.bottom + 6, window.innerHeight - tipRect.height - 8);
   top = Math.max(8, top);
@@ -66,11 +61,9 @@ export const vTooltip: Directive<HTMLElement, string | null | undefined> = {
       if (!current) return;
       const text = textOf(el, current);
       if (!text) return;
-      // Only show when the content is actually truncated (overflowing its box).
       if (el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1) return;
       show(el, text);
     };
-    // `hide` is a no-op when nothing is showing, so this stays cheap on the common path where `enter` declined.
     const leave = () => hide(el);
     el.addEventListener("mouseenter", enter);
     el.addEventListener("mouseleave", leave);

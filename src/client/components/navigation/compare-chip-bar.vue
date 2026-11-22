@@ -41,12 +41,6 @@ watch(
   <div v-if="models.length > 0" class="flex ui-card flex-wrap items-center justify-between gap-3 px-3 py-2.5">
     <div class="flex min-w-0 flex-wrap items-center gap-2">
       <slot name="leading" />
-      <!--
-        The remove control keeps a 40px touch box (36px from `md`) pulled back over the pill with `-m-1.5`, but its
-        fill and focus ring are painted on a 20px disc inside that box. A background on the box itself is clipped by
-        the badge's `overflow-hidden` at three edges, which cuts the rounded corners mid-arc; the disc never reaches
-        an edge, so the hover state stays whole.
-      -->
       <Badge
         v-for="(model, index) in models"
         :key="modelKeyOf(model, index)"

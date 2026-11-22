@@ -26,7 +26,6 @@ const rankedProviders = computed(() =>
   <Card class="h-full">
     <CardContent class="flex h-full flex-col">
       <CardHeader :title="t('providerSpeed')" :subtitle="t('artificialSource')" />
-      <!-- The same box whether or not the list is filled, so the card does not collapse and shift the grid. -->
       <EmptyState
         v-if="providerStats.length === 0"
         variant="plain"

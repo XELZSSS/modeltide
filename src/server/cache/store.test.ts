@@ -18,11 +18,9 @@ const MAX_STALE_EXTRA_MS = 60 * 60_000;
 
 const silentLog = (): void => {};
 
-/** The payload every write case stores, and the KV text the read cases seed with it. */
 const PAYLOAD = { n: 1 };
 const SERIALIZED_PAYLOAD = JSON.stringify(PAYLOAD);
 
-/** TTLs both `maxStaleMs` and `l1TtlFor` treat as unusable. */
 const UNUSABLE_TTLS = [0, -1, Number.NaN, Number.POSITIVE_INFINITY];
 
 interface SeedEntry {
@@ -37,7 +35,6 @@ interface PutCall {
   metadata?: unknown;
 }
 
-/** KV seeds `getVersioned` cannot decode: bad JSON, then one per expiry-metadata shape under test. */
 const UNDECODABLE_ENTRIES: Record<string, SeedEntry> = {
   "v-test:bad-json": { value: "{not json", metadata: { e: Date.now() + ONE_MINUTE, t: ONE_MINUTE } },
   "v-test:no-meta": { value: SERIALIZED_PAYLOAD },
@@ -66,13 +63,11 @@ function store(version = VERSION, onDetach?: (work: Promise<unknown>) => void): 
   return new TierStore(version, sharedL1, onDetach, silentLog);
 }
 
-/** A fake KV binding plus the tier store wired to it, which is how every write case starts. */
 function kvTier() {
   const { kv, puts } = fakeKv();
   return { kv, puts, tier: store() };
 }
 
-/** Stores PAYLOAD under `key` through the fake KV and returns the puts it recorded. */
 async function storedPuts(ttl: number, key = "k1"): Promise<PutCall[]> {
   const { kv, puts, tier } = kvTier();
   await tier.storeCurrent(kv, tier.vk(key), PAYLOAD, ttl);
@@ -105,7 +100,6 @@ describe("TierStore.storeCurrent", () => {
 
     const l1 = sharedL1.get<{ n: number }>("v-test:k1");
     expect(l1?.d).toEqual({ n: 1 });
-    // The L1 entry owns the exact bytes the router serves, so a hit never re-encodes the payload.
     expect(l1?.s).toBe(puts[0]!.value);
     expect(l1!.e - before).toBeLessThanOrEqual(L1_TTL_CAP_MS);
   });
@@ -119,7 +113,6 @@ describe("TierStore.storeCurrent", () => {
     expect(puts[0]!.expirationTtl).toBeGreaterThanOrEqual(60);
     expect(puts[0]!.expirationTtl).toBeLessThanOrEqual(CACHE_ENTRY_KV_TTL_S);
 
-    // A 60-day TTL still cannot outlive the KV entry cap.
     const longPuts = await storedPuts(60 * ONE_DAY, "k-long");
     expect(longPuts[0]!.expirationTtl).toBe(CACHE_ENTRY_KV_TTL_S);
   });

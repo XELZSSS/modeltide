@@ -7,8 +7,6 @@ export const queryClient = new QueryClient({
       retry: (count, err) => {
         if (isAbortError(err)) return false;
         if (err instanceof ApiClientError) {
-          // A rate limit is the one failure not worth retrying: the server just said when to come back, and the two
-          // quick retries below would land inside that window while the reader is shown the same wait.
           if (err.kind === "rate-limited" || err.retryAfterS !== undefined) return false;
           const { status } = err;
           if (status !== undefined && status >= 400 && status < 500 && status !== 429 && status !== 408) return false;
@@ -17,7 +15,6 @@ export const queryClient = new QueryClient({
       },
       retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 5000),
       refetchOnWindowFocus: true,
-      // `staleTime`/`gcTime` have no default here: `createApiQuery` always passes both.
     },
   },
 });

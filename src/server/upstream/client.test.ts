@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { HttpClient } from "./client";
 import { USER_AGENT } from "./upstream";
 
-/** The body every healthy stub serves. */
 const OK_JSON = { ok: true };
 
 const fetchSpy = vi.spyOn(globalThis, "fetch");
@@ -25,7 +24,6 @@ function alwaysRespond(make: () => Response): void {
   fetchSpy.mockImplementation(async () => make());
 }
 
-/** Stubs every fetch with a healthy JSON response: the setup of every case that is not about a status code. */
 function healthyJson(): void {
   alwaysRespond(() => okJson(OK_JSON));
 }

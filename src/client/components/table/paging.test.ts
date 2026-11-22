@@ -14,7 +14,6 @@ const byId = (row: Row) => row.id;
 
 const pagedOf = (count: number, pageSize?: number) => usePagedData(ref(rows(count)), byId, pageSize);
 
-/** Row count, requested page size, then the page count and the rows on page 1 it must produce. */
 const PAGE_SIZE_CASES: ReadonlyArray<[count: number, pageSize: number | undefined, pages: number, size: number]> = [
   [25, undefined, 2, DEFAULT_PAGE_SIZE],
   [25, MOBILE_PAGE_SIZE, 3, MOBILE_PAGE_SIZE],

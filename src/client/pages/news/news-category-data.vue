@@ -26,12 +26,9 @@ const { term, setTerm } = useRouteSearchTerm();
 
 const state = await useSuspenseNewsState(props.categoryId);
 
-// A malformed payload is a failure, not an empty category: see `use-malformed-guard.ts`.
 useMalformedGuard(() => state.value.malformed, "news");
 
 const paged = usePagedData(
-  // A row with no usable link has nowhere to go, so it is not rendered at all: the parser already refuses such an item,
-  // and this keeps a copy that predates that check from showing a headline that cannot be opened.
   computed(() => state.value.items.filter((item) => safeHref(item.link) !== undefined)),
   getRowId,
   () => (isMobile.value ? MOBILE_PAGE_SIZE : DEFAULT_PAGE_SIZE),
@@ -41,8 +38,6 @@ const rows = computed(() =>
   paged.pagedData.value.map((item) => ({ item, id: getRowId(item), href: safeHref(item.link)! })),
 );
 
-/** `link` is the row identity: the parser guarantees it non-empty and deduplication keys on it, since `NewsItem` carries
- * no separate id. The composite fallback only covers a row that reached the client without one. */
 function getRowId(item: NewsItem): string {
   return item.link || `${item.source}::${item.title}::${item.pubDate}`;
 }

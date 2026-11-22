@@ -37,8 +37,6 @@ const combobox = useCombobox({
 
 const { listboxId, activeIndex, inputValue, debounced, onHover, onSelectIndex } = combobox;
 
-// The route this term was typed on. The write-back happens one debounce later, and a navigation in between must not file
-// the term under the page the reader has just moved to — that page would then be filtered by a search it never ran.
 const typedOn = ref(searchPath.value);
 watch(inputValue, () => {
   typedOn.value = searchPath.value;

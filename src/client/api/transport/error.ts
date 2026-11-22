@@ -1,20 +1,15 @@
 import type { ApiDomain } from "@/shared/config/api";
 import type { ApiErrorKind } from "@/shared/types/api-error";
 
-/** Every failure the client can name: the API's own kinds plus the three only the browser knows — `network` for a request
- * that never reached the server, `offline` for the device having no connection, and `malformed` for an unreadable body. */
 export type ClientErrorKind = ApiErrorKind | "malformed" | "network" | "offline" | "unknown";
 
 interface ClientErrorDetail {
-  /** The response status; absent when the failure came from decoding a payload after a successful read. */
   status?: number;
   source?: ApiDomain;
   upstreamStatus?: number;
   retryAfterS?: number;
 }
 
-/** A failed API read, named by `kind` so the reader is told what happened instead of one shared "something went wrong".
- * The status fields are the technical half and are shown under the reader's text rather than inside it. */
 export class ApiClientError extends Error {
   readonly kind: ClientErrorKind;
   readonly status?: number;
@@ -33,7 +28,6 @@ export class ApiClientError extends Error {
   }
 }
 
-/** A payload that arrived and could not be decoded into what the view reads. */
 export function malformedPayload(message: string): ApiClientError {
   return new ApiClientError(message, "malformed");
 }

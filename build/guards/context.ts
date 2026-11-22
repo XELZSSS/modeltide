@@ -1,13 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-/**
- * What one guard rule reads with. The cache lives for exactly one run: `configureServer` re-runs every rule on each
- * watched change, so a module-level cache would serve the files the dev server started with.
- */
 export interface GuardContext {
   readonly rootDir: string;
-  /** Repo-relative POSIX path → file contents, read at most once per run. */
   readText(rel: string): string;
 }
 
@@ -25,16 +20,9 @@ export function createGuardContext(rootDir: string): GuardContext {
   };
 }
 
-/**
- * One consistency rule. `watches` is the part that keeps the dev server honest: a rule names what invalidates it and
- * the watcher set is the union, instead of one hand-maintained list of every file any rule touched.
- */
 export interface GuardRule {
-  /** Stable id, used by the registry for ordering and by a failure report to name the rule. */
   readonly id: string;
-  /** Repo-relative POSIX paths whose change must re-run this rule. */
   readonly watches: readonly string[];
-  /** A directory prefix whose contents invalidate this rule, for rules that care about a whole tree. */
   readonly watchesPrefix?: string;
   run(ctx: GuardContext): void;
 }
@@ -43,7 +31,6 @@ export function listDir(rootDir: string, rel: string): fs.Dirent[] {
   return fs.readdirSync(path.join(rootDir, rel), { withFileTypes: true });
 }
 
-/** Recursive repo-relative POSIX listing, for the ownership rule's source sweep. */
 export function listDirRecursive(rootDir: string, rel: string): string[] {
   return fs.readdirSync(path.join(rootDir, rel), { recursive: true }).map(String);
 }

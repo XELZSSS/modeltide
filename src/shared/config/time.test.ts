@@ -11,9 +11,7 @@ import {
   ttlFor,
 } from "./time";
 
-/** The upstream's day in the retirement cases: one row expires on it, one before it, one after it. */
 const TODAY = "2026-01-01";
-/** A day every row in `rows` is still inside its serving window. */
 const SERVING_DAY = "2026-01-15";
 
 const TTL_CASES: ReadonlyArray<[name: string, partial: boolean, normalTtl: number | undefined, expected: number]> = [

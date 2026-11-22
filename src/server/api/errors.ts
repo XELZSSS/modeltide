@@ -69,7 +69,6 @@ export function zeroUpstream(label: string, unit: string, detail?: string): Upst
 }
 
 export function wrapUpstream(prefix: string, err: unknown): UpstreamError {
-  // A caller hang-up is not an upstream failure: wrapped here it would become a retryable 502, and the cache would cool the source down.
   rethrowIfClientAbort(err);
   const msg = errMsg(err);
   const cause = err instanceof UpstreamError ? err : undefined;

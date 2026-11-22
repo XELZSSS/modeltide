@@ -1,8 +1,3 @@
-/**
- * The evaluations this app carries. Where AA publishes two runs of the same evaluation (HLE and HLE-Diamond, CritPt and
- * CritPt v2, GDPval and GDP.pdf, FrontierCode and 2.0) both keys are carried, since a model may lack the newer run. The
- * last two are Elo ladders (Code2Video, AA-3D), which is why they sit in their own group and are declared absolute.
- */
 export const BENCHMARK_KEYS = [
   "gpqa",
   "hle",

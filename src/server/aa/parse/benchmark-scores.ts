@@ -4,13 +4,6 @@ import { ratioToPercent } from "@/shared/utils";
 import { benchmarkWireName } from "./benchmark-fields";
 import { fieldValue, type AaRow } from "../wire";
 
-/**
- * The scoring rules of the projection, apart from the field list it feeds: how a 0-1 ratio is read, what leaves that
- * range, and how the two coding composites are built. This is the half that decides whether a number is kept — the one
- * place an upstream scale change turns into a warning instead of a `null`.
- */
-
-/** Reports a field that is declared as a 0-1 ratio but arrived on another scale, so a drop is never silent. */
 export type RatioWarn = (field: string, value: number) => void;
 
 export function ratioScore(field: string, raw: number | null, warn?: RatioWarn): number | null {
@@ -19,10 +12,6 @@ export function ratioScore(field: string, raw: number | null, warn?: RatioWarn):
   return percent;
 }
 
-/**
- * A benchmark declared as a 0-1 ratio, kept exactly as the upstream sent it: the detail page exists to show the source
- * value. The bound is still checked, because a value outside it means the upstream changed scale (an Elo, a percentage).
- */
 export function ratioAsIs(field: string, raw: number | null, warn?: RatioWarn): number | null {
   if (raw == null) return null;
   if (raw < 0 || raw > 1) {
@@ -43,15 +32,12 @@ export function compactBenchmarks(m: AaRow, warn?: RatioWarn): Partial<Record<Be
   return benchmarks;
 }
 
-/** Reads one projected benchmark as a 0-1 ratio: through the wire-name table and the alias-aware accessor. */
 function compactRatio(m: AaRow, key: BenchmarkKey, warn?: RatioWarn): number | null {
   const wire = benchmarkWireName(key);
   return ratioScore(wire, numCoerce(fieldValue(m, wire)), warn);
 }
 
 export function compactCodingIndex(m: AaRow, warn?: RatioWarn): number | null {
-  // Both terms are read by their `BenchmarkKey`: `benchmarkWireName` owns the upstream spelling and `fieldValue` honors the
-  // alias table.
   const tb = compactRatio(m, "terminalbench_v2_1", warn);
   const sc = compactRatio(m, "scicode", warn);
   if (tb == null) return sc;

@@ -55,8 +55,6 @@ async function fetchIntelligenceIndex(ctx: AppContext): Promise<PartialData<Arti
 
   const indexModels = requireParsed(parseLeaderboardModels(indexBody.payload.data), ctx.log, "aa-leaderboard");
 
-  // Only the two enrichment legs. The directory is a separate source whose failure is already carried by
-  // `directoryPartial`, so counting it here too inflated the number the suite log below reports.
   const enrichFailures = [modelsEnrich, omniscienceEnrich].filter((leg) => leg == null || leg.payload.partial).length;
   const { models, outOfRatio, backfilled } = assembleModels({
     indexModels,
@@ -82,8 +80,6 @@ export const getIntelligenceIndex = definePartialSource<ArtificialAnalysisModel[
   ttl: ONE_HOUR,
   label: "Artificial Analysis parsing",
   served: true,
-  // Same ceiling as the other leaderboards: an oversized index is truncated and reported partial instead of being
-  // parsed into a payload the client cannot page through anyway.
   cap: MAX_LEADERBOARD_ROWS,
   fetch: (ctx) => fetchIntelligenceIndex(ctx),
 });

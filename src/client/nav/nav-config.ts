@@ -5,8 +5,6 @@ import { SOURCES } from "./sources";
 
 export { RANKING_TABS, type RankingTabId };
 
-// Both names describe the URL shape `src/client/router/paths.ts` owns, and are re-exported here because the tab hooks
-// that read them live next to the tab configuration rather than next to the router.
 export { TAB_PARAM, VIEW_PARAM } from "@/client/router/paths";
 
 export const DEFAULT_RANKING_TAB: RankingTabId = RANKING_TABS[0];
@@ -22,8 +20,6 @@ export const RANKING_TAB_SOURCE_LABEL: Record<RankingTabId, TranslationKey> = {
   providerCompare: SOURCES.aa.labelKey,
 };
 
-/** The line under the description. Every tab carries the site-wide "for reference only" line; a tab whose source can say
- * what it actually measures overrides it here. */
 export const RANKING_TAB_NOTE: Partial<Record<RankingTabId, TranslationKey>> = {
   cursorBenchRankings: "cursorBenchAbout",
 };

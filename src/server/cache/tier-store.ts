@@ -14,7 +14,6 @@ function warnKvReadFailure(log: Logger, err: unknown): void {
   log("warn", `[cache] KV read failed, degrading to refresh/stale path: ${errMsg(err)}`);
 }
 
-/** The two-tier store: writes the L1 mirror and the versioned KV entry for one cache generation. */
 export class TierStore {
   private log: Logger;
 
@@ -50,7 +49,6 @@ export class TierStore {
     return decodeStored<T>(read.value, read.metadata, vk, this.log);
   }
 
-  /** Stores one entry in both tiers; the body is encoded once here — the same string becomes the KV value and, for a source a route returns, the L1 response copy. */
   async storeCurrent<T>(
     kv: KvStore | undefined,
     vk: string,
@@ -59,7 +57,6 @@ export class TierStore {
     serveBody = true,
   ): Promise<{ body: string | undefined; producedAt: number }> {
     const effective = jitteredTtl(vk, ttl);
-    // Captured before the body is encoded: this is when the payload was produced, which is what the ETag names.
     const producedAt = Date.now();
     let body: string | undefined;
     try {
@@ -69,7 +66,6 @@ export class TierStore {
     }
     if (body === undefined) return { body: undefined, producedAt };
     const expiresAt = producedAt + effective;
-    // The L1 lifetime must not depend on whether KV is bound: cap it, and keep the jittered TTL as the stale budget.
     const retained = serveBody ? body : undefined;
     const cached = this.l1.set(vk, data, l1TtlFor(effective), body.length, effective, producedAt, retained);
     if (!cached) this.log("warn", `[cache] L1 skipped oversized entry for ${vk}`);
@@ -78,8 +74,6 @@ export class TierStore {
       this.log("warn", `[cache] KV write failed for ${vk}: ${errMsg(err)}`);
     });
     if (this.onDetach) {
-      // The write is already in flight, so a throwing hook must not turn a stored refresh into a failure: the caller would
-      // fall back to the stale copy this run just replaced, and `RefreshRunner` would record a cooldown.
       try {
         this.onDetach(put);
       } catch (err) {

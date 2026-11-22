@@ -2,7 +2,6 @@ import { rethrowIfAllAborted, UpstreamError } from "./api/errors";
 import { runCapped } from "./upstream/task-pool";
 import { UPSTREAM_MAX_CONNECTIONS } from "./upstream/timeouts";
 
-/** How many legs of one fan-out may be in flight at once: the shared pool only lets `UPSTREAM_MAX_CONNECTIONS` of them hold a connection, so a wider fan-out would queue inside the pool anyway. */
 const DEFAULT_LEG_CONCURRENCY = UPSTREAM_MAX_CONNECTIONS;
 
 export interface Leg<T> {
@@ -41,7 +40,6 @@ export async function runLegs<L extends readonly Leg<unknown>[]>(
   });
   rethrowIfAllAborted(settled);
 
-  // News is the one dynamic list: three feeds in every category, so a zero-leg fan-out cannot arrive.
   if (opts.allFailedMessage != null && failures.length === legs.length) {
     throw new UpstreamError(opts.allFailedMessage, { retryable: true });
   }

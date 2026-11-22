@@ -6,7 +6,6 @@ import { INDEX_FIELDS } from "@/server/formats/meta-fields";
 const TRAILING_VERSION_DIGITS_RE = /\d{4,8}$/;
 
 function matchMeta(m: ArtificialAnalysisModel, meta: Record<string, OrMetaEntry>): OrMetaEntry | undefined {
-  // One array and one memoized normalization per name, not four arrays per model.
   const keys: string[] = [];
   for (const value of [m.slug, m.name, m.short_name]) {
     if (value == null) continue;
@@ -30,7 +29,6 @@ function matchMeta(m: ArtificialAnalysisModel, meta: Record<string, OrMetaEntry>
   return undefined;
 }
 
-/** Fills index fields that the leaderboard left empty from OpenRouter directory metadata. */
 export function backfillFromMeta(models: ArtificialAnalysisModel[], meta: Record<string, OrMetaEntry>): number {
   let filled = 0;
   for (const m of models) {

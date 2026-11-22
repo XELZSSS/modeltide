@@ -13,10 +13,6 @@ function fail(message) {
   process.exit(1);
 }
 
-/**
- * Ceiling for the bundled worker, on per-invocation CPU and cold-start size: minification alone lands well under it, so the
- * ceiling leaves room for small growth while still failing on a regression.
- */
 const MAX_BUNDLE_BYTES = 160 * 1024;
 
 function main() {
@@ -34,7 +30,6 @@ function main() {
     logLevel: "warning",
   });
   const code = fs.readFileSync(OUT, "utf8");
-  // `from"./x"` is what minified output looks like: the whitespace is optional, so the check cannot require it.
   const RELATIVE_IMPORT = /from\s*["']\.{1,2}\//;
   const RELATIVE_DYNAMIC_IMPORT = /import\s*\(\s*["']\.{1,2}\//;
   if (RELATIVE_IMPORT.test(code) || RELATIVE_DYNAMIC_IMPORT.test(code)) {

@@ -13,9 +13,6 @@ function compactOmniscience(
   warn?: RatioWarn,
 ): ModelOmniscienceBreakdown | null {
   if (omniscienceBreakdown == null && omniscience == null && hallucinationRate == null) return null;
-  // The leaderboard derives this rate as `1 − non-hallucination`; the enrichment pages carry the upstream's own value in a
-  // breakdown block and once at the top level. The block is preferred, and each spelling is bound-checked before the next
-  // is tried.
   const hallucination =
     ratioAsIs("omniscienceBreakdown.hallucinationRate", numCoerce(omniscienceBreakdown?.hallucinationRate), warn) ??
     ratioAsIs("omniscienceHallucinationRate", hallucinationRate, warn);
@@ -24,16 +21,13 @@ function compactOmniscience(
       accuracy: ratioAsIs("omniscienceBreakdown.accuracy", numCoerce(omniscienceBreakdown?.accuracy), warn),
       attempt_rate: ratioAsIs("omniscienceBreakdown.attemptRate", numCoerce(omniscienceBreakdown?.attemptRate), warn),
       hallucination_rate: hallucination,
-      // A signed index, not a percentage: it is negative for models that hallucinate more than they know.
       omniscience: numCoerce(omniscience),
     },
   };
 }
 
-/** One array per direction, in `MODALITY_KEYS` order. A modality the upstream omits keeps the historical default — text only. */
 function pickModalities(m: AaRow, prefix: "input" | "output"): ModalityKey[] {
   const picked: ModalityKey[] = [];
-  // One push loop rather than `filter().map()`, which builds two extra arrays per direction.
   for (const wire of MODALITY_WIRES) {
     const declared = bool(m[wire[prefix]]);
     if (declared === undefined ? wire.key === "text" : declared) picked.push(wire.key);
@@ -41,13 +35,11 @@ function pickModalities(m: AaRow, prefix: "input" | "output"): ModalityKey[] {
   return picked;
 }
 
-/** The parameter count, when the row publishes a positive one: zero and nonsense are "not stated". */
 function parametersOf(m: AaRow): number | null {
   const parameters = numCoerce(m.parameters);
   return parameters != null && parameters > 0 ? parameters : null;
 }
 
-/** All four prices, or none: a row that carries one of them is not a price. */
 function pricingOf(m: AaRow): ModelPricing | null {
   const input = numCoerceNonNegative(m.price1mInputTokens);
   const output = numCoerceNonNegative(m.price1mOutputTokens);
@@ -73,7 +65,6 @@ function modalitiesOf(m: AaRow): ModelModalities {
   return { in: pickModalities(m, "input"), out: pickModalities(m, "output") };
 }
 
-/** Projects one normalized AA row onto the public model shape; `m` is `AaRow`, so a rename in the wire contract is a compile error here. The projection is one literal grouped by concern, and `ArtificialAnalysisModel` declares every field required, so a group that stops contributing one is a compile error. */
 export function compact(m: AaRow, warn?: RatioWarn): ArtificialAnalysisModel {
   const creator = creatorOf(m);
   return {

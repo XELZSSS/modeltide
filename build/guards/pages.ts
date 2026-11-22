@@ -1,14 +1,8 @@
 import { listDir, type GuardContext, type GuardRule } from "./context.ts";
 
-/**
- * Pages parses `public/_headers`, `public/_redirects` and `public/_routes.json` itself at deploy time; Vite only copies
- * them. A malformed block, a rule count past the documented limit or a redirect reaching into the API prefix is
- * invisible to type-check and lint, and surfaces as a production 404 instead.
- */
 const SECURITY_HEADER_NAMES =
   /^(?:content-security-policy(?:-report-only)?|x-frame-options|x-content-type-options|referrer-policy|strict-transport-security|permissions-policy|feature-policy|cross-origin-(?:opener|embedder|resource)-policy|x-xss-protection)$/i;
 
-/** Documented Pages limits: platform/limits (headers, redirects) and functions/routing (invocation routes). */
 const HEADERS_MAX_RULES = 100;
 const HEADERS_MAX_LINE_CHARS = 2000;
 const ROUTES_MAX_RULES = 100;
@@ -18,7 +12,6 @@ const REDIRECTS_MAX_DYNAMIC = 100;
 
 interface PagesFileLine {
   text: string;
-  /** Both `_headers` and `_redirects` use leading whitespace to mean "attached to the line above". */
   indented: boolean;
 }
 
@@ -42,7 +35,6 @@ function assertPagesHeaders(source: string): void {
         `public/_headers: a line is ${text.length} chars, above the ${HEADERS_MAX_LINE_CHARS} Pages limit`,
       );
     }
-    // `! Name` detaches a header, and the name is what decides whether this is one of the banned ones.
     const name = /^!?\s*([A-Za-z0-9-]+)\s*:/.exec(text)?.[1];
     if (name !== undefined && SECURITY_HEADER_NAMES.test(name)) {
       throw new Error(
@@ -85,7 +77,6 @@ function assertPagesRoutes(source: string, apiPrefix: string): void {
       throw new Error(`public/_routes.json: "${rule}" is longer than the ${ROUTES_MAX_RULE_CHARS} character limit`);
     }
   }
-  // Every invoked route has to sit under the API prefix: an include rule on a page path makes that page run through a Function.
   const stray = routes.include.filter((rule) => !rule.startsWith(`${apiPrefix}/`));
   if (stray.length > 0) {
     throw new Error(
@@ -103,12 +94,9 @@ function assertPagesRedirects(source: string, apiPrefix: string): void {
     if (from === undefined || to === undefined) {
       throw new Error(`public/_redirects: "${text}" is not a "source destination [code]" rule`);
     }
-    // Pages applies `_redirects` while serving the static side of the request, so a rule that reaches into the API prefix answers an /api URL with the SPA shell.
     if (from === apiPrefix || from.startsWith(`${apiPrefix}/`) || from.startsWith(`${apiPrefix}*`)) {
       throw new Error(`public/_redirects: "${from}" would answer an API URL with the SPA shell`);
     }
-    // A catch-all answers a path no asset matched with the 200 HTML shell, and `_headers` keeps that body immutable for a
-    // year under `/assets/<hash>.js`, where the next load reads HTML as a module script.
     if (from === "/*") {
       throw new Error(
         `public/_redirects: "${text}" answers every path with the SPA shell, including a missing asset - Pages' own ` +
@@ -129,12 +117,6 @@ function assertPagesRedirects(source: string, apiPrefix: string): void {
   }
 }
 
-/**
- * Pages serves its implicit SPA fallback - the shell for any path that matches no file - only while `public/404.html`
- * is absent; a `404.html` is answered instead, and the closest one above the request path wins. `public/assets/404.html`
- * is therefore the one that turns a missing `/assets/<hash>.js` into a real 404, and a top-level `404.html` would trade
- * every deep link for that.
- */
 function assertSpaFallback(ctx: GuardContext): void {
   const publicFiles = listDir(ctx.rootDir, "public").map((entry) => entry.name);
   if (publicFiles.includes("404.html")) {
@@ -152,12 +134,6 @@ function assertSpaFallback(ctx: GuardContext): void {
   }
 }
 
-/**
- * The files Cloudflare Pages parses at deploy time, plus the 404 placement its SPA fallback depends on: `_headers` may
- * not carry a security or policy header, `_routes.json` may only invoke a Function under the API prefix, `_redirects`
- * may not answer an API URL - or a path no asset matched - with the SPA shell. `apiPrefix` is passed in so this rule
- * stays a pure function of the bytes handed in.
- */
 export function pagesRule(apiPrefix: string): GuardRule {
   return {
     id: "pages",
@@ -172,7 +148,6 @@ export function pagesRule(apiPrefix: string): GuardRule {
   };
 }
 
-/** Pads each segment so a plain string comparison orders `10.0.0` above `9.0.0`. */
 function paddedVersion(version: string): string {
   return version
     .split(".")
@@ -180,17 +155,12 @@ function paddedVersion(version: string): string {
     .join(".");
 }
 
-/**
- * The Node running this build has to meet the floor `engines.node` declares: the Pages build image picks its own Node,
- * and without this rule an image below the floor fails somewhere obscure - the first `node build/*.ts` of the pipeline.
- */
 function assertBuildNodeVersion(ctx: GuardContext): void {
   const engines = (JSON.parse(ctx.readText("package.json")) as { engines?: { node?: string } }).engines?.node;
   const floor = /^>=\s*(\d+\.\d+\.\d+)$/.exec(engines ?? "")?.[1];
   if (floor === undefined) {
     throw new Error(`package.json: engines.node "${engines ?? "none"}" is not of the form ">=X.Y.Z"`);
   }
-  // A prerelease build of Node reports e.g. `v26.0.0-rc.1`: the three leading numbers are what the floor compares to.
   const running = /^v?(\d+\.\d+\.\d+)/.exec(process.version)?.[1];
   if (running === undefined) {
     throw new Error(`process.version "${process.version}" carries no X.Y.Z version to compare with the floor`);
@@ -200,10 +170,6 @@ function assertBuildNodeVersion(ctx: GuardContext): void {
   }
 }
 
-/**
- * The Node floor: `engines.node` is the declaration and this rule is the check, so a machine or a build image below
- * it is named here rather than failing later inside the toolchain.
- */
 export const runtimeRule: GuardRule = {
   id: "runtime",
   watches: ["package.json"],

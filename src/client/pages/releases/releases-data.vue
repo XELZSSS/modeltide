@@ -21,7 +21,6 @@ const { t: translate, lang } = useTranslation();
 
 const state = await useSuspenseClosedReleasesState();
 
-// A malformed payload is a failure, not an empty table; see `use-malformed-guard.ts`.
 useMalformedGuard(() => state.value.malformed, "closedReleases");
 
 const rows = computed(() => buildClosedReleaseRows(state.value.items));

@@ -12,7 +12,6 @@ const COMPONENT_GROUPS = new Set(["ui", "layout", "feedback", "navigation", "cha
 const KEBAB_STEM = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COMPONENT_EXTENSIONS = new Set([".vue", ".ts"]);
 
-/** `src/client/components` is six flat groups; a component that needs a group of its own is about a page, and page-local components belong under `src/client/pages`. */
 function assertComponentLayout(ctx: GuardContext): void {
   const groups = [...COMPONENT_GROUPS].join(", ");
   for (const entry of listDir(ctx.rootDir, COMPONENTS_DIR)) {
@@ -38,13 +37,7 @@ function assertComponentLayout(ctx: GuardContext): void {
   }
 }
 
-/**
- * The guard only runs if it fires inside the platform's post-response window (`ctx.waitUntil`); the numbers are
- * imported from src/server/upstream/timeouts.ts rather than parsed out of the text, and the check is on the *slack* left
- * after it fires.
- */
 function assertWaitUntilBudget(): void {
-  // `WORST_CASE_UPSTREAM_CALL_MS` in timeouts.ts adds exactly one `BACKOFF_MAX_MS`, so a retry wait above that cap would push a call past the refresh timeout.
   if (NETWORK_RETRY_BACKOFF_MS > BACKOFF_MAX_MS) {
     throw new Error(
       `src/server/upstream/timeouts.ts: NETWORK_RETRY_BACKOFF_MS (${NETWORK_RETRY_BACKOFF_MS}) is above BACKOFF_MAX_MS ` +
@@ -62,13 +55,7 @@ function assertWaitUntilBudget(): void {
   }
 }
 
-/**
- * The CPU-budget parsing optimisations are not observable from types or tests: a refactor can quietly restore the
- * expensive shape and only production shows it. Three shapes matter, and each guard below pins one.
- */
 function assertCpuBudgetShape(ctx: GuardContext): void {
-  // 1. RSS: parse only the items that can still be reached, and keep article bodies opaque, or one refresh of a full
-  //    news category (a 30-row shelf over feeds shipping hundreds of full bodies) exceeds the whole CPU budget.
   const feed = ctx.readText("src/server/formats/rss-feed-parser.ts");
   if (!feed.includes("parser.parse(capItems(")) {
     throw new Error(
@@ -83,7 +70,6 @@ function assertCpuBudgetShape(ctx: GuardContext): void {
     );
   }
 
-  // 2. The RSC unescaper must stay a manual scan: the regex form allocates a match result per escape, where the loop walks the string once.
   const scan = ctx.readText("src/server/formats/rsc-scan.ts");
   if (scan.includes("EMBEDDED_ESCAPE_RE")) {
     throw new Error(
@@ -92,7 +78,6 @@ function assertCpuBudgetShape(ctx: GuardContext): void {
     );
   }
 
-  // 3. The catalog merge must not copy every row before it knows the row is patched.
   const merge = ctx.readText("src/server/aa/parse/model-merge.ts");
   if (/bySlug\.set\([^)]*\{ \.\.\.raw \}/.test(merge)) {
     throw new Error(
@@ -102,16 +87,10 @@ function assertCpuBudgetShape(ctx: GuardContext): void {
   }
 }
 
-/**
- * Every URL the app ships has exactly one owner. A hand-built URL, a hand-built route or a second place that assembles
- * the AA model page fails the build: that is the class of wrong string no type, lint rule or unit test can see.
- */
 const EXTERNAL_URL_LITERAL = /["'`]https?:\/\//;
 const ROUTE_LITERAL = /["'`]\/(?:model|models|compare|price-compare|releases|news)(?=[/"'`?#]|$)/;
 const AA_MODEL_PAGE = "/models/";
-/** The site table owns the roots; the feed list owns the publishers it subscribes to. */
 const URL_OWNERS = new Set(["src/shared/config/sites.ts", "src/server/news/feeds.ts"]);
-/** `paths.ts` owns the routes; `models.ts` owns the model-detail path and the AA model page built beside it. */
 const ROUTE_OWNERS = new Set(["src/client/router/paths.ts", "src/shared/utils/models.ts"]);
 const AA_PAGE_OWNER = "src/shared/utils/models.ts";
 const URL_SCAN_ROOTS = ["src/client", "src/shared", "src/server"];
@@ -157,11 +136,6 @@ function assertUrlOwners(ctx: GuardContext): void {
   }
 }
 
-/**
- * `src/client/components`' six flat groups, the waitUntil budget the hang guard has to land inside, and the CPU-budget
- * shapes the parsers must keep. The parsers are read as text rather than imported: a `src/server` import would pull a
- * Workers-only tree into the DOM-typed app project (`tsconfig.app.json` includes `build/**`).
- */
 export const structureRule: GuardRule = {
   id: "structure",
   watches: [

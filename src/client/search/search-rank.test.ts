@@ -31,7 +31,6 @@ function hit(name: string, source: SearchResult["source"], match: number, score:
   };
 }
 
-/** Each row: the ids to search, the needle, and the (id, match) pairs `collect` has to keep. */
 type CollectCase = [title: string, ids: string[], needle: string, hits: [id: string, match: number][]];
 
 const COLLECT_CASES: CollectCase[] = [

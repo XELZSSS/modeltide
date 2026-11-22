@@ -27,7 +27,6 @@ function monthlyOf(model: ArtificialAnalysisModel): number | null {
   return costEstimates.value.get(modelId(model))?.monthlyCost ?? null;
 }
 
-/** Best and average of the same monthly figures the rows print: no second derivation, and no intermediate array. */
 const costSummary = computed(() => {
   let best: number | null = null;
   let total = 0;

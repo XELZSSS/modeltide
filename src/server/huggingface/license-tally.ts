@@ -7,7 +7,6 @@ interface LicenseDrops {
   noDownloads: number;
 }
 
-/** Counts why rows were dropped by the Hugging Face license and download gates. */
 export class LicenseDropTally {
   private withoutTag = 0;
   private declaredNonOpen = 0;

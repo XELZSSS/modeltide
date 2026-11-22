@@ -6,7 +6,6 @@ import { acquireSlot, createSlotPool, releaseSlot, type SlotPool } from "./pools
 import { fetchBodyText, parseJsonBody } from "./body-readers";
 import { parseRetryAfterMs, computeBackoff, sleepAbortable } from "./retry";
 
-/** The two numbers a policy is made of: `doFetch` needs both, and each entry point passes the pair it wants. */
 interface FetchPolicy {
   timeoutMs: number;
   retries: number;
@@ -17,7 +16,6 @@ type FetchOptions = Omit<RequestInit, "headers"> &
     headers?: Record<string, string>;
   };
 
-/** What a caller may pass: the same shape, but either policy number can be left to the default or overridden. */
 type FetchOptionsInput = Omit<FetchOptions, keyof FetchPolicy> & Partial<FetchPolicy>;
 
 function buildHeaders(userAgent: string, accept: string, extra?: Record<string, string>): Record<string, string> {
@@ -29,7 +27,6 @@ function isSubrequestLimit(err: unknown): boolean {
   return msg.includes("Too many subrequests");
 }
 
-// fetch() rejections carry DNS/TCP/TLS detail on `message`/`cause`; truncate so logs stay readable.
 const FETCH_ERROR_DETAIL_MAX = 160;
 
 function describeFetchError(err: unknown): string {
@@ -44,23 +41,19 @@ function describeFetchError(err: unknown): string {
   return joined || "unknown fetch failure";
 }
 
-/** The socket-level reason only: `ENOTFOUND` and `UND_ERR_CONNECT_TIMEOUT` are what tell a DNS blip from a dead origin. */
 function failureCode(cause: unknown): string {
   const code = (cause as { code?: unknown } | null | undefined)?.code;
   if (typeof code === "string" && code !== "") return code;
   return errMsg(cause ?? "unknown").slice(0, 80);
 }
 
-/** `host + path`, dropping the query: the identifiers in it are long and never the point of the line. */
 function shortTarget(url: string): string {
   const parsed = new URL(url);
   const target = `${parsed.host}${parsed.pathname}`;
   return target.length > 64 ? `${target.slice(0, 61)}...` : target;
 }
 
-/** Both a client hang-up and a watchdog deadline abort the same signal, so only the former is a client disconnect: the shared refresh context hands this client an `AbortSignal.timeout()`, and reporting it as one would surface a 499. */
 function abortedByDeadline(signal: AbortSignal): boolean {
-  // Only a `TimeoutError` reason means the watchdog fired; a caller hang-up carries `AbortError`, so match the name precisely.
   const reason = signal.reason as { name?: unknown } | undefined;
   return reason?.name === "TimeoutError";
 }
@@ -79,7 +72,6 @@ type AttemptOutcome<T> =
 
 type FailOutcome = Extract<AttemptOutcome<unknown>, { kind: "fail" }>;
 
-/** What one attempt can report: time to the response *headers* (DNS + connect + TLS + first byte), the declared size, and the status; the body is read after `ttfbMs`, so `total - ttfb` is the body time. */
 interface AttemptTiming {
   ttfbMs: number | null;
   bytes: number | null;
@@ -136,7 +128,6 @@ function classifyResponse(res: Response, url: string): AttemptOutcome<never> {
 export class HttpClient {
   private defaultSignal?: AbortSignal;
   readonly pools: SlotPool;
-  /** Optional on purpose: the test suite builds a client without one and stays quiet. `buildContext` passes the logger. */
   private log?: Logger;
   constructor(opts?: { signal?: AbortSignal; pools?: SlotPool; log?: Logger }) {
     this.defaultSignal = opts?.signal;
@@ -162,7 +153,6 @@ export class HttpClient {
     const startedAt = Date.now();
     let res: Response | null = null;
     try {
-      // Resolve `fetch` per call: never capture the Pages Functions global ahead of time.
       res = await fetch(url, { headers, signal, ...rest });
     } catch (err) {
       if (isSubrequestLimit(err)) {
@@ -194,7 +184,6 @@ export class HttpClient {
         if (initSignal?.aborted) {
           return { kind: "throw", error: abortFailure(url, initSignal) };
         }
-        // A body read killed by this attempt's deadline is a timeout like the fetch stage; spend retries too.
         if (err instanceof UpstreamError && err.causedByTimeout && deadline.aborted) {
           return { kind: "fail", message: err.message, cause: undefined, status: null, timedOut: true };
         }
@@ -224,7 +213,6 @@ export class HttpClient {
       const outcome = await this.withSlot(
         signal,
         () => this.attemptFetch({ url, headers, read, signal, deadline, initSignal, rest }, timing),
-        // Slot-race loss is either the caller hanging up or this attempt's own deadline.
         (): AttemptOutcome<T> =>
           initSignal?.aborted ? { kind: "throw", error: abortFailure(url, initSignal) } : { kind: "abort" },
       );
@@ -235,17 +223,13 @@ export class HttpClient {
         throw new UpstreamError(`Upstream deadline exceeded for ${url}`, { timeout: true });
       }
       if (attempt === retries) throw finalError(url, outcome);
-      // A failure that never reached the upstream spends none of this attempt's timeout, and the attempt-0 backoff lands inside the very blip: wait past it with `NETWORK_RETRY_BACKOFF_MS`.
       const networkFailure = outcome.status === null && !outcome.timedOut;
       await sleepAbortable(networkFailure ? NETWORK_RETRY_BACKOFF_MS : computeBackoff(attempt), initSignal);
       if (initSignal?.aborted) throw abortFailure(url, initSignal);
     }
-    // Not reachable from the loop above — every `attempt` either returns, throws, or is the last one — but the loop is the
-    // function's only exit, so TypeScript needs a terminator; a throw makes a future fall-through fail loudly.
     throw new UpstreamError(`HTTP failed for ${url}`);
   }
 
-  /** One line per upstream attempt, and every data source the API reads goes through this client. `ttfb` covers DNS + connect + TLS + first byte and `total - ttfb` is the body, which is what separates a stalled local network from a slow origin. */
   private logAttempt<T>(
     url: string,
     attempt: {

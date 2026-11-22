@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isHttpUrl, isInternalHref, safeHref } from "./url";
 
-/** A scheme that is never a link the app may render, so it stands in for every rejected scheme below. */
 const JS_URL = "javascript:alert(1)";
 
 describe("isHttpUrl", () => {

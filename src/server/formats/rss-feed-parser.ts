@@ -19,10 +19,6 @@ const parser = new XMLParser({
   attributeNamePrefix: "@_",
   processEntities: false,
   htmlEntities: false,
-  /**
-   * Keeps the article body as one opaque string. `toNewsItem` reads title, link and dates only, while a full-text feed
-   * spends most of its bytes inside `content:encoded`, which would otherwise be parsed into a subtree per article.
-   */
   stopNodes: [FEED_OPAQUE_BODY_NODE],
 });
 
@@ -32,8 +28,6 @@ export function parseFeed(xml: unknown, sourceUrl: unknown, sourceName?: string)
     return parseFail(`Feed with non-string body rejected at ${urlLabel}`);
   }
   const maxBytes = MAX_FEED_BYTES;
-  // A UTF-16 code unit encodes to at most three UTF-8 bytes, so a body whose length already fits the cap in that worst
-  // case skips the full char-by-char measurement; most feeds take that path.
   if (xml.length > maxBytes) {
     return parseFail(`Feed too large at ${urlLabel} (${xml.length} chars)`);
   }
@@ -81,8 +75,6 @@ function parseChannel(
   if (records.length === 0 && rawItems.length > 0) {
     return parseFail(`Unrecognized feed items at ${sourceUrl}`);
   }
-  // `mapRows` stops once `maxItems` rows are kept and counts the entries `toNewsItem` rejects on the way, which is the
-  // number the warning names.
   const bounded = records.slice(0, maxItems * MAX_ITEMS_SCAN_FACTOR);
   const { rows: parsed, dropped } = mapRows(bounded, (item) => toNewsItem(item, source), maxItems);
   if (parsed.length === 0) {

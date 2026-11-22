@@ -5,12 +5,9 @@ import type { TFunction, TranslationKey } from "@/shared/i18n";
 import SearchableDataTable from "./data-table.vue";
 import type { DataTableColumn, RowAccessors } from "./table-columns.ts";
 
-/** A ranking table: the page supplies a `buildBodyColumns(t)` factory instead of a column array, so every column label
- * goes through the translator on each render and switches language with the rest of the UI. */
 const props = defineProps<
   RowAccessors<T> & {
     rows: T[];
-    /** Forwarded to the table's own `<caption>`; see `data-table.vue`. */
     captionKey: TranslationKey;
     getSearchFields: (row: T) => (string | null | undefined)[];
     buildBodyColumns: (t: TFunction) => DataTableColumn<T>[];

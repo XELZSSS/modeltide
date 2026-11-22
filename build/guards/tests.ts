@@ -1,10 +1,5 @@
 import { listDirRecursive, type GuardContext, type GuardRule } from "./context.ts";
 
-/**
- * The Vitest file set, frozen at its current size (AGENTS.md rule 3): "never add a `*.test.ts`" was restated in three
- * places and none of them could fail, so naming the files makes the rule mechanical in both directions - a suite added
- * *or* deleted fails here. The list is spelled out rather than derived from a count, so changing it is a deliberate edit.
- */
 const FROZEN_TEST_FILES: readonly string[] = [
   "src/client/api/decode/payload.test.ts",
   "src/client/api/query/partial-poll.test.ts",
@@ -42,7 +37,6 @@ const FROZEN_TEST_FILES: readonly string[] = [
   "src/shared/utils/url.test.ts",
 ];
 
-/** The two shapes `vitest.config.ts` includes, so a `*.spec.ts` cannot slip past the list by using the other suffix. */
 const TEST_FILE_RE = /\.(?:test|spec)\.ts$/;
 
 function assertFrozenTestFiles(ctx: GuardContext): void {
@@ -67,10 +61,6 @@ function assertFrozenTestFiles(ctx: GuardContext): void {
   }
 }
 
-/**
- * The frozen suite list. It watches the whole `src` tree: a suite is added by creating a file, so a rule naming only
- * the current files would never re-run on the change that violates it.
- */
 export const testsRule: GuardRule = {
   id: "tests",
   watches: ["build/guards/tests.ts"],

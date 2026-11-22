@@ -33,13 +33,9 @@ import { cn } from "@/client/utils/cn";
 import { useDevice } from "@/client/device";
 import type { HomeChartPoint } from "@/shared/types";
 
-/** A bar is thick enough in the wide card that a small radius rounds its ends without turning it into a capsule. */
 const BAR_RADIUS = 3;
-/** Label caps, in characters: a slot on a wide screen is far wider than one on a phone, so the two caps differ.
- * Phone labels tilt below the axis; the tooltip title is untrimmed. */
 const AXIS_LABEL_MAX_CHARS = 15;
 const MOBILE_AXIS_LABEL_MAX_CHARS = 16;
-/** How many of the fourteen rows a phone's slot width can carry without the tilted labels touching. */
 const PHONE_ROWS = 7;
 const tickLabel = (value: string | number): string => formatIndex(Number(value));
 
@@ -52,8 +48,6 @@ const props = defineProps<{ models: HomeChartPoint[] }>();
 const { t } = useTranslation();
 const theme = useChartTheme();
 const isMobile = useDevice();
-/** The card's rows: a row without the 0-100 index is the only row this card drops, and a phone draws only the first
- * few — every label tilted at once would collide. */
 const rows = computed(() =>
   props.models.filter((model) => isFiniteNumber(model.score)).slice(0, isMobile.value ? PHONE_ROWS : undefined),
 );
@@ -64,8 +58,6 @@ const labels = computed(() =>
   ),
 );
 
-/** The intelligence index is a 0..100 scale, so 100 is the floor of the value axis — but it must not also be the ceiling:
- * `ceilToStep` grows the axis to the next gridline, since a score above 100 was drawn past the plot and clipped. */
 const valueMax = computed(() => ceilToStep(rows.value.reduce((peak, row) => Math.max(peak, row.score), AXIS_MAX)));
 
 const data = computed<ChartData<"bar">>(() => ({
@@ -77,8 +69,6 @@ const data = computed<ChartData<"bar">>(() => ({
       backgroundColor: seriesColor(theme.value, 0),
       borderRadius: BAR_RADIUS,
       borderSkipped: false,
-      // One bar per category: the band and the bar both take most of their slot, which is what makes a bar thick
-      // enough to read in a card this wide.
       categoryPercentage: 0.7,
       barPercentage: 0.9,
     },
@@ -92,13 +82,11 @@ const options = computed<ChartOptions<"bar">>(() =>
       type: "category",
       ticks: {
         ...axisTickStyle(theme.value),
-        // One tick size, because the slot on a desktop card is narrow: a capped name fits, a second tick size does not.
         font: { size: 10 },
         autoSkip: false,
         maxRotation: isMobile.value ? 45 : 0,
         minRotation: isMobile.value ? 45 : 0,
       },
-      // Category gridlines only add fourteen vertical rules behind fourteen bars.
       grid: { display: false },
     },
     y: {
@@ -110,7 +98,6 @@ const options = computed<ChartOptions<"bar">>(() =>
       callbacks: {
         title: (items) => fullLabels.value[items[0]?.dataIndex ?? -1] ?? "",
         label: (ctx) => {
-          // The bar's `parsed.y` is `number | null` in chart.js's own types, so the fallback branch is reachable here.
           const value = ctx.parsed.y;
           return `${ctx.dataset.label}: ${value == null ? FALLBACK_DASH : formatIndex(value)}`;
         },

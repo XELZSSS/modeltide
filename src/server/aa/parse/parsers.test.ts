@@ -49,7 +49,6 @@ function rawModel(over: Record<string, unknown> = {}): Record<string, unknown> {
 
 type CompactReader = (m: ArtificialAnalysisModel) => unknown;
 
-/** One row per upstream quirk `compact` normalizes, with the value the public field has to end up carrying. */
 const COMPACT_QUIRKS: [string, Record<string, unknown>, CompactReader, unknown][] = [
   ["keeps the GDPval Elo instead of inventing a percentage", { gdpval: 1586.76 }, (m) => m.benchmarks?.gdpval, 1586.76],
   ["ignores the normalized GDPval alias", { gdpvalNormalized: 0.31 }, (m) => m.benchmarks?.gdpval, undefined],
@@ -198,7 +197,6 @@ describe("mapEntry (coding agents)", () => {
       `3:${JSON.stringify({ rows: [highlighted] })}`,
     ].join("\n");
     const entries = unwrap(parseCodingAgentsRows(body));
-    // The reference string carries no fields: the row it points at arrives through the `rows` marker itself.
     expect(entries.map((entry) => entry.agent)).toEqual(["Devin Fusion CLI", "Claude Code"]);
     expect(entries[1]!.score).toBeCloseTo(61.7, 10);
   });
@@ -216,7 +214,6 @@ function clModel(over: Partial<ChangelogModel> = {}): ChangelogModel {
   };
 }
 
-/** The creator record both AA page seeds carry, and the two record shapes they share. */
 const ANTHROPIC_CREATOR = { slug: "anthropic", name: "Anthropic", logo: "/img/logos/anthropic.svg" };
 const currentModel = (slug: string, name: string, releaseSlug: string) => ({
   id: `${slug}-id`,
@@ -293,8 +290,6 @@ describe("parseLeaderboardModels", () => {
     outputSpeed: 146.5,
     timeToFirstToken: 3.2,
     timeToFirstAnswerToken: 8.4,
-    // The leaderboard files benchmarks under `scores`, keyed by the upstream's kebab-case evaluation names. Reading
-    // the camelCase fields off the row dropped every benchmark for the models the enrichment pages do not cover.
     scores: {
       "terminalbench-2-1": 0.6,
       "gpqa-diamond": 0.83,
@@ -326,7 +321,6 @@ describe("parseLeaderboardModels", () => {
       speed: { median_output_speed: 146.5, time_to_first_token: 3.2, time_to_first_answer_token: 8.4 },
     });
     expect(compact(first).benchmarks).toMatchObject({ terminalbench_v2_1: 0.6, gpqa: 0.83 });
-    // The leaderboard files the same Elo under `gdpval-aa-normalized`; the public field keeps it as an absolute score.
     expect(compact(first).benchmarks?.gdpval).toBe(1586.76);
     const total = compact(first).omniscience_breakdown?.total;
     expect(total?.accuracy).toBe(0.66);
@@ -362,7 +356,6 @@ describe("parseLeaderboardModels", () => {
     expect(wireWarning).not.toContain("cweBench");
     expect(wireWarning).toContain("hle");
 
-    // A benchmark this path does serve still warns once upstream stops sending it.
     const scores: Record<string, unknown> = { ...row.scores };
     delete scores["gpqa-diamond"];
     const dropped = parseLeaderboardModels(leaderboardBody([{ ...row, scores }]));
@@ -414,12 +407,10 @@ describe("toClosedReleases", () => {
       "claude-opus-5-5",
       "mystery-1",
     ]);
-    // Two variants of one release are two rows, each labelled with its own name.
     expect(entries.filter((e) => e.releaseDate === "2026-10-17").map((e) => e.model)).toEqual([
       "DeepSeek V4.1 Flash 1017 (Max)",
       "DeepSeek V4.1 Flash 1017 (Non-reasoning)",
     ]);
-    // The row links to its release family: AA serves `claude-opus-5-5`, and a variant effort has no page of its own.
     const claude = entries.find((e) => e.id === "claude-opus-5-5-high")!;
     expect(claude).toMatchObject({
       model: "Claude Opus 5.5 (High)",

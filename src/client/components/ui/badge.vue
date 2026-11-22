@@ -1,7 +1,4 @@
 <script setup lang="ts">
-/** Small label for a tag or a state: `rounded-md` at 12px with a hairline; the caller decides the colour through `class`.
- * `max-w-full` and `overflow-hidden` are an invariant: `whitespace-nowrap` makes min-content equal max-content, so `w-fit`
- * alone does not cap the width. A caller whose text must stay readable gives it a `truncate` child. */
 import { computed } from "vue";
 import { cn } from "@/client/utils/cn";
 

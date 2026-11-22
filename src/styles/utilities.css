@@ -1,9 +1,3 @@
-/*
- * The design system's utility layer: each class names a role, not a set of Tailwind primitives, and is the single
- * definition of a repeated decision. Colours come from a token in src/styles/theme.css; sizes and leading from the token
- * or an on-scale rem value. Blocks marked "shared base" are `@apply`-ed by their neighbours only, so they cost no bytes.
- */
-
 @utility ui-surface {
   border: 1px solid var(--border);
   min-width: 0;
@@ -19,7 +13,6 @@
   background-color: var(--bg-overlay);
 }
 
-/* The full-page figure/number line: page titles and metric displays share the display tracking and the tight leading. */
 @utility ui-display {
   font-family: var(--font-sans);
   font-size: 2.25rem;
@@ -35,7 +28,6 @@
   }
 }
 
-/* 26px/30px bold with tight tracking — the page header size the reference dashboard uses. */
 @utility ui-page-title {
   font-family: var(--font-sans);
   font-size: 1.625rem;
@@ -52,7 +44,6 @@
   }
 }
 
-/* The same hierarchy inside a detail page, where the title sits under a back button instead of owning the viewport. */
 @utility ui-page-title-compact {
   font-family: var(--font-sans);
   font-size: 1.25rem;
@@ -91,7 +82,6 @@
   text-wrap: balance;
 }
 
-/* 16px/`--leading-text`, the reading size. The two roles differ only in emphasis, which is why they share the metrics. */
 @utility ui-body {
   font-size: 1rem;
   line-height: var(--leading-text);
@@ -106,7 +96,6 @@
   text-wrap: pretty;
 }
 
-/* 13px/18px, the supporting size: captions carry meaning, meta is the quieter annotation. */
 @utility ui-caption {
   font-size: 0.8125rem;
   line-height: 1.125rem;
@@ -119,7 +108,6 @@
   color: var(--text-tertiary);
 }
 
-/* Interactive chrome — buttons, tabs, nav links, tooltips: 14px on the touch layout, 13px from `md` up. */
 @utility ui-label {
   font-size: 0.875rem;
   line-height: 1.25rem;
@@ -130,7 +118,6 @@
   }
 }
 
-/* The headline figure: sans with tabular figures; monospace stays on `ui-mono-value`, where digit alignment between rows is the point. */
 @utility ui-metric {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
@@ -151,7 +138,6 @@
   color: var(--text-primary);
 }
 
-/* Column headers: sentence case at 13px, quiet colour, never wrapped so a sticky header keeps its height. */
 @utility ui-table-header {
   font-size: 0.8125rem;
   line-height: 1.125rem;

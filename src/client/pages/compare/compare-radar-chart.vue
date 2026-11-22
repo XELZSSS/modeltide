@@ -50,8 +50,6 @@ const data = computed<ChartData<"radar">>(() => ({
       borderColor: color,
       backgroundColor: hexToRgba(color, 0.06),
       borderWidth: 2,
-      // Every vertex is a solid dot in the series colour, at rest and on hover. Inheriting the 6% `backgroundColor` wash
-      // left a near-transparent centre that antialiasing rendered as a hollow ring on some vertices and a dot on others.
       pointStyle: "circle",
       pointRadius: 2,
       pointBackgroundColor: color,
@@ -69,8 +67,6 @@ const legend = computed(() => {
     ...style,
     labels: {
       ...style.labels,
-      // The radar's dataset `backgroundColor` is the 6% area wash, so Chart.js's default marker fill still read as a
-      // ring here. The series' own line colour is what the legend names, so that is what fills the dot.
       generateLabels: (chart: Chart) =>
         defaults.plugins.legend.labels.generateLabels(chart).map((item) => ({
           ...item,
@@ -83,8 +79,6 @@ const legend = computed(() => {
 const options = computed<ChartOptions<"radar">>(() => ({
   ...chartBase,
   interaction: { mode: "index", intersect: false },
-  // No padding left the outermost label flush against the canvas: the polygon is as large as it can be, but an axis
-  // name ("Intelligence") is wider than that slack. A little layout padding costs radius and fits it.
   layout: { padding: isMobile.value ? 4 : 8 },
   scales: {
     r: {
@@ -97,7 +91,6 @@ const options = computed<ChartOptions<"radar">>(() => ({
       },
       grid: { color: theme.value.grid },
       angleLines: { color: theme.value.grid },
-      // Chart.js draws point labels outside the polygon but reserves no space for them: `padding` is the only lever.
       pointLabels: { color: theme.value.tickSecondary, font: { size: isMobile.value ? 10 : 11 }, padding: 4 },
     },
   },

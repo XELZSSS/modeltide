@@ -88,7 +88,6 @@ describe("formatTrend", () => {
     [96.156, "+96.2%"],
     [99, "+99.0%"],
     [-99, "-99.0%"],
-    // 99.96 rounds to 100.0 when printed, so it has to report its bound rather than grow a third digit.
     [99.96, ">99%"],
     [-99.96, "<-99%"],
     [7725.04, ">99%"],

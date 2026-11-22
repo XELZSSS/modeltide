@@ -46,8 +46,6 @@ export function formatDate(isoString: string, lang: string): string {
   return dateFormatter(DATE_FORMATTERS, lang).format(date);
 }
 
-/** A task duration: seconds once it passes one, milliseconds below that. Printed by the decision ranking's column and
- * its detail page alike, so the two cannot round the same run differently. */
 export function formatDurationMs(ms: number | null | undefined, t: TFunction): string {
   if (!isFiniteNumber(ms)) return t("notAvailable");
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`;

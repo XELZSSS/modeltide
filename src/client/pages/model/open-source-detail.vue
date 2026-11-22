@@ -25,7 +25,6 @@ const { model, partial } = useModelLookup(
   () => state.value.partial,
 );
 
-/** The by-id payload is the only one that carries tags; the list route omits the key. */
 const tags = computed(() => model.value?.tags ?? []);
 </script>
 
@@ -41,9 +40,6 @@ const tags = computed(() => model.value?.tags ?? []);
       <OsModelFacts :entry="model" />
       <PageSection v-if="tags.length > 0" :title="t('tags')">
         <div class="flex flex-wrap gap-2">
-          <!-- `Badge` is `whitespace-nowrap` + `overflow-hidden`, so its own text is hard-clipped: a
-               `base_model:finetune:...` tag lost its tail with no ellipsis and no tooltip. The truncating child is
-               what the Badge contract asks for. -->
           <Badge v-for="tag in tags" :key="tag">
             <span class="min-w-0 break-words whitespace-normal md:truncate" v-tooltip="tag">{{ tag }}</span>
           </Badge>

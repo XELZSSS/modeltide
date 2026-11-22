@@ -12,13 +12,10 @@ interface CooldownEntry {
   windowMs?: number;
 }
 
-/** Remembers the last refresh failure per key so a dead upstream is not retried on every request. */
 class FailureCooldown {
   private lastFail = new Map<string, CooldownEntry>();
-  /** Keys whose detached refresh failed: the failure is known, but no attempt was awaited, so there is no cooldown. */
   private staleFailures = new Map<string, number>();
 
-  /** The recorded entry for `key` while it is still inside its cooldown window, dropping it once the window has passed. */
   private liveEntry(key: string): CooldownEntry | undefined {
     const entry = this.lastFail.get(key);
     if (entry == null) return undefined;
@@ -29,7 +26,6 @@ class FailureCooldown {
     return entry;
   }
 
-  /** Drops `key`'s detached-refresh failure once its cooldown window has passed, so an old record cannot outlive it. */
   private liveStaleFailure(key: string): boolean {
     const at = this.staleFailures.get(key);
     if (at == null) return false;
@@ -40,12 +36,10 @@ class FailureCooldown {
     return true;
   }
 
-  /** Whether `key`'s refresh is known to be failing: a failure recorded by a detached refresh or an attempt inside its cooldown, which makes a stale copy degraded instead of current data. */
   isFailing(key: string): boolean {
     return this.liveStaleFailure(key) || this.liveEntry(key) !== undefined;
   }
 
-  /** Records that a detached refresh failed — a failure whose response was already written — so the next request does not serve the same stale bytes as current data; a client abort is not a source failure. */
   noteRefreshFailure(key: string, err: unknown): void {
     if (err instanceof ClientAbortError) return;
     this.staleFailures.delete(key);
@@ -53,12 +47,10 @@ class FailureCooldown {
     pruneBounded(this.staleFailures, FAILURE_COOLDOWN_MAX_KEYS, (at) => Date.now() - at >= FAILURE_COOLDOWN_MS);
   }
 
-  /** Records that a refresh produced a payload: a recorded failure has to go, or the next stale read reports a data gap for a refresh that has since succeeded. */
   noteRefreshSuccess(key: string): void {
     this.staleFailures.delete(key);
   }
 
-  /** Rethrows the recorded failure inside its cooldown window, preserving its shape so a 429 keeps surfacing as 503 + Retry-After instead of a generic 502. */
   throwIfCooling(key: string): void {
     const entry = this.liveEntry(key);
     if (entry == null) return;
@@ -91,7 +83,6 @@ class FailureCooldown {
 
 export const refreshFailureCooldown = new FailureCooldown();
 
-/** A client abort or an inflight-watchdog timeout says nothing about upstream health; every other UpstreamError does — a 5xx, a rate limit, and a 200 whose body was unusable. */
 export function shouldCoolDown(err: unknown): boolean {
   if (err instanceof ClientAbortError) return false;
   if (err instanceof UpstreamError) return !err.watchdog;

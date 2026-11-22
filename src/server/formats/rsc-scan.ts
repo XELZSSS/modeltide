@@ -1,14 +1,8 @@
-/**
- * Needle scanning over RSC/Flight text: turns text around a `"marker":` occurrence into parsed JSON documents and resolves
- * markers against them. The per-line parser and the release index share these primitives; window widening for one
- * oversized line lives in `rsc-oversized`.
- */
 import { balancedJsonSlice, type ScanSpend } from "./json-balance";
 import { tryJsonParse } from "./json-parse";
 import { markerValueAt } from "./rsc-text";
 import { MAX_NEEDLE_CANDIDATES, MAX_NEEDLE_WORK_CHARS, MAX_SCAN_CHARS } from "./limits";
 
-/** Files a marker's value unless the extractor came back empty: a resolved marker is one with rows. */
 export function takeValue<T>(results: (T[] | null)[], mi: number, value: T[] | null): boolean {
   if (value === null || value.length === 0) return false;
   results[mi] = value;
@@ -21,7 +15,6 @@ interface NeedleScanOptions {
   maxSuffixChars: number;
 }
 
-/** What a needle pass could not turn into JSON; `balancedJsonSlice` guarantees balanced brackets, so a failure is real. */
 export interface NeedleScanStats {
   unparsableSlices: number;
 }
@@ -34,7 +27,6 @@ interface NeedleCandidate {
 const BACKSLASH = 0x5c;
 const DOUBLE_QUOTE = 0x22;
 
-/** Collapses the two escapes an RSC string layer introduces (`\"` and `\\`) and leaves every other escape verbatim, so `\n`/`\uXXXX` stay as written; a manual scan beats `replace(/\(.)/g, fn)`. */
 function unescapeEmbedded(window: string): string {
   if (!window.includes("\\")) return window;
   let out = "";
@@ -52,8 +44,6 @@ function unescapeEmbedded(window: string): string {
 
 function collectNeedleCandidates(text: string, locators: readonly string[]): NeedleCandidate[] {
   const candidates: NeedleCandidate[] = [];
-  // Headroom on purpose: the caller keeps only the first `MAX_NEEDLE_CANDIDATES` candidates whose value is an array,
-  // and a needle plus its escaped copy are both searched, so a 1:1 cap could end the scan before the arrays appear.
   const cap = MAX_NEEDLE_CANDIDATES * 4;
   for (const locator of locators) {
     let from = 0;
@@ -70,7 +60,6 @@ function collectNeedleCandidates(text: string, locators: readonly string[]): Nee
   return candidates;
 }
 
-/** Parses every `"needle": [ ... ]` value in `[from, to)`; a `JSON.parse` failure is counted in `stats` rather than swallowed, so one malformed array cannot hide the arrays after it. */
 function scanArrayValues(
   src: string,
   from: number,
@@ -102,7 +91,6 @@ function scanArrayValues(
   return parsed;
 }
 
-/** Scans `[from, to)` raw; when that finds nothing, scans an unescaped copy of the range (RSC embeds escaped documents). */
 function scanWindow(
   text: string,
   from: number,
@@ -137,8 +125,6 @@ export function extractNeedleJsonArrays(
     candidates += 1;
     const windowStart = Math.max(0, start - opts.prefixChars);
     const smallEnd = Math.min(text.length, start + opts.smallSuffixChars);
-    // The small window is re-scanned as part of the max window: it found nothing, so a straddling array can only
-    // be found once here — no double pushes.
     if (!scanWindow(text, windowStart, smallEnd, needle, found, spend, stats)) {
       const maxEnd = Math.min(text.length, start + opts.maxSuffixChars);
       scanWindow(text, windowStart, maxEnd, needle, found, spend, stats);

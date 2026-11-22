@@ -52,7 +52,6 @@ export function creatorFromSlug(slug: unknown): string {
   if (!owner) return "Unknown";
   const lower = owner.toLowerCase();
   if (Object.hasOwn(CREATORS, lower)) return CREATORS[lower]!;
-  // The owner goes over whole: `capLabel` capitalizes it as it stands, so token-splitting it would build an array nothing reads.
   return capLabel(owner);
 }
 
@@ -79,10 +78,8 @@ export function categoryFrom(slug: unknown, name: unknown): OpenRouterRankEntry[
   return "general";
 }
 
-/** The whitespace `/[-\s]+/` in the chain this replaced also matched above ASCII; a permaslug never has one. */
 const UNICODE_SPACE_RE = /\s/;
 
-/** `: / _ -`, plus the ASCII whitespace codes, without building a string to compare against. */
 function isSlugSeparator(ch: string): boolean {
   const code = ch.charCodeAt(0);
   if (code === 0x2f || code === 0x3a || code === 0x5f || code === 0x2d) return true;
@@ -91,18 +88,12 @@ function isSlugSeparator(ch: string): boolean {
   return code > 0x7f && UNICODE_SPACE_RE.test(ch);
 }
 
-/** One slug token, cased the way the model cards spell it: digit-led stays lower, three characters or fewer upper. */
 function formatToken(token: string): string {
   if (/^\d/.test(token)) return token.toLowerCase();
   if (token.length <= 3) return token.toUpperCase();
   return capLabel(token);
 }
 
-/**
- * The model's display name from its permaslug: the part after the owner, split on `: / _ -` and whitespace, each token
- * shaped by `formatToken`. Hand-written rather than a `split`/`replace`/`map`/`join` chain: that rebuilt an array per row
- * of a refresh, where this walks the string once.
- */
 export function titleFromSlug(permaslug: string): string {
   const ownerEnd = permaslug.indexOf("/");
   const model = ownerEnd === -1 ? permaslug : permaslug.slice(ownerEnd + 1);

@@ -11,13 +11,8 @@ export function dedupeBy<T>(items: T[], keyFn: (item: T) => string | null | unde
 
 const QUALIFIER_TOKENS = new Set(["adaptive", "effort", "xhigh", "extended"]);
 
-/**
- * A variant suffix that names a price tier rather than a model: `openai/gpt-4o:free` keys the whole price tier, so a
- * lookup could answer with another model's row. The base model is what the key carries.
- */
 const PRICE_TIER_TAGS = new Set(["free"]);
 
-/** Concatenates the alphanumeric runs of a segment, dropping qualifier words; scanning replaces `split` + `filter` + `join`, which allocated a token array for every model id in a 20k-row directory. */
 function tokensOf(segment: string): string {
   let out = "";
   let runStart = -1;
@@ -36,7 +31,6 @@ function tokensOf(segment: string): string {
   return out;
 }
 
-/** The last `/`- or `:`-delimited segment of a path, and what is left of the path once that segment is dropped. */
 function splitTail(segment: string): { tail: string; parent: string } {
   const at = Math.max(segment.lastIndexOf(":"), segment.lastIndexOf("/"));
   return {
@@ -52,7 +46,6 @@ export function normalizeModelKey(raw: string): string {
   const stripped = lowered.includes("(") ? lowered.replace(PAREN_GROUP_RE, " ") : lowered;
   const { tail, parent } = splitTail(stripped);
   if (tail && !PRICE_TIER_TAGS.has(tail)) return tail;
-  // A price tier is not a name: `openai/gpt-4o:free` is the model `openai/gpt-4o`, and the parent is split the same way.
   if (tail && parent) {
     const base = splitTail(parent).tail;
     if (base) return base;

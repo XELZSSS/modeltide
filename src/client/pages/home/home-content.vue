@@ -35,7 +35,6 @@ const { trendingStats, hallucinationStats, providerStats, codingAgents } = useHo
 
 const partial = computed(() => dashboardData.value.partial);
 
-/** CursorBench's top rows as a list: the model is the label, its pass rate the figure. */
 const codingRows = computed(() =>
   dashboardData.value.coding.map((point) => ({
     label: shortModelId(point.name) || point.id,
@@ -43,7 +42,6 @@ const codingRows = computed(() =>
   })),
 );
 
-/** OpenRouter usage: the model is the label, the tokens it moved the figure. */
 const usageRows = computed(() =>
   dashboardData.value.usage.map((point) => ({
     label: shortModelId(point.name) || point.id,
@@ -51,7 +49,6 @@ const usageRows = computed(() =>
   })),
 );
 
-/** The Decision Index: the model is the label, the composite the figure. */
 const decisionRows = computed(() =>
   dashboardData.value.decision.map((point) => ({
     label: point.name,
@@ -59,16 +56,12 @@ const decisionRows = computed(() =>
   })),
 );
 
-/** The header's one status line: when the payload arrived and whether every upstream answered. A number with no age and
- * no health is a number you cannot trust. */
 const statusLine = computed(() => {
   const clock = new Intl.DateTimeFormat(localeOf(lang.value), { hour: "2-digit", minute: "2-digit" });
   const health = partial.value ? t("dataPartial") : t("dataComplete");
   return `${t("lastUpdated")} ${clock.format(updatedAt.value)} · ${health}`;
 });
 
-/** One figure of the strip: either absent — printing "not available" with an empty detail line — or read through the two
- * accessors its card uses. Every leg of the dashboard is optional. */
 function kpiOf<T>(
   labelKey: TranslationKey,
   row: T | undefined,
@@ -79,8 +72,6 @@ function kpiOf<T>(
   return { label: t(labelKey), value: valueOf(row), detail: detailOf(row) };
 }
 
-/** Six figures, one per row head on the page. Every one is optional because a payload leg can fail on its own; the set
- * spans all four upstreams on purpose, so the strip is not four slices of the same source. */
 const kpis = computed(() => {
   const index = dashboardData.value.intelligence[0];
   const accuracy = hallucinationStats.value[0];
@@ -119,8 +110,6 @@ const kpis = computed(() => {
       (row) => formatShortNumber(row.totalTokens, t("notAvailable")),
       (row) => shortModelId(row.name) || row.id,
     ),
-    // The trending list's head, which is what the payload carries: `downloads` names that figure instead of claiming the
-    // global "most downloaded" model, which this list is not ordered by.
     kpiOf(
       "downloads",
       download,
@@ -130,7 +119,6 @@ const kpis = computed(() => {
   ];
 });
 
-/** Where each card leads: the ranking tab that owns the full table behind it. */
 const TAB_HREFS = {
   intelligence: rankingTabHref("modelRankings"),
   openSource: rankingTabHref("openSourceRankings"),
@@ -142,7 +130,6 @@ const TAB_HREFS = {
   decision: rankingTabHref("decisionRankings"),
 } as const;
 
-/** The whole card is the link, so the page carries no repeated "see more" wording. */
 const CARD_LINK = cn("block h-full rounded-xl ui-motion", FOCUS_RING);
 </script>
 
@@ -154,11 +141,6 @@ const CARD_LINK = cn("block h-full rounded-xl ui-motion", FOCUS_RING);
     <p class="mt-1.5 ui-caption">{{ statusLine }}</p>
   </header>
 
-  <!--
-    Six cells: the figure gets a line of its own. Sharing a baseline with a model name made the number the first thing
-    flex could squeeze, and `ui-metric` carries `overflow-wrap: anywhere`, so a value like `0.68` broke in half inside a
-    narrow cell. The name sits under it, truncated to the cell and never able to push the figure.
-  -->
   <dl class="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 border-b border-border pb-5 md:grid-cols-3 lg:grid-cols-6">
     <div v-for="kpi in kpis" :key="kpi.label" class="flex min-w-0 flex-col">
       <dt class="ui-meta">{{ kpi.label }}</dt>

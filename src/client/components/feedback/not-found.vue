@@ -7,8 +7,6 @@ import { buttonVariants } from "@/client/components/ui/button-variants";
 import PageContainer from "@/client/components/layout/page-container.vue";
 import SafeLink from "@/client/components/ui/safe-link.vue";
 
-/** One template for two different situations: a real route 404, and "this model is not in the index" — the second passes
- * `code: null` so a valid URL is not presented as a wrong one. */
 const props = withDefaults(
   defineProps<{ headingKey?: TranslationKey; bodyKey?: TranslationKey; code?: string | null }>(),
   { headingKey: "notFoundTitle", bodyKey: "notFound", code: "404" },

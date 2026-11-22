@@ -1,7 +1,4 @@
 <script setup lang="ts">
-/** One contestant's facts, printed identically by the addressable detail page and by the decision ranking's expanded row
- * — the place the open-source ranking already keeps the same thing (`OsModelFacts`). The evaluation scores are 0-100
- * numbers, printed as percentages. */
 import { useTranslation } from "@/client/i18n";
 import { formatDollar, formatDurationMs, formatPercent, formatScore, orNA } from "@/shared/utils";
 import type { DecisionIndexEntry } from "@/shared/types";

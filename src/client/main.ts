@@ -26,14 +26,8 @@ app.config.errorHandler = (err, _instance, info) => {
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root element");
 
-/** `isReady()` rejects when the *first* navigation fails, and mounting anyway is deliberate: the router has already
- * reported that failure through `onError`, the shell still has to render, and the reader can navigate from there. */
 router.onError((err) => reportClientError("router", err));
 
-// Mount *before* the first navigation resolves: the shell and its `Suspense` plate then paint while the route
-// component's chunk is still in flight, instead of the reader waiting on a blank page for it. `RouterView` fills the
-// plate the moment the navigation lands, and bootstrap still waits for it so the idle work below never competes with
-// that chunk.
 app.mount(root);
 
 await router.isReady().catch((err: unknown) => reportClientError("router.isReady", err));

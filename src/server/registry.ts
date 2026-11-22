@@ -28,7 +28,6 @@ interface SourceEntry<D extends ApiDomain = ApiDomain, Q extends QuerySchema = Q
   readonly path: string;
 }
 
-/** The domain is the entry's own first argument, so a source definition never restates it. */
 function defineRoute<D extends ApiDomain, Q extends QuerySchema = QuerySchema>(
   domain: D,
   def: Omit<ApiRouteDef<D, Q>, "domain">,
@@ -57,7 +56,6 @@ const ENTRIES = {
       id: qStr({ maxLength: MAX_MODEL_ID_CHARS, optional: true }),
     },
     cache: cacheDurationsForTtl(SLOW_TTL_MS),
-    // `getOpenSourceModels` answers 200 + an empty list for an id that does not exist; that miss is kept for a minute and must not inherit the list TTL or a `staleIfErrorS`.
     cacheFor: (payload) => (payload.data.length === 0 ? SHORTEST_CACHE_DURATIONS : undefined),
     handler: getOpenSourceModels,
   }),
@@ -77,7 +75,6 @@ const ENTRIES = {
     cache: cacheDurationsForTtl(STATIC_TTL_MS),
     handler: getCursorBench,
   }),
-  // AA's coding-agent index: a separate upstream page from the intelligence index, cached for the hour the source asks for.
   codingAgentRankings: defineRoute("codingAgentRankings", {
     cache: cacheDurationsForTtl(ONE_HOUR),
     handler: getCodingAgentRankings,

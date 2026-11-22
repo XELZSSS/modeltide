@@ -3,12 +3,6 @@ import { registerHooks } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-/**
- * Runs the consistency rules without a build: `npm run build` goes types -> lint -> format -> suites -> bundle, which
- * nobody runs while editing, so this loads the rules through Node's own TypeScript support and stops at the first
- * violation. Two things the Vite config graph gives the rules for free are provided here: a sync resolve hook maps the
- * `@/x` alias to `src/x` (trying `x`, `x.ts`, `x/index.ts`), and the guards' explicit `.ts` specifiers Node accepts.
- */
 const rootDir = path.resolve(import.meta.dirname, "..");
 
 function aliasTarget(request: string): string {

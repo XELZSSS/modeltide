@@ -23,9 +23,6 @@ export function preparedFieldsFor<T extends object>(
   item: T,
   getFields: (item: T) => (string | null | undefined)[],
 ): PreparedFields {
-  // Keyed by row because folding is the expensive half, then by accessor because two tables can filter the same row
-  // objects through different field sets: a single entry per row made them evict each other, so both tables refolded
-  // the same rows on every keystroke. The inner WeakMap lets an accessor that goes out of scope release its entries.
   let byAccessor = preparedFieldsCache.get(item);
   if (byAccessor === undefined) {
     byAccessor = new WeakMap();

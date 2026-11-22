@@ -1,10 +1,3 @@
-/*
- * The single stylesheet entry point (imported by src/client/main.ts); the import order is also the emission order
- * for the plain rules each file contains. build/consistency-guard.ts reads this file: the `@font-face` blocks below are
- * the canonical font list, and the preloads in index.html plus FONT_FILES in src/shared/pwa.ts (which drives the
- * service-worker precache) are checked against it.
- */
-
 @import "tailwindcss";
 @import "./theme.css";
 @import "./base.css";
@@ -12,7 +5,6 @@
 @import "./scrollbar.css";
 @import "./utilities.css";
 
-/* Hover is a pointer capability, not a viewport width: `hoverable:` keeps an effect off touch screens. */
 @custom-variant hoverable {
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -20,13 +12,6 @@
     }
   }
 }
-
-/*
- * IBM Plex, self-hosted (see public/fonts). The sans face is a variable font covering the basic Latin range, the mono
- * face is split into the three weights the UI uses. `font-display: swap` plus a matching `unicode-range` per file lets
- * a missing glyph fall back instead of blanking; there is deliberately no extended-Latin file, because no string the
- * six data sources deliver carries a character outside the ranges below.
- */
 
 @font-face {
   font-family: "IBM Plex Sans";
@@ -39,11 +24,6 @@
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/*
- * The pre-swap face: with `font-display: swap` the first frame paints in a local font and is then replaced by Plex, so
- * the metrics must agree or the line boxes reflow and the page jumps. The overrides come from the shipped face's hhea
- * metrics and its A-Za-z advance average, divided by `size-adjust`.
- */
 @font-face {
   font-family: "Plex Fallback";
   src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica Neue"), local("Helvetica");

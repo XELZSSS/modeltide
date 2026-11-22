@@ -16,8 +16,6 @@ const CONTRACT_VERSION_HEADER = "x-contract-version";
 const NOT_MODIFIED = 304;
 const MAX_RESPONSE_TEXT_SHOWN = 500;
 
-/** Last `ETag` per request URL: a matching `If-None-Match` gets a bodiless 304, so an unchanged refetch costs no
- * transfer and no parse. Bounded because per-model detail queries mint a key per id. */
 const ETAG_STORE_MAX = 96;
 const etagByUrl = new LruCache<string, string>(ETAG_STORE_MAX);
 
@@ -34,17 +32,11 @@ interface QueryCtx {
 
 export const contractSkew = ref(false);
 
-/** Our own function sends this header on success and error alike, so an absent header means an unverifiable response
- * (service-worker copy, middlebox) and reads as "no information" rather than a pinned mismatch.
- * Compared against CONTRACT_VERSION, not the cache version: only the payload shape decides whether this bundle can read it. */
 function noteContractVersion(res: Response): void {
   const served = res.headers.get(CONTRACT_VERSION_HEADER);
   contractSkew.value = served !== null && served !== CONTRACT_VERSION;
 }
 
-/** Same-origin only: the API ships no CORS headers.
- * `?v=` carries the cache version rather than the contract version: values can change without the shape changing, and
- * that still has to miss every browser and edge copy of the previous build. */
 function buildApiUrl(path: string): string {
   const [base, query] = path.split("?", 2);
   const params = new URLSearchParams(query);
@@ -54,15 +46,11 @@ function buildApiUrl(path: string): string {
 
 interface MergedSignal {
   signal: AbortSignal;
-  /** Detaches both listeners. A completed request must call it, or the query's signal keeps the closures alive. */
   dispose: () => void;
 }
 
 const NO_DISPOSE = (): void => {};
 
-/** The caller's abort signal joined with a timeout.
- * `AbortSignal.timeout` is inside the `baseline-widely-available` set Vite builds for (Chrome 111 / Safari 16.4 floor), so
- * it is used directly; `AbortSignal.any` is not (Chrome 116 / Safari 17.4), so the merge is hand-written. */
 function withTimeout(signal: AbortSignal | undefined, ms: number): MergedSignal {
   const timeout = AbortSignal.timeout(ms);
   if (!signal) return { signal: timeout, dispose: NO_DISPOSE };
@@ -93,8 +81,6 @@ interface ParsedError {
   upstreamStatus?: number;
 }
 
-/** Our own failures carry `{ error: { kind, message, source, upstreamStatus } }`; anything else on this path (a middlebox,
- * a service-worker copy, an older edge build) only gets its status right, so the kind is derived from it. */
 async function parseErrorResponse(res: Response): Promise<ParsedError> {
   const kind = defaultApiErrorKind(res.status);
   const ct = res.headers.get("content-type") ?? "";
@@ -120,14 +106,11 @@ async function parseErrorResponse(res: Response): Promise<ParsedError> {
   return { message: `HTTP ${res.status}: ${res.statusText}`, kind };
 }
 
-/** `Retry-After` in whole seconds, when the edge sent one the reader could act on. */
 function retryAfterSeconds(header: string | null): number | undefined {
   const seconds = Number(header);
   return header !== null && Number.isFinite(seconds) && seconds > 0 ? seconds : undefined;
 }
 
-/** `previous` is the payload the query cache already holds for this key, which is what makes `If-None-Match` answerable:
- * a matching tag gets a bodiless 304, so a revalidation that changed nothing costs no transfer, no parse and no re-render. */
 async function apiFetch<T>(
   path: string,
   signal: AbortSignal | undefined,
@@ -138,19 +121,15 @@ async function apiFetch<T>(
   const headers: Record<string, string> = { accept: "application/json" };
   if (etag !== undefined) headers["if-none-match"] = etag;
   const merged = withTimeout(signal, CLIENT_FETCH_TIMEOUT_MS);
-  // The listeners stay attached until the body has been read — the timeout has to bound a response whose body never finishes.
   try {
     let res: Response;
     try {
       res = await fetch(url, { headers, signal: merged.signal });
     } catch (err) {
-      // `fetch` rejects with a `TypeError` when the request never reached the server (DNS, TLS, a reset connection); a
-      // cancellation keeps its DOMException name, which `classifyError` reads as timeout or abort.
       if (err instanceof TypeError) throw new ApiClientError(err.message, "network");
       throw err;
     }
     noteContractVersion(res);
-    // Only sent when `previous` exists, so this branch always has a body; the status is a success signal here, not a failure.
     if (res.status === NOT_MODIFIED && previous !== undefined) return previous;
     if (!res.ok) {
       const failure = await parseErrorResponse(res);

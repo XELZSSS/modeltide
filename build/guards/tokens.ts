@@ -25,10 +25,6 @@ const CHART_PALETTE_GROUPS: readonly { prefix: string; constant: string; colors:
   { prefix: "donut", constant: "DONUT_PALETTE", colors: DONUT_PALETTE },
 ];
 
-/**
- * Chart colours are read from CSS custom properties at runtime, so the `:root` declarations are what the Canvas fallback
- * in src/client/charts/theme.ts has to agree with. Only `:root` is checked; `.dark` overrides the same variables in CSS.
- */
 function assertChartPalette(css: string): void {
   for (const { prefix, constant, colors } of CHART_PALETTE_GROUPS) {
     colors.forEach((color, index) => {
@@ -61,10 +57,6 @@ const COLOR_SITES: readonly { file: string; required: readonly string[] }[] = [
   },
 ];
 
-/**
- * The font file list lives in three places (`@font-face` rules, `FONT_FILES` for the service-worker precache and the
- * `<link rel="preload">` hints). Only two are typed, so a weight added in one place would break offline loading.
- */
 function assertFontFiles(html: string, css: string): void {
   const declared = new Set<string>();
   for (const match of css.matchAll(FONT_FILE_URL)) declared.add(match[1]!);
@@ -86,11 +78,6 @@ function assertFontFiles(html: string, css: string): void {
   }
 }
 
-/**
- * The phone/tablet boundary exists twice: as `MOBILE_MAX_WIDTH_PX` in the `matchMedia` string and as media queries in
- * the style layer (`width < 768px` in motion.css, `width >= 768px` in utilities.css). A stylesheet cannot import a
- * constant, so this is the one place that can hold the pair together.
- */
 function assertMobileBreakpoint(sheets: readonly string[]): void {
   const css = sheets.join("\n");
   const wide = `${MOBILE_MAX_WIDTH_PX + 1}px`;
@@ -104,10 +91,6 @@ function assertMobileBreakpoint(sheets: readonly string[]): void {
   }
 }
 
-/**
- * Every colour the UI paints enters through `src/styles/theme.css`, and three of those values are also constants the
- * TypeScript side reads at runtime; a copy in either direction is invisible to types.
- */
 export const tokensRule: GuardRule = {
   id: "tokens",
   watches: [

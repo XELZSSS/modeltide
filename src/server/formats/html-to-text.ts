@@ -34,10 +34,6 @@ const isAsciiLetter = (c: number): boolean => (c >= 0x61 && c <= 0x7a) || (c >= 
 
 const isTagNameChar = (c: number): boolean => isAsciiLetter(c) || (c >= 0x30 && c <= 0x39) || c === 0x2d;
 
-/**
- * Reads the tag name between `<` and `>` by scanning: `trim()` + regex + `replace()` built three intermediate strings per
- * tag, and a page body runs this once for every tag it contains.
- */
 function tagNameOf(tagInner: string): string {
   let i = 0;
   while (i < tagInner.length && tagInner.charCodeAt(i) <= 0x20) i++;
@@ -58,7 +54,6 @@ export function stripHtml(s: unknown): string {
     if (s.startsWith("<!--", i)) {
       const end = s.indexOf("-->", i + 4);
       if (end === -1) {
-        // Unterminated comment: keep the remainder as text, the way an unterminated tag below is kept.
         parts.push(s.slice(i));
         break;
       }
@@ -74,8 +69,6 @@ export function stripHtml(s: unknown): string {
     }
     if (s.startsWith("<![CDATA[", i)) {
       const end = s.indexOf("]]>", i + 9);
-      // The CDATA payload is markup by definition (`content:encoded` is HTML in an XML wrapper), so its text is folded
-      // back into the same scan instead of being emitted verbatim.
       const inner = end === -1 ? s.slice(i + 9) : s.slice(i + 9, end);
       if (inner.includes("<")) {
         parts.push(stripHtml(inner));

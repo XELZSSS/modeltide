@@ -1,10 +1,6 @@
 import type { TranslationKey } from "@/shared/i18n";
 import type { BenchmarkKey } from "@/shared/types/benchmark";
 
-/**
- * Benchmarks whose upstream value is already on its own scale and is kept exactly as sent: Briefcase Elo, the Cyber index,
- * GDPval, omniscience (a *signed* index), Code2Video and AA-3D. Every other benchmark arrives as a 0-1 ratio.
- */
 export const ABSOLUTE_SCORE_BENCHMARKS = new Set<BenchmarkKey>([
   "briefcase_elo",
   "cyber_index",
@@ -14,11 +10,6 @@ export const ABSOLUTE_SCORE_BENCHMARKS = new Set<BenchmarkKey>([
   "aa_3d",
 ]);
 
-/**
- * How a benchmark value is scaled inside `ArtificialAnalysisModel.benchmarks`: `ratio` values are the upstream 0-1
- * number as sent, `index` ones keep their own range (an Elo ladder, a signed omniscience index), and nothing is
- * rescaled on the way in - so `benchmarkScaleOf` decides and every formatter, plot and comparison branches on the scale.
- */
 type BenchmarkScale = "ratio" | "index";
 
 export function benchmarkScaleOf(key: string): BenchmarkScale {
@@ -66,8 +57,7 @@ export const BENCHMARK_LABELS: Record<BenchmarkKey, TranslationKey> = {
   vials: "benchmarkVials",
 };
 
-/** The headings the benchmark grid sorts its columns under, in display order. */
-export type BenchmarkGroupId = "knowledge" | "coding" | "terminal" | "safety" | "generation";
+type BenchmarkGroupId = "knowledge" | "coding" | "terminal" | "safety" | "generation";
 
 export const BENCHMARK_GROUPS: readonly { readonly id: BenchmarkGroupId; readonly labelKey: TranslationKey }[] = [
   { id: "knowledge", labelKey: "benchmarkGroupKnowledge" },
@@ -77,7 +67,6 @@ export const BENCHMARK_GROUPS: readonly { readonly id: BenchmarkGroupId; readonl
   { id: "generation", labelKey: "benchmarkGroupGeneration" },
 ];
 
-/** The heading each benchmark is filed under; a total record over `BenchmarkKey`, so an unfiled one cannot disappear from the grid. */
 export const BENCHMARK_GROUP_OF: Record<BenchmarkKey, BenchmarkGroupId> = {
   gpqa: "knowledge",
   hle: "knowledge",

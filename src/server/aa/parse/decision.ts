@@ -7,10 +7,6 @@ import type { AaContestantRow, AaDecisionScores } from "../wire";
 import { decisionScoresOf } from "../wire-read";
 import { droppedRows } from "./warnings";
 
-/**
- * The page splits its rows into language models and decision models, and the ranking shows both. A kind this list does
- * not know is a schema change, so the row is dropped and counted.
- */
 const DECISION_KINDS = ["llm", "decisionModel"] as const satisfies readonly DecisionKind[];
 
 function kindOf(raw: string): DecisionKind | null {
@@ -57,7 +53,6 @@ function mapContestant(raw: AaContestantRow): DecisionIndexEntry | null {
   };
 }
 
-/** The page is a Next.js App Router route: rows arrive as one Flight prop (`contestants`), not a JSON endpoint. The shell's legend snapshot carries a shorter `contestants`, so `findLongestData` takes the longer array. */
 export function parseDecisionRows(body: unknown): ParseResult<DecisionIndexEntry[]> {
   return parseRscRows<DecisionIndexEntry>(body, {
     label: "Decision index",

@@ -3,10 +3,6 @@ export const VERSION_DIRS = ["assets", "icons", "fonts"];
 export const VERSION_FILES = ["index.html", "manifest.webmanifest"];
 export { API_PREFIX } from "../src/shared/config/api.ts";
 
-/**
- * The Pages Function, as a repo-relative POSIX path (the Vite dev middleware needs the URL form below). Every script
- * goes through these two constants: a rename that only reached `bundle-functions.mjs` left `clean` deleting nothing.
- */
 export const FUNCTIONS_ENTRY = "src/server/entry.ts";
 export const FUNCTIONS_OUT = "functions/api/[[route]].js";
 export const FUNCTIONS_ROUTE = `/${FUNCTIONS_ENTRY}`;

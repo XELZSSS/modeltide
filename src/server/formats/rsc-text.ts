@@ -20,7 +20,6 @@ const TRIM_WHITESPACE = new Set([
 
 const isTrimWhitespace = (c: number): boolean => TRIM_WHITESPACE.has(c);
 
-/** Advances past the whitespace `String.prototype.trimStart` skips — wider than the four characters JSON allows between tokens, which keeps the needle gate as loose as the gate it replaced. */
 function skipTrimWhitespace(text: string, pos: number): number {
   let at = pos;
   while (at < text.length && isTrimWhitespace(text.charCodeAt(at))) at++;
@@ -31,7 +30,6 @@ export function markerNeedle(marker: string): string {
   return `"${marker}"`;
 }
 
-/** Collects up to `limit` non-overlapping-start offsets of `needle` in `text`, in ascending order. */
 export function findNeedlePositions(text: string, needle: string, limit: number): number[] {
   const positions: number[] = [];
   let from = 0;

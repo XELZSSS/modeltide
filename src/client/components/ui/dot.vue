@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/** A coloured dot: the colour is a caller-supplied value (a provider's brand colour), the size is from the scale. */
 import { computed } from "vue";
 import { cn } from "@/client/utils/cn";
 

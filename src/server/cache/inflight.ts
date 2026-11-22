@@ -1,9 +1,5 @@
 import { noteCacheStat } from "./stats";
 
-/**
- * Single-flight registry keyed by versioned cache key: concurrent callers share one in-flight promise. The refresh path
- * registers externally-owned work through get/insert/release; readers coalesce through runShared.
- */
 class SingleFlight {
   private map = new Map<string, Promise<unknown>>();
 
@@ -22,7 +18,6 @@ class SingleFlight {
     if (this.map.get(vk) === p) this.map.delete(vk);
   }
 
-  /** Returns the in-flight promise for `vk`, or starts `load` as the shared one. */
   runShared<T>(vk: string, load: () => Promise<T>): Promise<T> {
     const pending = this.get<T>(vk);
     if (pending) {
@@ -40,5 +35,4 @@ class SingleFlight {
 
 export const sharedInflight = new SingleFlight();
 
-/** Concurrent reads of one versioned key share a single KV round trip: without this a burst on a cold key issued one KV read per request. */
 export const sharedReads = new SingleFlight(() => noteCacheStat("kvReadsCoalesced"));

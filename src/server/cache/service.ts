@@ -28,7 +28,6 @@ interface CacheOptions {
 
 type Loader<T> = () => Promise<{ data: T; ttl?: number }>;
 
-/** Everything the miss/expired path needs, as one object: as positional parameters, `refreshOrStale`'s call site was unreadable. */
 interface Miss<T> {
   vk: string;
   ttl: number;
@@ -39,7 +38,6 @@ interface Miss<T> {
   scope: CacheScope | undefined;
 }
 
-/** One definition for the two places that need it, so `scope` and `serveBody` cannot disagree. */
 function serveBodyOf(scope: CacheScope | undefined): boolean {
   return scope?.serveBody !== false;
 }
@@ -63,12 +61,10 @@ export class CacheService {
     this.log = opts?.log ?? logger;
   }
 
-  /** A fresh entry served as current data: shaped here so the three fresh-hit paths cannot disagree about it. */
   private freshResult<T>(entry: MemoryEntry<T>, serveBody: boolean): CacheResult<T> {
     return { value: entry.d, degraded: false, body: serveBody ? entry.s : undefined, producedAt: entry.f };
   }
 
-  /** The freshest expired copy still inside `budget`, drawn from the KV entry and the L1 mirror together. */
   private usableStale<T>(miss: Miss<T>, budget: StaleBudget): StaleCandidate<T> | undefined {
     const includeBody = serveBodyOf(miss.scope);
     const candidates: StaleCandidate<T>[] = [];
@@ -95,26 +91,20 @@ export class CacheService {
     return pickFreshestStale(candidates, budget, capFor);
   }
 
-  /** Miss/expired tail: serve a stale copy stale-while-revalidate when possible, otherwise refresh in-band and fall back to the freshest stale copy within the fallback budget. */
   private async refreshOrStale<T>(miss: Miss<T>): Promise<CacheResult<T>> {
     const { vk, ttl, fn, kv } = miss;
     const serveBody = serveBodyOf(miss.scope);
-    // A concurrent refresh may have stored a fresh generation in this isolate's L1 while this request's KV read was in
-    // flight, so a fresh copy wins here exactly as on the fresh-KV path: serving it as stale would start a second refresh.
     const fresher = sharedL1.get<T>(vk);
     if (fresher !== undefined && fresher.e > Date.now()) {
       noteCacheStat("l1Hits");
       return this.freshResult(fresher, serveBody);
     }
-    // Serving a complete-but-stale copy while a detached refresh runs is normal stale-while-revalidate, not a data gap: flagging it degraded would show "some sources failed" on routine post-TTL requests. A copy whose refresh is known to have failed is the other case, and must be reported as degraded.
     const degraded = refreshFailureCooldown.isFailing(vk);
     if (this.onDetach) {
       const stale = this.usableStale(miss, "swr");
       if (stale) {
-        // The entry is expired, so this request is a miss: counting it only on the synchronous path left the tier counters short of the request count.
         noteCacheStat("cacheMisses");
         noteCacheStat("staleServed");
-        // `shouldCoolDown` keeps a client abort out of the cooldown, so a reader that went away does not make the next reader see a degraded answer.
         const refresh = this.refreshRunner.run(vk, ttl, fn, kv, serveBody).catch((err: unknown) => {
           if (shouldCoolDown(err)) refreshFailureCooldown.noteRefreshFailure(vk, err);
         });
@@ -169,8 +159,6 @@ export class CacheService {
       }
       const hit = kv ? await this.tier.getVersioned<T>(kv, k) : undefined;
       if (hit && hit.env.e > now) {
-        // The KV read above is an await, so a concurrent refresh may have stored a fresher generation in this isolate's L1
-        // while it was in flight: the newer copy wins and is never overwritten.
         const fresher = sharedL1.get<T>(vk);
         if (fresher !== undefined && fresher.e > now && fresher.f > hit.env.f) {
           noteCacheStat("l1Hits");

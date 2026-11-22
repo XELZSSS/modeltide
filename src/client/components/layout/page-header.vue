@@ -1,6 +1,4 @@
 <script setup lang="ts">
-/** The page heading: one `h1` at the display size (or the compact size inside a detail page), an optional description,
- * and a right-hand actions slot that stacks under the title on a phone. */
 import { useSlots } from "vue";
 import { cn } from "@/client/utils/cn";
 

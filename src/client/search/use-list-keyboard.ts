@@ -9,9 +9,6 @@ export function useListKeyboard(
   const count = computed(() => toValue(itemCount));
   const activeIndex = computed(() => (index.value < 0 ? -1 : Math.min(index.value, count.value - 1)));
 
-  // Results arrive from several model sources in waves, so the count changes while the panel is open: the clamp keeps the
-  // highlight inside the new range, and a new term resets the index explicitly.
-
   function setActiveIndex(value: number): void {
     index.value = value;
   }

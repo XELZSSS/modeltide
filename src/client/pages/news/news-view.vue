@@ -25,8 +25,6 @@ const [activeCategory, setActiveCategory] = useClientTab(TAB_PARAM, NEWS_CATEGOR
 
 const tabs = computed<TabItem[]>(() => NEWS_CATEGORIES.map((id) => ({ id, label: t(CATEGORY_LABELS[id]) })));
 
-// Each category is its own request, so the tab strip prefetches on intent the way the ranking hub does: hovering or
-// touching a tab starts that category's fetch before the click lands.
 const tabIntent = usePrefetchIntent<NewsCategory>((id) => ({ queries: [qNewsByCategory(id)] }));
 
 function isNewsCategory(value: string): value is NewsCategory {

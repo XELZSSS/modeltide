@@ -13,10 +13,8 @@ import {
 const FETCHED_AT = "2026-01-01T00:00:00.000Z";
 const ONE_HOUR_MS = 60 * 60_000;
 const CONTRACT_VERSION_HEADER = "X-Contract-Version";
-/** A route-level policy that withholds `stale-if-error`, as the Hugging Face by-id miss does. */
 const WITHHOLDING_DURATIONS = { browserMaxAgeS: 30, cdnMaxAgeS: 60, swrCapS: 60 };
 
-/** The row-count suffix is the only difference between the two payload shapes below. */
 const ETAG_CASES: ReadonlyArray<[title: string, variant: Parameters<typeof payloadEtag>[1], expected: string]> = [
   ["identifies a payload by fetch time and row count", { rows: 194 }, `W/"${FETCHED_AT}-194"`],
   ["omits the row-count suffix for a non-list payload", {}, `W/"${FETCHED_AT}"`],
@@ -43,7 +41,6 @@ const TTL_CASES: ReadonlyArray<[title: string, ttlMs: number, expected: CacheSpe
   ],
 ];
 
-/** Runs `applyApiHeaders` on a fresh `Headers`, the setup the assertions at the bottom share. */
 function appliedHeaders(): Headers {
   const headers = new Headers();
   applyApiHeaders(headers);
@@ -79,7 +76,6 @@ describe("payloadEtag", () => {
     expect(payloadEtag(FETCHED_AT, variant)).toBe(expected);
   });
 
-  // `?v=` already keeps a new deploy on a different URL, so no build id belongs in the tag.
   it("carries no build id", () => {
     expect(payloadEtag(FETCHED_AT, { rows: 1 })).not.toContain(CACHE_VERSION);
   });
@@ -112,12 +108,10 @@ describe("ifNoneMatchSatisfied", () => {
 });
 
 describe("applyApiHeaders", () => {
-  // The API serves same-origin readers, so no CORS headers ride along.
   it("advertises only the payload contract version", () => {
     const headers = appliedHeaders();
     expect(headers.get(CONTRACT_VERSION_HEADER)).toBe(CONTRACT_VERSION);
     expect([...headers.keys()]).toEqual(["x-contract-version"]);
-    // The cache version moves for reasons a client cannot act on.
     expect(headers.get(CONTRACT_VERSION_HEADER)).not.toBe(CACHE_VERSION);
   });
 });

@@ -14,7 +14,6 @@ import { computeWinners, modelKeyOf, rowKey, type CompareRow, type Winner } from
 import { RenderView } from "@/client/components/table/cell-view";
 import { ROW_PADDING } from "@/client/nav/layout";
 
-// The metric matrix uses the same row density as the data tables, so a metric row and a ranking row read as one table.
 const CELL = ROW_PADDING;
 
 const props = defineProps<{
@@ -34,8 +33,6 @@ const isMobile = useDevice();
 
 const winners = computed(() => computeWinners(props.rows, props.models, modelKeyOf));
 
-/** The key `winners` was built with, per model, computed once instead of per cell: the matrix asks for it rows × models
- * times, twice per cell since `:key` wants it too. */
 const modelKeys = computed(() => props.models.map((model, index) => modelKeyOf(model, index)));
 
 function getWinner(row: CompareRow<ArtificialAnalysisModel>, index: number): Winner | null {
@@ -54,9 +51,6 @@ function getWinner(row: CompareRow<ArtificialAnalysisModel>, index: number): Win
           v-tooltip="modelDisplayName(model)"
         >
           <Dot size="sm" :color="seriesColor(theme, index)" />
-          <!-- `truncate` has to sit on the text itself: on this flex row it applied to a box whose only child is an
-               anonymous flex item, where `text-overflow` never resolves, so a long name was cut mid-glyph with no
-               ellipsis. -->
           <span class="min-w-0 break-words md:truncate">{{ modelDisplayName(model) }}</span>
         </p>
         <div class="flex flex-col gap-2">
@@ -68,11 +62,6 @@ function getWinner(row: CompareRow<ArtificialAnalysisModel>, index: number): Win
       </CardContent>
     </Card>
   </div>
-  <!-- The card carries a real 1px hairline and the table fills it edge to edge (`p-0 sm:p-0` below), so the card has to
-       clip what it holds: without this the table rules and its square corners painted straight into the card's own
-       border.
-       Every card in this app that holds flush content clips for the same reason (`table/mobile.vue`,
-       `news-category-data.vue`, and `data-table.vue` through its own scroll container). -->
   <Card v-else class="overflow-hidden">
     <CardContent class="p-0 sm:p-0">
       <div v-if="title" class="px-4 pt-4"><CardHeader :title="title" class="mb-3" /></div>

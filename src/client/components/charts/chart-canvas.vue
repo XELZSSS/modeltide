@@ -1,6 +1,4 @@
 <script setup lang="ts">
-/** A Chart.js instance bound to a `canvas`: created on mount, updated in place on data change, destroyed with the
- * component — diffing in place keeps a hover from being thrown away on every data tick. */
 import { onUnmounted, ref, watch } from "vue";
 import { Chart, type ChartData, type ChartOptions, type ChartType } from "chart.js";
 
@@ -14,11 +12,6 @@ const canvasRef = ref<HTMLCanvasElement | null>(null);
 
 let chart: Chart | null = null;
 
-/**
- * A chart here shows a snapshot, so a data update must land in the same frame. `animation: { duration: 0 }` keeps the
- * animation system alive, which `animation: false` would not: the tooltip resolves its own animation from
- * `chart.options.animation`. This is the one place the rule lives.
- */
 function withoutDataAnimation(options: ChartOptions): ChartOptions {
   return { ...options, animation: { duration: 0 } };
 }

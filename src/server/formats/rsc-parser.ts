@@ -6,10 +6,6 @@ import { jsonCandidates, scanOversizedMarkers } from "./rsc-oversized";
 import { takeValue } from "./rsc-scan";
 import { tryJsonParse } from "./json-parse";
 import { parseFail, parseOk, type ParseResult } from "./parse-result";
-/**
- * Resolves markers against one stream line that fits the parse budget. The needle gate decides which markers this
- * line may resolve: the extractors key off their marker argument, so trees are only offered to gate-hitting markers.
- */
 function resolveLine<T>(
   line: string,
   markers: readonly string[],
@@ -41,8 +37,6 @@ export function parseRscPayloads<T>(
   extract: RscExtractor<T>,
 ): ParseResult<T[][]> {
   if (typeof body !== "string") return parseFail("RSC body is not a string");
-  // `markers` comes from the caller's own constant list, so only the upstream body is validated. `body.length` counts
-  // UTF-16 code units and one costs at most 3 UTF-8 bytes, so the byte count is only needed in the undecided band.
   const oversized =
     body.length > MAX_RSC_BYTES || (body.length * 3 > MAX_RSC_BYTES && utf8ByteLength(body) > MAX_RSC_BYTES);
   if (oversized) {

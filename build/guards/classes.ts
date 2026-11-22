@@ -1,9 +1,5 @@
 import { listDirRecursive, type GuardRule } from "./context.ts";
 
-/**
- * The style spec is only a spec while nothing bypasses it: components name roles and tokens, never raw values.
- * `src/styles` owns the scale, so it is never scanned.
- */
 const COLOR_SOURCES = new Set(["src/client/charts/theme.ts"]);
 
 const SPEC_RULES: readonly { pattern: RegExp; message: string }[] = [

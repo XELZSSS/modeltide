@@ -1,5 +1,3 @@
-/** Roving focus for a strip of tabs or radios: the strip is a single tab stop, and Arrow/Home/End move the selection
- * inside it (which also moves focus, so the reader follows the selection visually and for a screen reader). */
 export interface TabItem {
   id: string;
   label: string;
@@ -14,7 +12,6 @@ function nextIndexForKey(key: string, index: number, length: number): number | n
   return null;
 }
 
-/** The id an arrow / Home / End keypress moves to, or `null` for a key the strip does not handle. */
 function nextRovingId<Id extends string>(
   event: KeyboardEvent,
   ids: readonly Id[],

@@ -1,8 +1,3 @@
-/*
- * Scrollbars are hidden at every width, on every scrollport the app owns: `html`, `main` and the `overflow-*-auto`
- * blocks. Hiding the bar does not disable scrolling - `overflow` is untouched - and nothing reserves a gutter for it.
- */
-
 html,
 main,
 .overflow-auto,

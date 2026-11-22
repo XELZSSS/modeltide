@@ -35,7 +35,6 @@ function entryOf(value: unknown, expiresAt: number, ttl: number = ONE_MINUTE): S
   return { value: JSON.stringify(value), metadata: { e: expiresAt, t: ttl, f: expiresAt - ttl } };
 }
 
-/** Every path below delivers the payload together with its exact encoded body and the stamp that names the ETag. */
 function delivered(value: unknown, degraded = false) {
   return { value, degraded, body: JSON.stringify(value), producedAt: expect.any(Number) };
 }
@@ -56,30 +55,25 @@ function gatedLoader(value: unknown) {
   return { fn, release };
 }
 
-/** A loader that always resolves with `value` and the standard TTL. */
 function loaderOf(value: unknown) {
   return vi.fn(async () => ({ data: value, ttl: ONE_MINUTE }));
 }
 
-/** A loader that always rejects with `err`, which is the setup of every failure path. */
 function failingLoader(err: unknown) {
   return vi.fn(async () => {
     throw err;
   });
 }
 
-/** A service over an empty fake KV, plus the stats its binding records. */
 function kvService(opts?: { callerSignal?: AbortSignal; onDetach?: (work: Promise<unknown>) => void }) {
   const { kv, stats } = fakeKv();
   return { stats, cache: service(kv, opts) };
 }
 
-/** The stale copy each detached-refresh case seeds under `${VERSION}:<key>`. */
 function staleKv(key: string, value: unknown) {
   return fakeKv({ [`${VERSION}:${key}`]: entryOf(value, Date.now() - 1_000) });
 }
 
-/** Collects the detached promises so a case can settle them before asserting. */
 function detachSink() {
   const detached: Promise<unknown>[] = [];
   return { detached, onDetach: (work: Promise<unknown>) => detached.push(work) };
@@ -103,7 +97,6 @@ describe("CacheService.withTtlResult", () => {
     expect(stats.gets).toBe(1);
     expect(stats.puts).toBe(1);
 
-    // Without a CACHE KV binding the memory tier is the whole store, so the second call still cannot reach the loader.
     const memCache = service(undefined);
     const memFn = loaderOf({ n: 6 });
     await expect(memCache.withTtlResult("mem", ONE_MINUTE, memFn)).resolves.toEqual(delivered({ n: 6 }));
@@ -213,12 +206,9 @@ describe("CacheService.withTtlResult", () => {
     const cache = service(kv, { onDetach });
     const fn = failingLoader(new UpstreamError("upstream exploded", { status: 503 }));
 
-    // The request that starts the refresh still answers from the stale copy as complete: the refresh had not failed yet.
     await expect(cache.withTtlResult("bg-fail", ONE_MINUTE, fn)).resolves.toEqual(delivered({ n: 10 }));
     await Promise.allSettled(detached);
 
-    // Once that refresh has failed, the same stale bytes are a data gap and have to say so, or the client keeps
-    // `partial: false` on a copy that can no longer be refreshed and never starts its partial-poll.
     await expect(cache.withTtlResult("bg-fail", ONE_MINUTE, fn)).resolves.toEqual(delivered({ n: 10 }, true));
   });
 
@@ -231,7 +221,6 @@ describe("CacheService.withTtlResult", () => {
     await expect(cache.withTtlResult("bg-abort", ONE_MINUTE, fn)).resolves.toEqual(delivered({ n: 11 }));
     await Promise.allSettled(detached);
 
-    // A reader that went away says nothing about the source, so the next reader must not see a degraded answer.
     await expect(cache.withTtlResult("bg-abort", ONE_MINUTE, fn)).resolves.toEqual(delivered({ n: 11 }));
   });
 });

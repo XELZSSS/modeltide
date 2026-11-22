@@ -24,12 +24,10 @@ function row(over: Partial<TestRow> = {}): TestRow {
   };
 }
 
-/** A usage row filed under one model id, for the cases where a variant adds nothing to the grouping. */
 function sameSlugRow(modelPermaslug: string, over: Partial<TestRow> = {}): TestRow {
   return row({ model_permaslug: modelPermaslug, variant_permaslug: modelPermaslug, ...over });
 }
 
-/** A usage row with no completion tokens: the ranking metric alone decides its place. */
 function metricRow(modelPermaslug: string, promptTokens: number, rankingMetricValue?: number): TestRow {
   return sameSlugRow(modelPermaslug, {
     total_prompt_tokens: promptTokens,
@@ -44,11 +42,9 @@ const pricing = new Map<string, PricingEntry>([
   ["openai/gpt-6-1-sol-20260922", { input: 1, output: 2, cacheHit: 0.5, cacheWrite: 1.5 }],
 ]);
 
-/** The pricing lookup of a run that has seen no directory page. */
 const noPricing = new Map<string, PricingEntry>();
 const freePricing = new Map<string, PricingEntry>([["a/b", FREE_PRICING]]);
 
-/** The scan counters before `mapModels` has read a row. */
 function emptyStats(): RankingScanStats {
   return { validRows: 0, expiredRows: 0 };
 }
@@ -57,7 +53,6 @@ function metaWith(entries: Record<string, { expiresAt: string }>): MetaLookup {
   return entries as unknown as MetaLookup;
 }
 
-/** Directory meta that retired `old-model` in 2020, long before any ranking window opens. */
 const retiredOldModel = metaWith({ "old-model": { expiresAt: "2020-01-01" } });
 
 describe("creatorFromSlug / categoryFrom", () => {
@@ -124,9 +119,6 @@ describe("mapModels", () => {
     expect(model).toMatchObject(expected);
   });
 
-  /**
-   * `change` is a ratio on every row, whatever its magnitude, and OpenRouter's own page prints it as a percentage.
-   */
   it.each([
     ["a sub-1 ratio", -0.9, -90],
     ["exactly 1", 1, 100],

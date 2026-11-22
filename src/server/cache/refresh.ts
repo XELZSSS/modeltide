@@ -8,13 +8,10 @@ import type { TierStore } from "./tier-store";
 
 interface RefreshResult<T> {
   value: T;
-  /** Serialized body, present when this run stored the entry; a displaced run has none. */
   body: string | undefined;
-  /** When this run produced the payload; a displaced run did not store it, so it stamps its own moment. */
   producedAt: number;
 }
 
-/** Runs one refresh per versioned key, with a hang guard, failure cooldown and deduped concurrent callers. */
 export class RefreshRunner {
   constructor(private tier: TierStore) {}
 
@@ -33,10 +30,7 @@ export class RefreshRunner {
     const work = (async (): Promise<RefreshResult<T>> => {
       noteCacheStat("refreshes");
       const { data, ttl: t } = await fn();
-      // The source answered with a payload, so a failure recorded by an earlier detached attempt is no longer this key's state.
       refreshFailureCooldown.noteRefreshSuccess(vk);
-      // Only the run that still owns this key may persist: `owner` is `p` for a normal run, so anything else means the hang
-      // guard took the slot away, and persisting would overwrite a fresher generation with this late completion.
       const owner = sharedInflight.get(vk);
       if (owner !== p) return { value: data, body: undefined, producedAt: Date.now() };
       const stored = await this.tier.storeCurrent(kv, vk, data, t ?? ttl, serveBody);

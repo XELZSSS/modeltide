@@ -1,6 +1,4 @@
 <script setup lang="ts">
-/** One headline number: a caption label over a monospaced metric, centred. The metric is the caller's slot, so a stat can
- * be a value, a percentage or a formatted duration without this component knowing which. */
 import Card from "@/client/components/layout/card.vue";
 import CardContent from "@/client/components/layout/card-content.vue";
 

@@ -12,13 +12,10 @@ export interface MemoryEntry<T> {
   d: T;
   e: number;
   t: number;
-  /** When the payload was produced, in epoch ms: the ETag's basis, kept here because the payload no longer carries it. */
   f: number;
-  /** The serialized response body, kept only for sources a route actually returns. */
   s?: string;
 }
 
-/** Per-isolate LRU of decoded values, bounded by entry count and estimated resident bytes. */
 export class MemoryL1 {
   private map = new Map<string, { entry: MemoryEntry<unknown>; bytes: number }>();
   private bytes = 0;
@@ -26,7 +23,6 @@ export class MemoryL1 {
   get<T>(vk: string): MemoryEntry<T> | undefined {
     const item = this.map.get(vk);
     if (!item) return undefined;
-    // An entry past every stale budget can never be served again, so it must not be promoted to the MRU end.
     if (Date.now() - item.entry.e > maxStaleMs(item.entry.t)) {
       this.delete(vk);
       return undefined;
@@ -53,10 +49,8 @@ export class MemoryL1 {
     body?: string,
   ): boolean {
     const bytes = serializedBytes * (body === undefined ? L1_OBJECT_BYTES_FACTOR : L1_RESIDENT_BYTES_FACTOR);
-    // Reject before evicting: an oversized replacement must not cost the caller the copy that is already resident.
     if (bytes > MEMORY_CACHE_MAX_BYTES) return false;
     this.delete(vk);
-    // Reclaim entries past every stale budget before evicting one that can still be served: they hold resident bytes unreachable through `usableStale`.
     if (this.bytes + bytes > MEMORY_CACHE_MAX_BYTES) this.sweepDead(Date.now());
     while (this.map.size >= MEMORY_CACHE_MAX_KEYS || this.bytes + bytes > MEMORY_CACHE_MAX_BYTES) {
       const oldest = this.map.keys().next();

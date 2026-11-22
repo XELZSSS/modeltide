@@ -25,13 +25,11 @@ function hallucinationRate(nonHallucination: unknown): number | null {
   return value == null ? null : 1 - value;
 }
 
-/** One benchmark value for a leaderboard row: most live in `scores` under the upstream's kebab-case name, and the signed omniscience index is the one field at the top level. */
 function benchmarkValue(row: AaLeaderboardRow, scores: LeaderboardScores | undefined, key: BenchmarkKey): unknown {
   const scoreKey = LEADERBOARD_SCORE_KEYS[key];
   return scoreKey === undefined ? row.omniscience : scores?.[scoreKey];
 }
 
-/** Files the row's benchmark values under their wire names, noting every key the row carried: `seenKeys` is what the "omitted benchmark wire name(s)" warning is built from. */
 function addBenchmarkValues(
   into: AaRow,
   row: AaLeaderboardRow,
@@ -46,7 +44,6 @@ function addBenchmarkValues(
   }
 }
 
-/** Maps one leaderboard row onto `AaRow`: the upstream's spellings (`modelCreatorName`, `scores[…kebab…]`) are translated here and nowhere else. One literal per row, grouped by concern, since `AaRow`'s members are optional and a group spread here would pay a scratch object per row (272 a refresh). */
 function normalizeRow(
   row: AaLeaderboardRow,
   releases: Map<string, ReleaseInfo>,
@@ -103,20 +100,14 @@ export function parseLeaderboardModels(html: unknown): ParseResult<AaRow[]> {
   const prop = parseRscPayload<unknown[]>(html, AA_FLIGHT_MARKERS.models, (tree) =>
     findLongestData(tree, AA_FLIGHT_MARKERS.models, (row) => isRecord(row) && isLeaderboardRow(row)),
   );
-  // `parseRscPayload` only answers `ok` with a non-empty array, so an empty read is a parse failure, not a payload.
-  // The array it picks is the longest one whose first row passes `isLeaderboardRow`.
   if (!prop.ok) return parseFail(prop.error);
   const { rows: kept, dropped } = mapRows(prop.data, (raw) => normalizeRow(raw, releases, seenKeys));
   if (kept.length === 0) return parseFail("AA leaderboard page yielded no usable model rows");
   const missing = LEADERBOARD_BENCHMARK_KEYS.filter((key) => !seenKeys.has(key));
   const warnings: string[] = [];
-  // `dropped` counts every row `mapRows` rejected, not only the deprecated ones: a row with no slug or name lands in the
-  // same total, so the warning names the cause it actually aggregates.
   if (dropped > 0) warnings.push(`Skipped ${dropped} unusable leaderboard rows (deprecated or without an identity)`);
   if (missing.length > 0)
     warnings.push(`Leaderboard omitted ${missing.length} benchmark wire name(s): ${missing.join(", ")}`);
-  // A slice the needle scan could not parse is reported, not swallowed: a payload carrying fewer arrays than it should
-  // is the failure this warning exists for.
   if (releaseStats.unparsableSlices > 0)
     warnings.push(`Leaderboard had ${releaseStats.unparsableSlices} unparsable JSON slice(s)`);
   return parseOk(kept, warnings);

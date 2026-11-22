@@ -34,7 +34,6 @@ const props = defineProps<{ tasks: TaskSlice[]; trending: HomeBarStat[] }>();
 const { t } = useTranslation();
 const theme = useChartTheme();
 const isMobile = useDevice();
-// The histogram is aggregated on the server over the full HF page; this card only draws the slices it receives.
 const slices = computed(() => props.tasks);
 const total = computed(() => slices.value.reduce((sum, slice) => sum + slice.total, 0));
 
@@ -61,8 +60,6 @@ const data = computed<ChartData<"doughnut">>(() => ({
       backgroundColor: sliceColors.value,
       borderColor: theme.value.tooltipBg,
       borderWidth: 2,
-      // Soften the slice ends to the same 3px the bar chart uses; a square end next to the rounded dots elsewhere
-      // was the last hard corner in the charts.
       borderRadius: 3,
       spacing: 1,
       hoverOffset: 0,
@@ -74,8 +71,6 @@ const options = computed<ChartOptions<"doughnut">>(() => ({
   ...chartBase,
   cutout: "62%",
   plugins: {
-    // Seven entries squeezed into the fixed frame shrank the doughnut, so the chart never draws its own legend; the
-    // tooltip names each slice and, on a phone, the list below carries colour, label and share.
     legend: { display: false },
     tooltip: {
       ...defaultTooltipOptions(theme.value),
@@ -119,7 +114,6 @@ const caption = computed(() =>
             />
             <figcaption class="sr-only">{{ caption }}</figcaption>
           </ChartFrame>
-          <!-- The mobile stand-in for the suppressed chart legend: same colour, label and share in two readable columns. -->
           <ul v-if="isMobile && slices.length > 0" class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5">
             <li v-for="(slice, i) in slices" :key="slice.key" class="flex min-w-0 items-center gap-1.5">
               <Dot size="sm" :color="sliceColors[i]" />
@@ -130,7 +124,6 @@ const caption = computed(() =>
         </div>
         <div class="flex min-w-0 flex-col">
           <p class="mb-2 ui-caption font-medium">{{ t("downloads") }}</p>
-          <!-- The same box whether or not the list is filled, so the column does not collapse and shift the card. -->
           <EmptyState
             v-if="trending.length === 0"
             variant="plain"

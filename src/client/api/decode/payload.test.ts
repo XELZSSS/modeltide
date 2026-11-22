@@ -18,10 +18,8 @@ const EMPTY_LISTS = {
   hallucinations: [],
 };
 
-/** What `unwrapListPartial` answers when it cannot decode the payload: an empty list plus the flag. */
 const MALFORMED_LIST = { data: [], partial: false, malformed: true };
 
-/** One row per case: the row body is that case's assertion. */
 type Case = [title: string, run: () => void];
 
 beforeEach(() => {

@@ -1,9 +1,5 @@
 import { fnv1aHashUint32 } from "./hash";
 
-/**
- * `#abc` / `#aabbcc` (the `#` is optional, case-insensitive) to channels, or `null` when the value is not a hex
- * colour; a brand colour is upstream data, so the `null` arm is a real one (callers fall back to `color-mix`).
- */
 function parseHexChannels(value: string): [number, number, number] | null {
   const hex = value.startsWith("#") ? value.slice(1) : value;
   const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex;
@@ -24,10 +20,6 @@ export function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-/**
- * Provider dots need one thing from a brand colour: a recognisable hue that stays visible on both the white and the
- * #18181b canvas, so each is re-rendered at one target luminance and duplicates rotate to the next hue.
- */
 const PROVIDER_TARGET_LUMINANCE = 0.2;
 const PROVIDER_SATURATION = 0.62;
 const GOLDEN_ANGLE = 137.508;
@@ -48,7 +40,6 @@ function parseRgb(color: string): [number, number, number] | null {
   return parseHexChannels(value);
 }
 
-/** Hue in degrees, or `null` for a grey (black/white/silver) that carries no hue to preserve. */
 function hueOf([r, g, b]: readonly [number, number, number]): number | null {
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
@@ -62,9 +53,6 @@ function hueOf([r, g, b]: readonly [number, number, number]): number | null {
   return degrees < 0 ? degrees + 360 : degrees;
 }
 
-/**
- * The RGB triple for HSL sextant `h` (`0 <= h < 6`), before the lightness offset is applied.
- */
 function sextantToRgb(h: number, chroma: number, x: number): [number, number, number] {
   switch (Math.floor(h)) {
     case 0:
@@ -91,7 +79,6 @@ function hslToRgb(hue: number, saturation: number, lightness: number): [number, 
   return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
 }
 
-/** The mid-tone at `hue` whose relative luminance is closest to the target, so every dot reads on either surface. */
 function midToneAt(hue: number): string {
   let low = 0.15;
   let high = 0.8;
@@ -103,15 +90,10 @@ function midToneAt(hue: number): string {
   return `hsl(${Math.round(hue)}, ${Math.round(PROVIDER_SATURATION * 100)}%, ${Math.round(low * 100)}%)`;
 }
 
-/** A stable hue for a provider whose brand colour is black, white or missing. */
 function hueFromSeed(seed: string): number {
   return fnv1aHashUint32(seed) % 360;
 }
 
-/**
- * One distinct, theme-independent colour per provider. `used` is per provider list, so two brands that share a colour
- * (or a hue) never end up with the same dot: the later one rotates to the next free hue.
- */
 export function providerDotColor(brand: string | null | undefined, seed: string, used: Set<string>): string {
   const rgb = brand ? parseRgb(brand) : null;
   let hue = (rgb ? hueOf(rgb) : null) ?? hueFromSeed(seed);

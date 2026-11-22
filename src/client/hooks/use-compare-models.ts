@@ -32,8 +32,6 @@ export function usePruneCompareIds(
   watch(
     [validIds, () => toValue(isPartial) === true],
     ([ids, partial]) => {
-      // A partial catalogue is missing whatever legs the upstream failed to deliver, so an absent id is not evidence the
-      // model is gone — pruning on it would silently drop the reader's selection.
       if (ids.size === 0 || partial) return;
       const removed = store.pruneCompare(ids);
       if (removed.length > 0) onPruned?.(removed);

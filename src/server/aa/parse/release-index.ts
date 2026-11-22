@@ -6,7 +6,6 @@ import { AA_FLIGHT_MARKERS } from "../markers";
 
 const AA_RELEASE_MARKER = "releases";
 
-/** The row arrays among one needle scan's slices, and nothing else: a slice the scan could not parse arrives as something other than an array. */
 export interface ReleaseInfo {
   name: string;
   releaseDate: string;
@@ -42,7 +41,7 @@ export function collectReleasesFromSlices(slices: readonly unknown[]): Map<strin
   return releases;
 }
 
-export interface ReleaseIndexScan {
+interface ReleaseIndexScan {
   releases: Map<string, ReleaseInfo>;
   modelArrays: unknown[];
 }

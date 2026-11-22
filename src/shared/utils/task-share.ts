@@ -5,11 +5,6 @@ const TASK_SLICE_LIMIT = 5;
 export const OTHER_TASK_KEY = "__other__";
 export const UNTAGGED_TASK_KEY = "__untagged__";
 
-/**
- * Aggregates the task histogram of an open-source model list into the slices the home doughnut draws. The server runs
- * this over the full HF page and ships only the slices, so `/` never carries the thousand rows behind them; `total`
- * counts every model, including the untagged and the aggregated tail, because it is the denominator of each share.
- */
 export function aggregateTaskShare(models: readonly { task: string | null | undefined }[]): {
   slices: TaskSlice[];
   total: number;
@@ -28,7 +23,6 @@ export function aggregateTaskShare(models: readonly { task: string | null | unde
   let total = untagged;
   const slices: TaskSlice[] = [];
   let tailTotal = 0;
-  // One walk over the sorted counts: the two `slice` calls allocated both halves of the ranking to add the tail up.
   for (let i = 0; i < ranked.length; i++) {
     const [key, count] = ranked[i]!;
     total += count;

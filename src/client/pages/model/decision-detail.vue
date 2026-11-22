@@ -9,8 +9,6 @@ import { useModelLookup } from "./use-model-lookup";
 
 const props = defineProps<{ decodedId: string }>();
 
-// The decision ranking is one payload of every contestant, so its detail page reads the row straight out of that list:
-// a per-contestant endpoint would serve the same payload over again for one row.
 const state = await useSuspenseDecisionIndexState();
 const { model, partial } = useModelLookup(
   () => state.value.items.find((item) => item.id === props.decodedId),

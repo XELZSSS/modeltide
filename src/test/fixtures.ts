@@ -49,7 +49,6 @@ export function openSourceRow(fields: Partial<OpenSourceModelEntry> = {}): OpenS
   };
 }
 
-/** The two leg factories `fan-out.test.ts` and `join-legs.test.ts` each carried a copy of; they are the whole input shape of `runLegs`. */
 export const okLeg = <T>(label: string, value: T) => ({ label, run: async () => value });
 
 export const failingLeg = (label: string, reason: unknown) => ({

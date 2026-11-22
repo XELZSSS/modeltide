@@ -5,11 +5,6 @@ export function isFiniteNumber(v: unknown): v is number {
   return typeof v === "number" && Number.isFinite(v);
 }
 
-/**
- * Scales a 0-1 ratio onto a 0-100 scale; anything outside 0-1 is dropped (`null`) rather than rescaled by a guess, so a
- * field that changed units shows up as missing data instead of a plausible 100x error. Fields that legitimately leave
- * 0-1 (the signed omniscience index, Briefcase Elo, the Cyber index) are declared in `ABSOLUTE_SCORE_BENCHMARKS`.
- */
 export function ratioToPercent(value: number | null | undefined): number | null {
   if (!isFiniteNumber(value) || value < 0 || value > 1) return null;
   return value * 100;
@@ -35,7 +30,6 @@ interface ScaleEntry {
   suffix: string;
 }
 
-/** The K/M/B/T ladder both formatters walk: they differ only in how early a value promotes to the next suffix. */
 const scaleLadder = (promote: number): ScaleEntry[] => [
   { min: promote * 1e9, div: 1e12, suffix: "T" },
   { min: promote * 1e6, div: 1e9, suffix: "B" },
@@ -58,7 +52,6 @@ function formatScaled(abs: number, sign: string, scales: ScaleEntry[], decimals:
   return null;
 }
 
-/** Compact scaled text for a count, always on `SHORT_SCALES`; `formatTokens` picks the token scales itself. */
 export function formatShortNumber(n: number | null | undefined, fallback = FALLBACK_DASH): string {
   if (!isFiniteNumber(n)) return fallback;
   const { abs, sign } = compactParts(n);
@@ -70,7 +63,6 @@ export function formatShortNumber(n: number | null | undefined, fallback = FALLB
 
 export function formatTokens(n: number | null | undefined, t?: TFunction): string {
   if (!isFiniteNumber(n)) return t ? t("notAvailable") : FALLBACK_NA;
-  // The sign travels on its own and the scaled figure is built from `abs`, so nothing has to be recovered from the division.
   const { abs, sign } = compactParts(n);
   const scaled = formatScaled(abs, sign, TOKEN_SCALES, 1);
   if (scaled) return `${scaled.num.replace(/\.0$/, "")}${scaled.suffix}`;
@@ -100,16 +92,11 @@ export function formatScore(n: number | null | undefined, t: TFunction): string 
   return n.toFixed(2);
 }
 
-/**
- * A benchmark value on the scale the upstream sent it - no scaling, no percentage - printed to exactly `RATIO_DECIMALS`
- * places: `0.917171717171717` prints `0.92`, `0.8` prints `0.80`, and a fixed two places keeps a grid aligned.
- */
 const RATIO_DECIMALS = 2;
 
 export function formatRatio(v: number | null | undefined, t: TFunction): string {
   if (!isFiniteNumber(v)) return t("notAvailable");
   const text = v.toFixed(RATIO_DECIMALS);
-  // Below the printable step the value is not zero, so it reports its bound — the way a sub-cent price prints "<$0.0001".
   if (Number(text) === 0 && v !== 0) {
     const bound = (10 ** -RATIO_DECIMALS).toFixed(RATIO_DECIMALS);
     return v < 0 ? `>-${bound}` : `<${bound}`;
@@ -126,11 +113,6 @@ export function formatSpeed(v: number | null | undefined, t: TFunction): string 
   return isFiniteNumber(v) ? formatIndex(v) : t("notAvailable");
 }
 
-/**
- * The trend column is two digits wide (`+96.0%`): a seven-day window can produce four-digit growth, which overflowed the
- * column, so anything past `TREND_MAX_PERCENT` reports its bound the way `formatRatio` reports a sub-printable one. The
- * comparison uses the value as it will be *printed* (rounded to one decimal) rather than as stored.
- */
 const TREND_MAX_PERCENT = 99;
 
 export function formatTrend(change?: number | null, t?: TFunction): string {

@@ -64,7 +64,6 @@ describe("estimateCost", () => {
   it("derives the blended price from the same numbers as the monthly cost", () => {
     const estimate = estimateCost(modelPricing(), scenario())!;
     expect(estimate.blendedPrice).toBeCloseTo(2.66, 6);
-    // The invariant the two displayed figures are read against.
     expect(estimate.blendedPrice! * estimate.dailyTokensM * scenario().daysPerMonth).toBeCloseTo(
       estimate.monthlyCost!,
       6,

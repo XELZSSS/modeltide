@@ -6,8 +6,6 @@ import { FOCUS_RING } from "@/client/components/ui/interactive-classes";
 
 const { t } = useTranslation();
 
-// A served contract version that differs from this build means the bundle is stale (normally a service-worker copy).
-// The notice already told the reader to reload, so hand them the action instead of leaving it manual.
 function reload(): void {
   window.location.reload();
 }

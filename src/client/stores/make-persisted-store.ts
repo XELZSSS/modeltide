@@ -41,14 +41,11 @@ function writePersisted<T>(storage: Storage | null, key: string, version: number
 const pendingFlushes = new Map<string, () => void>();
 const flushTimers = new Map<string, number>();
 
-/** Long enough to fold a burst of keystrokes into one write, short enough that a reload keeps the last edit. */
 const FLUSH_DELAY_MS = 250;
 
 function scheduleFlush(key: string, write: () => void): void {
   pendingFlushes.set(key, write);
   if (flushTimers.has(key)) return;
-  // A store event per keystroke (the cost form writes on every character) meant a synchronous `localStorage.setItem` and
-  // one JSON.stringify per character, each one a blocking main-thread write. `pagehide` still flushes whatever is pending.
   flushTimers.set(
     key,
     window.setTimeout(() => {
@@ -107,8 +104,6 @@ export function makeStorageSync<TStore extends Subscribable, TSnapshot>(def: {
       if (event.key !== key || event.newValue == null) return;
       try {
         const payload = JSON.parse(event.newValue) as { state?: unknown; version?: unknown };
-        // The rule `readPersisted` applies on load, applied to the cross-tab path too: a tab still running the previous
-        // build writes its own `version`, so the same bytes a reload drops are dropped here as well.
         if (payload == null || typeof payload !== "object" || payload.version !== def.version) return;
         onStorageEvent(store, payload);
       } catch (err) {

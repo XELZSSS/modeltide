@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/** A one-line warning strip: the shared look for every non-blocking message the app shows. */
 import { TriangleAlert } from "@lucide/vue";
 </script>
 

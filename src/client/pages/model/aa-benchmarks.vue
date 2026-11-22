@@ -15,9 +15,6 @@ import StatGrid from "@/client/components/layout/stat-grid.vue";
 import StatCard from "@/client/components/layout/stat-card.vue";
 import PageSection from "@/client/components/layout/page-section.vue";
 
-/** The benchmark grid of one model: one block per kind of evaluation, and inside a block the two scales (0-1 ratios and
- * indices) never share a grid. Every value is the upstream number as sent, with no unit appended — the labels already
- * name the metric — and nothing is rescaled. Columns follow `BENCHMARK_KEYS`, and a grid with nothing to show is dropped. */
 const props = withDefaults(defineProps<{ model: ArtificialAnalysisModel; omit?: readonly BenchmarkKey[] }>(), {
   omit: () => [],
 });

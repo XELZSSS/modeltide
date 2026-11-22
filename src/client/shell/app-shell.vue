@@ -20,8 +20,6 @@ const settings = useSettingsStore();
 const { t } = useTranslation();
 
 const openSheet = ref<"settings" | "more" | null>(null);
-// Mount each sheet on first open, then keep it mounted so its exit transition can play. Keeping the
-// closed sheets unmounted leaves their chunk and the shared focus-trap code out of the first load.
 const settingsMounted = ref(false);
 const moreMounted = ref(false);
 watch(openSheet, (sheet) => {
@@ -43,8 +41,6 @@ const onSystemTheme = (event: MediaQueryListEvent): void => {
 systemThemeQuery.addEventListener("change", onSystemTheme);
 onBeforeUnmount(() => systemThemeQuery.removeEventListener("change", onSystemTheme));
 
-/** The setting is a preference, not a resolved colour: "system" follows the OS, which can change while the app is open, so
- * the shell watches the resolved value rather than the stored mode. */
 function isDarkPreference(): boolean {
   if (settings.themeMode === "system") return systemDark.value;
   return settings.themeMode === "dark";
@@ -65,8 +61,6 @@ watch(
   () => route.fullPath,
   (now, was) => {
     openSheet.value = null;
-    // Any navigation resets or restores the scroll, query included: a tab switch (`?tab=`, `?view=`) is a push onto a new
-    // history entry with different content lengths.
     if (now !== was) restoreScroll();
   },
   { flush: "post" },
@@ -87,9 +81,6 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- One fixed height, in `dvh`: `min-h-screen` alongside it resolved to `100vh`, which on a phone is the *large*
-       viewport — taller than the visible area — so the shell outgrew the screen and pushed the bottom bar below the
-       fold, reintroducing the page scroll the in-flow nav exists to avoid. -->
   <div class="flex h-[100dvh] flex-col overflow-x-hidden bg-bg-primary pt-[env(safe-area-inset-top,0px)]">
     <a
       href="#main-content"
@@ -98,10 +89,6 @@ onBeforeUnmount(() => {
       {{ t("skipToContent") }}
     </a>
     <DesktopNav />
-    <!-- No `scrollbar-gutter`: every scrollport hides its bar (see src/styles/scrollbar.css), so there is no strip and
-         nothing to reserve — a `stable` gutter would have kept an empty column and shifted the centred content.
-         The x axis is still clipped explicitly: `overflow-y: auto` alone computes `overflow-x` to `auto` as well, which
-         turned this column into a sideways-scrollable box. -->
     <main
       ref="mainRef"
       id="main-content"

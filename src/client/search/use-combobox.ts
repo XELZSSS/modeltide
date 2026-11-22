@@ -43,8 +43,6 @@ export function useCombobox({
 
   const select = (index: number) => {
     if (index < 0 || index >= toValue(itemCount)) return;
-    // Only the panel closes: the term stays in the route's memory, so returning from a result keeps the query and the
-    // table filter — the one trip the per-route memory exists for.
     isOpen.value = false;
     onSelect(index);
   };
@@ -62,7 +60,6 @@ export function useCombobox({
     [activeIndex, isOpen],
     () => {
       if (!isOpen.value || activeIndex.value < 0) return;
-      // `scrollIntoView` is absent in older engines; there is nothing to fall back to and the list stays usable.
       listRef.value
         ?.querySelector(`#${CSS.escape(`${listboxId}-option-${activeIndex.value}`)}`)
         ?.scrollIntoView({ block: "nearest" });

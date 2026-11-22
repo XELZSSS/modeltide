@@ -4,13 +4,11 @@ import { parseDirectoryRows } from "./parse-directory";
 
 beforeEach(() => resetModuleCachesForTests());
 
-/** A directory row: the id and the upstream's per-token price strings for its four legs. */
 const pricedRow = (id: string, prompt: string, completion: string, cacheRead: string, cacheWrite: string) => ({
   id,
   pricing: { prompt, completion, input_cache_read: cacheRead, input_cache_write: cacheWrite },
 });
 
-/** `-1` is the upstream's "this model does not serve that leg" sentinel. */
 const NOT_APPLICABLE = "-1";
 
 describe("parseDirectoryRows", () => {

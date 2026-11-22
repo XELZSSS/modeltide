@@ -2,10 +2,6 @@ import { ONE_MINUTE } from "@/shared/config/time";
 import type { Logger } from "@/server/api/logger";
 import { throttleGate } from "@/server/util/throttle";
 
-/**
- * Per-isolate counters for the cache path: without them a regression that turns L1 hits into KV reads only surfaces as
- * latency in production. Logging is gated to one line per window.
- */
 const STATS_LOG_INTERVAL_MS = 30 * ONE_MINUTE;
 
 const statsLogGate = throttleGate(STATS_LOG_INTERVAL_MS);
@@ -32,15 +28,10 @@ export function resetCacheStats(): void {
   Object.assign(cacheStats, ZERO_STATS);
 }
 
-// `by` is always one: every caller records a single event, so a delta parameter was a knob no caller ever turned.
 export function noteCacheStat(key: keyof CacheStats): void {
   cacheStats[key] += 1;
 }
 
-/**
- * Emits one aggregate line each time the 30-minute gate opens, then clears the counters; while it is closed they keep
- * accumulating, so a line covers at least one interval.
- */
 export function flushCacheStats(log: Logger): void {
   if (!statsLogGate.open()) return;
   let total = 0;

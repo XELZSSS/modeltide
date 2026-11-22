@@ -1,10 +1,3 @@
-/*
- * Design tokens: the palette plus the Tailwind namespace mapping; every value is a hex literal so it can be shared
- * verbatim with src/shared/config/ui.ts. `.dark` re-points the same `:root` names in the same order, and `@theme inline`
- * keeps the *reference* rather than the resolved value. build/consistency-guard.ts pins `--bg-primary`, the `--chart-*` /
- * `--donut-*` scales and both font stacks to src/shared/config/{ui,typography}.ts.
- */
-
 @theme inline {
   --color-background: var(--bg-primary);
   --color-foreground: var(--text-primary);
@@ -46,15 +39,12 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  /* Type scale: tracking and leading are tokens too, so the `tracking-*` utilities never carry a literal. */
   --tracking-text: 0.01em;
   --tracking-title: -0.02em;
   --tracking-display: -0.025em;
   --leading-text: 1.65;
-  /* Page titles get their own leading: one value for both scripts, so switching language cannot change a block's height. */
   --leading-title: 1.2;
 
-  /* Stacks are pinned by the consistency guard: the same strings appear in src/shared/config/typography.ts. */
   --font-sans:
     "IBM Plex Sans", "Plex Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", "Noto Sans SC", "Segoe UI Symbol", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji",
@@ -67,41 +57,31 @@
 :root {
   color-scheme: light;
 
-  /*
-   * One radius scale, three steps: `rounded-xl` 14px surfaces, `rounded-lg` 10px strips and inline notices, `rounded-md`
-   * 8px controls. A bordered or filled block *inside* a rounded surface is not rounded itself.
-   */
   --radius: 0.625rem;
 
   --bg-primary: #ffffff;
   --bg-secondary: #f4f4f5;
   --bg-card: #ffffff;
   --bg-overlay: #ffffff;
-  /* The dimmed page behind a modal — a shadow over the page, not a surface: at 50% it separates the sheet from the content. */
   --scrim: color-mix(in srgb, #000000 50%, transparent);
 
-  /* The three text steps: primary, secondary, then the quietest step `ui-caption` / `ui-meta` text still reads at, both themes. */
   --text-primary: #09090b;
   --text-secondary: #62626b;
   --text-tertiary: #75757e;
 
-  /* The accent *is* the primary colour, so a filled button is monochrome and the brand colour only ever shows up in data. */
   --border: #e4e4e7;
   --accent: #18181b;
   --accent-contrast: #fafafa;
   --hover: color-mix(in srgb, var(--accent) 6%, transparent);
   --selected: color-mix(in srgb, var(--accent) 9%, transparent);
-  /* The focus ring is drawn opaque, never through an alpha multiplier: a focus indicator has to stand out from the surface it sits on. */
   --ring: #52525b;
 
-  /* Status colours are text colours first: each has to stay legible on the card *and* on its own tint. */
   --destructive: #c81e1e;
   --success: #047857;
   --warning: #ab4e08;
   --warning-light: color-mix(in srgb, var(--warning) 8%, transparent);
   --info: #0369a1;
 
-  /* Data viz: the categorical scale canvas charts read (see src/client/charts/theme.ts), then the shorter donut ramp. */
   --chart-1: #f54900;
   --chart-2: #009689;
   --chart-3: #104e64;
@@ -166,10 +146,6 @@
   --donut-6: #acacba;
 }
 
-/*
-   * Only the tracking is script-specific: CJK glyphs sit almost edge to edge, so positive body tracking makes Chinese
-   * feel loose and the negative display tracking closes gaps until strokes touch. Leading is shared by both scripts.
-   */
 html:lang(zh) {
   --tracking-text: 0em;
   --tracking-title: 0em;

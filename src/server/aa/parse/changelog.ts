@@ -43,15 +43,11 @@ function collectModels(
 ): { models: ChangelogModel[]; skipped: number; sources: Set<number> } {
   let best: ChangelogModel[] = [];
   let skipped = 0;
-  // Distinct row counts, not one entry per array: the RSC scan reaches the same `models` array through several windows,
-  // and its repeated copies are one candidate, not a competing one.
   const sources = new Set<number>();
   for (const rows of modelArrays) {
     if (!Array.isArray(rows)) continue;
     const { models, skipped: dropped } = collectModelsFrom(rows, releases);
     if (models.length === 0) continue;
-    // Every array that yields changelog rows is recorded, not just the winner: "the longest one" is a choice between
-    // candidates, and a second candidate appearing is the day that choice can start being wrong.
     sources.add(models.length);
     if (models.length > best.length) {
       best = models;
@@ -62,8 +58,6 @@ function collectModels(
 }
 
 export function parseChangelogModels(html: unknown): ParseResult<ChangelogModel[]> {
-  // The input is the cached AA leaderboard body (see `getChangelogModels`), not a separate changelog page: the
-  // changelog is derived from the same RSC payload the index is built from.
   if (typeof html !== "string" || !html) return parseFail("AA leaderboard body is not a string");
   if (html.length > MAX_SCAN_CHARS) return parseFail(`AA leaderboard body too large (${html.length} chars)`);
   const { releases, modelArrays } = scanReleaseIndex(html);

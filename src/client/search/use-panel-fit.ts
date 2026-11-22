@@ -11,14 +11,10 @@ interface PanelFitOptions {
   inputRef: Ref<HTMLInputElement | null>;
 }
 
-/** Caps the result panel to the room it actually has, and keeps that cap current while the panel is open: the panel is
- * clipped by the scrolling `<main>` and on small screens the fixed bottom bar covers the same area. The panel stacks
- * above page content, below the nav bars and the modals. */
 export function usePanelFit(opts: PanelFitOptions): { panelStyle: ComputedRef<CSSProperties | undefined> } {
   const panelHeight = ref<number | null>(null);
   let fitFrame = 0;
 
-  // `undefined` until the first measurement: the panel renders at its CSS `max-h` until the geometry is known.
   const panelStyle = computed<CSSProperties | undefined>(() =>
     panelHeight.value === null ? undefined : { maxHeight: `${panelHeight.value}px` },
   );
@@ -30,8 +26,6 @@ export function usePanelFit(opts: PanelFitOptions): { panelStyle: ComputedRef<CS
       input.closest("main")?.getBoundingClientRect().bottom ?? window.innerHeight,
       window.innerHeight,
     );
-    // `clipBottom` is the scrollport's bottom edge, and the bottom bar is a row of that layout rather than an overlay, so
-    // the space below the input is already net of the bar; subtracting it again ate into the panel's height.
     const room = clipBottom - input.getBoundingClientRect().bottom - PANEL_GAP_PX - PANEL_EDGE_PX;
     panelHeight.value = Math.max(PANEL_MIN_PX, Math.min(PANEL_MAX_PX, Math.round(room)));
   }
@@ -44,8 +38,6 @@ export function usePanelFit(opts: PanelFitOptions): { panelStyle: ComputedRef<CS
     });
   }
 
-  /** `flush: "post"` is load-bearing: the panel is drawn by the same tick that opens it, so a pre-flush measurement reads
-   * a zero height and the panel jumps to its maximum before shrinking to the real cap. */
   watch(
     [opts.isOpen, opts.canSearch],
     ([open, searchable]) => {
@@ -56,7 +48,6 @@ export function usePanelFit(opts: PanelFitOptions): { panelStyle: ComputedRef<CS
 
   onMounted(() => {
     window.addEventListener("resize", scheduleFit, { passive: true });
-    // `scroll` does not bubble, so capture it from whichever ancestor actually scrolls.
     window.addEventListener("scroll", scheduleFit, { passive: true, capture: true });
   });
 

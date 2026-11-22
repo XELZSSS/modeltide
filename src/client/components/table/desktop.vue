@@ -7,23 +7,18 @@ import { ExpandedRowPanel } from "./expanded-row-panel.ts";
 import type { RowListEmits, RowListProps } from "./table-columns.ts";
 import { useRowList } from "./use-row-list";
 
-/** The desktop table body: one `<tr>` per row plus its expander row. The header half lives in table-header.ts, and both
- * read their cell classes from cell-classes.ts so a hidden or right-aligned column behaves the same in the two. */
 const props = defineProps<RowListProps<T>>();
 
 const emit = defineEmits<RowListEmits>();
 
 const { rows, renderExpanded } = useRowList(props);
 
-// Static per row, so the merge runs once at setup rather than once per row on every render.
 const ROW_CLASS = cn(
   "border-b border-border bg-bg-card last:border-b-0",
   "ui-anim-swap",
   "hoverable:hover:bg-surface-hover",
 );
 const ROW_CLASS_EXPANDED = cn(
-  // The same bottom edge `ROW_CLASS` draws: it is the divider between the row and its detail panel, and without it the
-  // opened row sat shorter than its collapsed neighbours.
   "border-b border-border bg-bg-secondary",
   "ui-anim-swap",
   "hoverable:hover:bg-surface-hover",

@@ -18,14 +18,6 @@ const INNER = [PAGE_WIDTH, PAGE_GUTTER, "flex items-center gap-1"];
 </script>
 
 <template>
-  <!--
-    Opaque, and in flow rather than `fixed`: `main` is the scroll port (`overflow-y-auto`), so this bar already never
-    moves over the content — the shell's flex column holds it above the scroll area, and `fixed` would only pull it out
-    of that column and need its height added back as padding. No translucency, no blur, no height change on scroll: a
-    bar that tints whatever passes beneath it also loses the hairline that lines it up with the page's edges.
-    The same height the phone bar uses: the tallest thing in it is a small control, so a taller bar only adds air
-    around small buttons.
-  -->
   <nav
     class="sticky top-0 z-30 hidden h-14 shrink-0 items-center border-b border-border bg-bg-primary md:flex"
     :aria-label="t('navPrimary')"

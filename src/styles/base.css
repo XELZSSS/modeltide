@@ -1,8 +1,3 @@
-/*
- * Element normalisation, in Tailwind's `base` layer so any utility in `src/client` still wins without `!important`.
- * Kept small on purpose: only the defaults that must hold for every element, not component styles.
- */
-
 @layer base {
   html,
   body,
@@ -16,15 +11,12 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Typographic inheritance: font, size, leading, tracking and the numeric style every figure in the UI relies on. */
   body {
     margin: 0;
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: var(--leading-text);
     letter-spacing: var(--tracking-text);
-    /* No font-smoothing override: the platform default keeps subpixel (LCD) antialiasing on Windows, where `antialiased` turns every glyph into grayscale - thinner and softer at these sizes. */
-    /* Proportional figures for prose; `th, td` and the `ui-mono-value` / `ui-metric` roles opt back into tabular. */
     font-variant-numeric: proportional-nums;
     font-synthesis: none;
     background-color: var(--bg-primary);
@@ -50,13 +42,11 @@
     background-color: var(--color-selected);
   }
 
-  /* A control that looks clickable should say so on a desktop pointer: preflight leaves `cursor: default` on a <button>. */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
   }
 
-  /* Media defaults: nothing overflows its column and an unsized image keeps its aspect ratio; the `[class*="h-"]` / `[class*="w-"]` escapes let an explicitly sized element keep both dimensions. */
   img:not([class*="h-"]):not([class*="w-"]),
   video:not([class*="h-"]):not([class*="w-"]) {
     max-width: 100%;
@@ -73,7 +63,6 @@
     max-width: 100%;
   }
 
-  /* Wrapping: a long model slug or URL has to break inside its cell instead of widening the table. */
   p,
   li,
   th,

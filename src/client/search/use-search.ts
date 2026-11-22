@@ -18,15 +18,12 @@ interface SearchState {
   results: ComputedRef<SearchResult[]>;
   isPending: ComputedRef<boolean>;
   isError: ComputedRef<boolean>;
-  /** The first source that failed, for naming the failure rather than reporting one shared one. */
   error: ComputedRef<Error | null>;
   partial: ComputedRef<boolean>;
 }
 
 export function useSearchAllRankings(
   searchTerm: MaybeRefOrGetter<string>,
-  // `defer` is true while the queries should stay idle even with a long enough term (the combobox is closed);
-  // naming it after the effect removes the double negative call sites had to write against `suspended`.
   opts?: { defer?: MaybeRefOrGetter<boolean>; warm?: MaybeRefOrGetter<boolean> },
 ): SearchState {
   const baseEnabled = computed(() => toValue(searchTerm).trim().length >= MIN_QUERY);
@@ -48,7 +45,6 @@ export function useSearchAllRankings(
         score: m.intelligence_index,
         scoreLabel: "intelligenceIndex",
         provider: m.model_creators?.name || null,
-        // Same identity order as every other link into a model page (`modelId`): id first, slug as the fallback.
         link: detailLink("modelRankings", modelId(m)),
       })),
     ),
@@ -110,8 +106,6 @@ export function useSearchAllRankings(
     ]);
   });
 
-  // The first source that failed, so the popup names it instead of one shared "search failed": which one broke is the
-  // only actionable part.
   const error = computed(() =>
     enabled.value
       ? (artificialQ.state.value.error ??

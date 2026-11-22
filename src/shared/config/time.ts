@@ -15,21 +15,14 @@ export function ttlFor(partial: boolean, normalTtl: number = DEFAULT_TTL_MS): nu
   return Math.min(normalTtl, Math.max(PARTIAL_FAIL_TTL_MS, Math.floor(normalTtl / 6)));
 }
 
-/** The upstream's own UTC day, which is the unit `expiresAt` is written in. */
 export function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-/**
- * An entry the upstream has retired: `expiresAt` is the first day the row is gone, so it is served through the day
- * before. The source drops these while parsing and the ranking drops them again from a cached copy (the array order is
- * the ranking); the detail view keeps them with a notice instead of a dead page.
- */
 export function isRetiredRankEntry(expiresAt: string | null, today: string = todayIso()): boolean {
   return expiresAt != null && expiresAt <= today;
 }
 
-/** The rows a ranking may show: an entry past its serving window no longer holds a rank. */
 export function servedRankEntries<T extends { expiresAt: string | null }>(
   entries: T[],
   today: string = todayIso(),

@@ -22,13 +22,7 @@ interface AssembledModels {
   backfilled: number;
 }
 
-/**
- * Merges the leaderboard catalog with both enrichment pages, compacts the result onto the public model shape, and
- * backfills missing index fields from OpenRouter directory metadata.
- */
 export function assembleModels({ indexModels, modelsEnrich, omniscienceEnrich, meta }: AssembleInput): AssembledModels {
-  // Declared-ratio fields that arrive on another scale are dropped by `compact`; surface them instead of losing data
-  // silently (the parse is cached, so this logs at most once per refresh).
   const outOfRatio = new Set<string>();
   const warnRatio = (field: string, value: number): void => {
     if (outOfRatio.size < MAX_RATIO_WARNINGS) outOfRatio.add(`${field}=${value}`);

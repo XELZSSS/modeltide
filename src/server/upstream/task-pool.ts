@@ -6,7 +6,6 @@ export async function runCapped<T>(
   const total = tasks.length;
   let cursor = 0;
   const runner = async (): Promise<void> => {
-    // `i` only ever advances to a value below `total`, which is `tasks.length`, so `tasks[i]` always exists.
     while (cursor < total) {
       const i = cursor;
       cursor += 1;

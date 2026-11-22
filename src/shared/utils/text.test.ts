@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dedupeBy, errMsg, normalizeModelKey, titleCase } from "./text";
 
-/** One raw model id, and the key it has to normalize to. */
 type KeyCase = [title: string, raw: string, key: string];
 
 const KEY_CASES: KeyCase[] = [

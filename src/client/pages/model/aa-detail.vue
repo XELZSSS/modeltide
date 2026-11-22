@@ -30,7 +30,6 @@ const props = withDefaults(
   defineProps<{
     model: ArtificialAnalysisModel;
     showBenchmarks?: boolean;
-    /** Benchmark keys the calling page already prints, so the grid does not print them a second time. */
     omitBenchmarks?: readonly BenchmarkKey[];
   }>(),
   { showBenchmarks: true, omitBenchmarks: () => [] },
@@ -38,9 +37,6 @@ const props = withDefaults(
 
 const { t, lang } = useTranslation();
 
-/** The four numbers this page leads with. The three indices are 0-100 indices — never percentages — the upstream's own
- * scale for `intelligence_index` and the one the OpenRouter directory files `codingIndex` / `agenticIndex` on. Speed
- * carries a unit, because a bare "2658" beside three indices reads as a fourth index. */
 const speedText = computed(() => {
   const speed = getOutputSpeed(props.model);
   return speed == null ? t("notAvailable") : `${formatSpeed(speed, t)} ${t("tokensPerSecond")}`;

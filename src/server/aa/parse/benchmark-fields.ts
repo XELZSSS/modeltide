@@ -1,10 +1,5 @@
 import { BENCHMARK_KEYS, type BenchmarkKey } from "@/shared/config";
 
-/**
- * The benchmark wire names, in one table: the value is the field name the upstream uses for that evaluation, and every
- * projection below derives from it. `satisfies Record<BenchmarkKey, string>` makes a key added to `BENCHMARK_KEYS` a
- * compile error until its wire spelling is stated here.
- */
 const BENCHMARK_WIRE_NAMES = {
   gpqa: "gpqa",
   hle: "hle",
@@ -46,24 +41,20 @@ const BENCHMARK_WIRE_NAMES = {
   vials: "vials-aa",
 } as const satisfies Record<BenchmarkKey, string>;
 
-/** Every spelling a projected AA row may carry a benchmark under — the keys `AaRow` accepts. */
 export type BenchmarkWireName = (typeof BENCHMARK_WIRE_NAMES)[BenchmarkKey];
 
 export function benchmarkWireName(key: BenchmarkKey): BenchmarkWireName {
   return BENCHMARK_WIRE_NAMES[key];
 }
 
-/** The three lists differ only by which keys they leave out, so the leaves are differences against `BENCHMARK_KEYS`: a hand-copied list silently drops the metric. */
 const LEADERBOARD_EXCLUDED = new Set<BenchmarkKey>(["cyber_index", "deepsec_bench", "cwe_bench"]);
 
-/** `/models` also leaves out the Briefcase Elo, which only the leaderboard and omniscience pages score. */
 const MODELS_EXCLUDED = new Set<BenchmarkKey>([...LEADERBOARD_EXCLUDED, "briefcase_elo"]);
 
 export const LEADERBOARD_BENCHMARK_KEYS: readonly BenchmarkKey[] = BENCHMARK_KEYS.filter(
   (key) => !LEADERBOARD_EXCLUDED.has(key),
 );
 
-/** Benchmark key → the key in the leaderboard row's `scores` object, where the upstream uses kebab-case evaluation names; `omniscience` has no entry because the signed index stays a top-level row field. */
 const SCORE_KEY_TABLE = {
   gpqa: "gpqa-diamond",
   hle: "humanitys-last-exam",
@@ -101,17 +92,11 @@ const SCORE_KEY_TABLE = {
   aa_3d: "aa-3d",
 } as const satisfies Partial<Record<BenchmarkKey, string>>;
 
-/** A spelling that only exists inside the leaderboard's `scores` object, never on a projected row. */
 export type LeaderboardScoreKey = (typeof SCORE_KEY_TABLE)[keyof typeof SCORE_KEY_TABLE];
 
-/** The same table typed as a `BenchmarkKey` lookup: `omniscience` is deliberately absent, so an indexed read answers `undefined` for it. */
 export const LEADERBOARD_SCORE_KEYS: Partial<Record<BenchmarkKey, LeaderboardScoreKey>> = SCORE_KEY_TABLE;
 
-// `gdpval` is included: the upstream retired `gdpvalNormalized` and ships the Elo itself (e.g. 1586.76) with a
-// `gdpvalInterval`; `ABSOLUTE_SCORE_BENCHMARKS` declares it absolute so `compact` keeps the Elo.
 const MODELS_BENCHMARKS: readonly BenchmarkKey[] = BENCHMARK_KEYS.filter((key) => !MODELS_EXCLUDED.has(key));
 
 export const modelsBenchmarkWireNames: readonly BenchmarkWireName[] = MODELS_BENCHMARKS.map(benchmarkWireName);
-// `BENCHMARK_KEYS` is the omniscience page's field list: it scores every benchmark, including the three security
-// evaluations the leaderboard's `scores` object omits.
 export const omniscienceBenchmarkWireNames: readonly BenchmarkWireName[] = BENCHMARK_KEYS.map(benchmarkWireName);

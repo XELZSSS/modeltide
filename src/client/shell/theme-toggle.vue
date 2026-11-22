@@ -1,7 +1,4 @@
 <script setup lang="ts">
-/** The bar's theme switch, cycling the three modes the settings sheet offers: light → dark → system. "System" is in the
- * cycle because the bar is the only place a desktop reader can set it. The glyph names the mode on screen: a stored
- * "system" resolves to the OS preference, so the reader sees the shade they are actually looking at. */
 import { computed } from "vue";
 import { Moon, Sun, SunMoon } from "@lucide/vue";
 import { useSettingsStore } from "@/client/stores";

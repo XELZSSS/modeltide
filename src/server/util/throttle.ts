@@ -14,7 +14,6 @@ export function pruneBounded<K, V>(map: Map<K, V>, maxKeys: number, isExpired: (
   }
 }
 
-/** A single-key gate: the state is one timestamp, not a one-entry `Map`. */
 export function throttleGate(intervalMs: number): { open: () => boolean } {
   let lastOpenAt = 0;
   return {

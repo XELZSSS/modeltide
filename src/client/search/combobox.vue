@@ -55,7 +55,6 @@ watch(
   { immediate: true },
 );
 
-// The panel's geometry is measured from the input, so it is not this component's concern; see `use-panel-fit.ts`.
 const { panelStyle } = usePanelFit({
   isOpen: () => isOpen.value,
   canSearch: () => canSearch.value,
@@ -129,7 +128,6 @@ function setListEl(el: unknown): void {
             </div>
           </div>
         </div>
-        <!-- The bar is hidden app-wide, so the fade is what says "more results below"; it drops away at the end. -->
         <div
           v-if="moreBelow"
           aria-hidden="true"

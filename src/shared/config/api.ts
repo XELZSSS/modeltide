@@ -3,8 +3,6 @@ import { OPEN_SOURCE_SORTS } from "../query-schemas.ts";
 export const MAX_ID_CHARS = 500;
 export const MAX_NAME_CHARS = 200;
 
-// Hugging Face model ids are `owner/name` with at most 96 characters on either side (see HF_MODEL_ID_RE in
-// src/server/huggingface/source.ts); the API rejects longer ids instead of guessing at a truncation.
 export const MAX_MODEL_ID_CHARS = 195;
 
 export const OPEN_SOURCE_MODELS_DEFAULTS = {

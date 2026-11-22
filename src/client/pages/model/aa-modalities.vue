@@ -7,8 +7,6 @@ import type { ArtificialAnalysisModel } from "@/shared/types";
 import Badge from "@/client/components/ui/badge.vue";
 import PageSection from "@/client/components/layout/page-section.vue";
 
-// The chip surface stays muted for every modality — four tinted fills were the loudest thing in the section — and only
-// the label carries the colour, so the row reads as one quiet group of metadata.
 const MODALITY_STYLES: Record<ModalityKey, { className: string; labelKey: TranslationKey }> = {
   text: { className: "text-text-primary", labelKey: "modalityText" },
   image: { className: "text-info", labelKey: "modalityImage" },

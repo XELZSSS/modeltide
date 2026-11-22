@@ -34,20 +34,15 @@ interface SourceSpec<P, TRaw, TData> {
   ttl: number;
   scope?: CacheScope;
   label: string;
-  /** True when a route returns this payload to a client; internal sources compose their value into another source, so the cache skips the response copy. */
   served?: boolean;
   fetch: (ctx: AppContext, params: P) => Promise<TRaw>;
-  /** `params` are the ones `fetch` received, so a gate that depends on the query is read where it applies. */
   parse: (raw: TRaw, ctx: AppContext, params: P) => TData;
-  /** Truncates an array payload to this many rows and flags the result partial. */
   cap?: number;
   partialWhen?: (stats: { raw: TRaw }) => PartialVerdict;
 }
 
-/** A source with a fixed cache key; the envelope it answers (`{ data, partial }`) is the one a route returns. */
 export type FixedSource<T> = (ctx: AppContext) => Promise<ServedPayload<T>>;
 
-/** A source whose cache key and upstream request depend on the validated query. */
 type ParamSource<P, T> = (ctx: AppContext, params: P) => Promise<ServedPayload<T>>;
 
 export function defineParamSource<P, TRaw, TData>(
@@ -80,8 +75,6 @@ export function defineParamSource<P, TRaw, TData>(
         { ...spec.scope, serveBody: spec.served === true },
       )
       .then(({ value, degraded: isDegraded, body, producedAt }) =>
-        // A stale fallback rewrites the stored copy into a partial response, so the body stored beside it still says
-        // `partial: false`: only an unchanged payload may be served from the bytes the cache encoded.
         isDegraded ? degraded<TData>(value, producedAt) : served<TData>(value, { body, producedAt }),
       );
   };
@@ -92,13 +85,11 @@ export function defineSource<TRaw, TData>(spec: SourceSpec<void, TRaw, TData> & 
   return (ctx) => run(ctx, undefined);
 }
 
-/** A payload together with the flag its own `fetch` computed for it. */
 export interface PartialData<T> {
   readonly data: T;
   readonly partial: boolean;
 }
 
-/** A source whose `fetch` already knows whether its payload is partial: it resolves the payload together with the flag, so the spec restates neither. The payload field is named `data`, so the flag travels beside the value it was computed for instead of through a `partialWhen`. */
 export function definePartialSource<T>(spec: {
   key: string;
   ttl: number;

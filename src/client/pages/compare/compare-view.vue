@@ -15,8 +15,6 @@ const { t } = useTranslation();
 
 const metricRows = computed(() => buildMetricRows(t));
 
-/** One cell of the metric matrix. A missing index prints the `notAvailable` label instead of reading as 0 — the two mean
- * different things — and the winner marks only appear on rows where at least two models carry a number. */
 const renderMetric = makeWinnerRenderer(t, (value) => formatScore(value, t));
 </script>
 
@@ -25,8 +23,6 @@ const renderMetric = makeWinnerRenderer(t, (value) => formatScore(value, t));
     <template #default="{ models }">
       <div class="flex min-w-0 flex-col gap-4">
         <CompareRadarChart :models="models" />
-        <!-- The radar draws the shape of the comparison; this is the same metrics as numbers, which is what a reader
-             comparing two models has to check. -->
         <CompareTable :rows="metricRows" :models="models" :render-value="renderMetric" />
       </div>
     </template>

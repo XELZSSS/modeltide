@@ -8,16 +8,10 @@ import type { DecisionIndexEntry } from "@/shared/types";
 
 import { parseDecisionRows } from "./parse/decision";
 
-/**
- * Artificial Analysis' Decision Index: a composite scored over the page's evaluation columns, with language models and
- * decision models ranked side by side. The order is re-established here so the payload decides it, not the markup.
- */
 export const getDecisionIndex = defineSource<string, DecisionIndexEntry[]>({
   key: cacheKeys.decisionIndex,
   ttl: ONE_HOUR,
   label: "Decision index",
-  // This payload answers the route directly, so the cache keeps its serialized body beside it. Without this the router
-  // re-encoded the whole leaderboard on every request, including every edge hit the cache itself had served.
   served: true,
   fetch: (ctx) => ctx.http.getRsc(upstreamConfig.artificialAnalysis, upstreamEndpoints.aaDecisionIndex),
   parse: (body, ctx) => {
