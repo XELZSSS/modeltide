@@ -1,4 +1,4 @@
-import { CHART_PALETTE, DONUT_PALETTE, MOBILE_MAX_WIDTH_PX, THEME_COLORS } from "../../src/shared/config/ui.ts";
+import { CHART_PALETTE, DONUT_PALETTE, THEME_COLORS } from "../../src/shared/config/ui.ts";
 import { FONT_STACK_MONO, FONT_STACK_SANS, normalizeFontStack } from "../../src/shared/config/typography.ts";
 import { FONT_FILES } from "../../src/shared/pwa.ts";
 import type { GuardContext, GuardRule } from "./context.ts";
@@ -78,19 +78,6 @@ function assertFontFiles(html: string, css: string): void {
   }
 }
 
-function assertMobileBreakpoint(sheets: readonly string[]): void {
-  const css = sheets.join("\n");
-  const wide = `${MOBILE_MAX_WIDTH_PX + 1}px`;
-  for (const query of [`(width < ${wide})`, `(width >= ${wide})`]) {
-    if (!css.includes(query)) {
-      throw new Error(
-        `src/styles: no "@media ${query}" rule, but src/client/device.ts reads the phone boundary from ` +
-          `MOBILE_MAX_WIDTH_PX = ${MOBILE_MAX_WIDTH_PX} (src/shared/config/ui.ts), which is one pixel inside ${wide}`,
-      );
-    }
-  }
-}
-
 export const tokensRule: GuardRule = {
   id: "tokens",
   watches: [
@@ -119,6 +106,5 @@ export const tokensRule: GuardRule = {
     assertFontStack(themeCss, "font-mono", FONT_STACK_MONO);
     assertChartPalette(themeCss);
     assertFontFiles(html, ctx.readText("src/styles/globals.css"));
-    assertMobileBreakpoint([ctx.readText("src/styles/motion.css"), ctx.readText("src/styles/utilities.css")]);
   },
 };

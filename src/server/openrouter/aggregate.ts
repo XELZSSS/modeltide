@@ -33,14 +33,14 @@ function changeToPercent(value: unknown): number | null {
 
 export type PricingLookup = Lookup<PricingEntry>;
 
-function modelKeys(id: string, variantKey: string | undefined): Set<string> {
+export function modelKeysOf(id: string, variantKey: string | undefined): Set<string> {
   const keys = new Set<string>();
   fillModelKeys(keys, [variantKey, id]);
   return keys;
 }
 
-function resolvePricing(pricing: PricingLookup, id: string, variantKey: string | undefined): PricingEntry | undefined {
-  for (const key of modelKeys(id, variantKey)) {
+function resolvePricing(pricing: PricingLookup, keys: Set<string>): PricingEntry | undefined {
+  for (const key of keys) {
     const hit = lookupHit(pricing, key);
     if (hit) return hit;
   }
@@ -54,11 +54,20 @@ export interface RankingScanStats {
 
 export type MetaLookup = Lookup<OrMetaEntry>;
 
-export function resolveExpiry(meta: MetaLookup | undefined, id: string, variantKey: string | undefined): string | null {
+export function resolveExpiry(meta: MetaLookup | undefined, keys: Set<string>): string | null {
   if (!meta) return null;
-  for (const key of modelKeys(id, variantKey)) {
+  for (const key of keys) {
     const hit = lookupHit(meta, key);
     if (hit?.expiresAt) return hit.expiresAt;
+  }
+  return null;
+}
+
+function resolveContext(meta: MetaLookup | undefined, keys: Set<string>): number | null {
+  if (!meta) return null;
+  for (const key of keys) {
+    const hit = lookupHit(meta, key);
+    if (hit?.contextWindow != null) return hit.contextWindow;
   }
   return null;
 }
@@ -133,4 +142,4 @@ function compareRanked(a: RankedGroup, b: RankedGroup): number {
   return 1;
 }
 
-export { groupRows, compareRanked, usageTotal, resolvePricing, changeToPercent };
+export { groupRows, compareRanked, usageTotal, resolvePricing, resolveContext, changeToPercent };

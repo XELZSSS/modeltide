@@ -39,7 +39,7 @@ function assertPagesHeaders(source: string): void {
     if (name !== undefined && SECURITY_HEADER_NAMES.test(name)) {
       throw new Error(
         `public/_headers: "${name}" is a security/policy header, which this repository deliberately does not send - ` +
-          "Cloudflare Pages owns the edge policy. See AGENTS.md.",
+          "Cloudflare Pages owns the edge policy.",
       );
     }
   }

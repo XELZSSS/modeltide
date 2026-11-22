@@ -1,5 +1,4 @@
 import { rethrowIfAllAborted, UpstreamError } from "./api/errors";
-import { runCapped } from "./upstream/task-pool";
 import { UPSTREAM_MAX_CONNECTIONS } from "./upstream/timeouts";
 
 const DEFAULT_LEG_CONCURRENCY = UPSTREAM_MAX_CONNECTIONS;
@@ -46,4 +45,29 @@ export async function runLegs<L extends readonly Leg<unknown>[]>(
 
   const values = settled.map((result) => (result.status === "fulfilled" ? result.value : undefined));
   return { values: values as unknown as LegValues<L>, failures };
+}
+
+async function runCapped<T>(
+  tasks: readonly (() => Promise<T>)[],
+  concurrency: number,
+): Promise<PromiseSettledResult<T>[]> {
+  const results: PromiseSettledResult<T>[] = [];
+  const total = tasks.length;
+  let cursor = 0;
+  const runner = async (): Promise<void> => {
+    while (cursor < total) {
+      const i = cursor;
+      cursor += 1;
+      try {
+        results[i] = { status: "fulfilled", value: await tasks[i]!() };
+      } catch (reason) {
+        results[i] = { status: "rejected", reason };
+      }
+    }
+  };
+  const runnerCount = Math.max(1, Math.min(concurrency, total));
+  const runners: Promise<void>[] = [];
+  for (let i = 0; i < runnerCount; i++) runners.push(runner());
+  await Promise.all(runners);
+  return results;
 }

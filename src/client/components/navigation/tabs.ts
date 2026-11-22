@@ -1,3 +1,5 @@
+import type { KeyboardEvent } from "react";
+
 export interface TabItem {
   id: string;
   label: string;

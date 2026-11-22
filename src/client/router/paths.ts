@@ -5,7 +5,7 @@ export const PATHS = {
   priceCompare: "/price-compare",
   releases: "/releases",
   news: "/news",
-  modelDetail: "/model/:id(.*)",
+  modelDetail: "/model/*",
   modelDetailPrefix: "/model/",
 } as const;
 

@@ -1,4 +1,4 @@
-import { h, type VNodeChild } from "vue";
+import { createElement, type ReactNode } from "react";
 import type { TFunction } from "@/shared/i18n";
 import type { ArtificialAnalysisModel } from "@/shared/types";
 import { formatScore, orNA } from "@/shared/utils";
@@ -17,9 +17,11 @@ function scoreColumn(
   t: TFunction,
   opts?: { mobilePrimary?: boolean; hiddenMd?: boolean },
 ): DataTableColumn<ArtificialAnalysisModel> {
-  const cell = (model: ArtificialAnalysisModel): VNodeChild => {
+  const cell = (model: ArtificialAnalysisModel): ReactNode => {
     const value = accessor(model);
-    return h(RightAlignedText, { class: value == null ? "text-text-tertiary" : undefined }, () =>
+    return createElement(
+      RightAlignedText,
+      { className: value == null ? "text-text-tertiary" : undefined },
       formatScore(value, t),
     );
   };
@@ -32,7 +34,9 @@ export function buildRankingColumns(
 ): DataTableColumn<ArtificialAnalysisModel>[] {
   return [
     modelCol(t, extras, "40%", (row) => row),
-    rightCol("creator", t("creator"), (model) => h(RightAlignedText, null, () => orNA(model.model_creators?.name, t))),
+    rightCol("creator", t("creator"), (model) =>
+      createElement(RightAlignedText, null, orNA(model.model_creators?.name, t)),
+    ),
     scoreColumn("intelligence", t("intelligenceIndex"), (m) => m.intelligence_index, t, { mobilePrimary: true }),
     scoreColumn("coding", t("coding"), (m) => m.coding_index, t),
     scoreColumn("agentic", t("agentic"), (m) => m.agentic_index, t),

@@ -1,13 +1,8 @@
-import { computed, type ComputedRef } from "vue";
-import { createRouter, createWebHistory, useRoute, type Router } from "vue-router";
+import { createBrowserRouter } from "react-router";
 import { ROUTES } from "./routes";
-import type { PrefetchTarget } from "./prefetch";
+import type { RouteHandle } from "./route-meta";
 
-export const router: Router = createRouter({
-  history: createWebHistory(),
-  routes: ROUTES,
-  scrollBehavior: () => false,
-});
+export const router = createBrowserRouter(ROUTES);
 
 let popstateNavigation = false;
 let traversing = false;
@@ -17,7 +12,7 @@ window.addEventListener("popstate", () => {
   popstateNavigation = true;
 });
 
-router.afterEach(() => {
+router.subscribe(() => {
   if (traversing) {
     traversing = false;
     return;
@@ -29,14 +24,23 @@ export function isPopstateNavigation(): boolean {
   return popstateNavigation;
 }
 
+interface HistoryState {
+  idx?: unknown;
+  usr?: unknown;
+}
+
+function historyState(): HistoryState | null {
+  return (window.history.state as HistoryState | null) ?? null;
+}
+
 export function historyIndex(): number {
-  const raw = (window.history.state as { position?: unknown } | null)?.position;
+  const raw = historyState()?.idx;
   return typeof raw === "number" && Number.isInteger(raw) && raw >= 0 ? raw : 0;
 }
 
 export function historyFrom(): string | null {
-  const raw = (window.history.state as { back?: unknown } | null)?.back;
-  return typeof raw === "string" ? raw : null;
+  const usr = historyState()?.usr as { from?: unknown } | undefined;
+  return typeof usr?.from === "string" ? usr.from : null;
 }
 
 export function canGoBack(): boolean {
@@ -57,27 +61,15 @@ export function navigate(to: string, replace = false): void {
   }
   popstateNavigation = false;
   const target = `${url.pathname}${url.search}${url.hash}`;
-  const task = replace ? router.replace(target) : router.push(target);
-  task.catch((err: unknown) => {
+  void router.navigate(target, { replace, state: { from: window.location.pathname } }).catch((err: unknown) => {
     console.warn("[router] navigation failed:", err);
   });
 }
 
-export function usePathname(): ComputedRef<string> {
-  const route = useRoute();
-  return computed(() => route.path);
+export function routePrefetchTarget(path: string): { queries?: readonly unknown[]; load?: () => Promise<unknown> } {
+  const matches = router.match(path) ?? [];
+  const handle = matches[matches.length - 1]?.route.handle as RouteHandle | undefined;
+  return { queries: handle?.prefetch, load: handle?.load };
 }
 
-export function routePrefetchTarget(path: string): PrefetchTarget {
-  const meta = router.resolve(path).matched.at(-1)?.meta;
-  return { queries: meta?.prefetch, load: meta?.load };
-}
-
-export function useSearchParams(): ComputedRef<URLSearchParams> {
-  const route = useRoute();
-  return computed(() => {
-    const at = route.fullPath.indexOf("?");
-    if (at < 0) return new URLSearchParams();
-    return new URLSearchParams(route.fullPath.slice(at + 1).split("#")[0] ?? "");
-  });
-}
+export { usePathname } from "./use-pathname";

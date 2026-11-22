@@ -1,5 +1,5 @@
-import { QueryClient } from "@tanstack/vue-query";
-import { ApiClientError, isAbortError } from "../transport/client";
+import { QueryClient } from "@tanstack/react-query";
+import { ApiClientError, isAbortError } from "../transport/error";
 
 export const queryClient = new QueryClient({
   defaultOptions: {

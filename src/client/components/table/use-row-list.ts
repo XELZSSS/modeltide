@@ -1,4 +1,4 @@
-import { computed, type ComputedRef, type VNodeChild } from "vue";
+import type { ReactNode } from "react";
 import type { RowListProps } from "./table-columns";
 
 interface RowListItem<T> {
@@ -14,18 +14,15 @@ export function rowKeyOf<T extends object>(getRowId: (row: T) => string, row: T,
 
 export function useRowList<T extends object>(
   props: RowListProps<T>,
-): { rows: ComputedRef<RowListItem<T>[]>; renderExpanded: (row: T) => VNodeChild } {
-  const rows = computed<RowListItem<T>[]>(() =>
-    props.pagedData.map((row, index) => {
-      const id = rowKeyOf(props.getRowId, row, index);
-      return {
-        row,
-        id,
-        name: props.getRowName?.(row) ?? id,
-        expanded: props.expandedRowId === id,
-      };
-    }),
-  );
-  const renderExpanded = (row: T): VNodeChild => props.renderExpandedRow?.(row);
+): {
+  rows: RowListItem<T>[];
+  renderExpanded: (row: T) => ReactNode;
+} {
+  const { pagedData, getRowId, getRowName, expandedRowId, renderExpandedRow } = props;
+  const rows = pagedData.map((row, index) => {
+    const id = rowKeyOf(getRowId, row, index);
+    return { row, id, name: getRowName?.(row) ?? id, expanded: expandedRowId === id };
+  });
+  const renderExpanded = (row: T): ReactNode => renderExpandedRow?.(row);
   return { rows, renderExpanded };
 }

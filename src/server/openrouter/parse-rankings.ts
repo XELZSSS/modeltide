@@ -7,7 +7,9 @@ import {
   compareRanked,
   changeToPercent,
   groupRows,
+  modelKeysOf,
   resolveExpiry,
+  resolveContext,
   resolvePricing,
   usageTotal,
   type MetaLookup,
@@ -37,11 +39,12 @@ function rankEntry(
 ): OpenRouterRankEntry | null {
   const { agg: row, dominant, latest } = ranked.group;
   const id = row.model_permaslug;
-  const variantKey = dominant.variant_permaslug;
-  const expiresAt = resolveExpiry(meta, id, variantKey);
+  const keys = modelKeysOf(id, dominant.variant_permaslug);
+  const expiresAt = resolveExpiry(meta, keys);
   if (isRetiredRankEntry(expiresAt, today)) return null;
   const name = titleFromSlug(id) || id;
-  const resolved = resolvePricing(pricing, id, variantKey);
+  const resolved = resolvePricing(pricing, keys);
+  const contextWindow = resolveContext(meta, keys);
   const promptTokens = numOr(row.total_prompt_tokens);
   const completionTokens = numOr(row.total_completion_tokens);
   return {
@@ -53,6 +56,7 @@ function rankEntry(
     totalTokens: promptTokens + completionTokens,
     promptTokens,
     completionTokens,
+    contextWindow,
     requestCount: numOr(row.count),
     change: changeToPercent(latest.change),
     pricing: resolved ?? null,

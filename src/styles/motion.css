@@ -1,7 +1,6 @@
 :root {
   --motion-duration-fast: 160ms;
   --motion-duration-base: 220ms;
-  --motion-duration-slow: 300ms;
 
   --motion-duration-dots: 1400ms;
   --motion-dot-size: 0.375rem;
@@ -11,9 +10,7 @@
   --motion-stagger-max: 8;
 
   --motion-ease-out: cubic-bezier(0.16, 0.84, 0.44, 1);
-  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
   --motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --motion-ease-emphasized: cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 @media (pointer: coarse) {
@@ -93,56 +90,10 @@
   }
 }
 
-.ui-fade-enter-active {
-  transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
-}
-
-.ui-fade-leave-active {
-  transition: opacity var(--motion-duration-fast) var(--motion-ease-in);
-}
-
-.ui-fade-enter-from,
-.ui-fade-leave-to {
-  opacity: 0;
-}
-
-.ui-pop-enter-active {
-  transition: opacity var(--motion-duration-base) var(--motion-ease-emphasized);
-}
-
-.ui-pop-enter-from,
-.ui-pop-leave-to {
-  opacity: 0;
-}
-
-.ui-pop-leave-active {
-  transition: opacity var(--motion-duration-fast) var(--motion-ease-in);
-}
-
-.ui-sheet-enter-active {
-  transition: opacity var(--motion-duration-base) var(--motion-ease-emphasized);
-}
-
-.ui-sheet-leave-active {
-  transition: opacity var(--motion-duration-fast) var(--motion-ease-in);
-}
-
-.ui-sheet-enter-from,
-.ui-sheet-leave-to {
-  opacity: 0;
-}
-
-@media (width < 768px) {
-  .ui-sheet-enter-active {
-    transition-duration: var(--motion-duration-slow);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-duration-fast: 1ms;
     --motion-duration-base: 1ms;
-    --motion-duration-slow: 1ms;
     --motion-stagger-step: 0ms;
   }
 

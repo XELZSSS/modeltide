@@ -1,6 +1,6 @@
 import { SLOW_TTL_MS } from "@/shared/config";
 import { cacheKeys } from "@/server/cache/keys";
-import { upstreamConfig, upstreamEndpoints, upstreamUrl } from "@/server/upstream/upstream";
+import { upstreamConfig, upstreamEndpoints, upstreamUrl } from "@/server/upstream/config";
 import type { AppContext } from "@/server/api/context";
 import { UpstreamError } from "@/server/api/errors";
 import { isRecord } from "@/server/formats/scalars";

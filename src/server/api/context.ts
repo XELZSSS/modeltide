@@ -1,5 +1,5 @@
 import { CacheService } from "@/server/cache/service";
-import { KvStore } from "@/server/cache/kv";
+import type { KvStore } from "@/server/cache/kv";
 import { HttpClient } from "@/server/upstream/client";
 import { logger, type Logger } from "./logger";
 import { CACHE_VERSION } from "@/shared/config/cache-version.gen.ts";
@@ -28,7 +28,7 @@ export function buildContext(
     warnedMissingKv = true;
     logger("warn", "[context] CACHE KV not configured: cache is per-isolate memory only");
   }
-  const kv = env.CACHE ? new KvStore(env.CACHE) : undefined;
+  const kv: KvStore | undefined = env.CACHE;
   const cache = new CacheService(kv, CACHE_VERSION, {
     callerSignal: init?.callerSignal,
     onDetach: init?.onDetach,

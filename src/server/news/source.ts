@@ -1,12 +1,12 @@
 import { parseTs } from "@/server/formats/dates";
 import { NEWS_TTL_MS, ttlFor } from "@/shared/config";
 import { SOURCE_LIMITS } from "@/server/formats/limits";
-import { MAX_FEED_BYTES } from "@/server/upstream/upstream";
+import { MAX_FEED_BYTES } from "@/server/formats/limits";
 import { cacheKeys } from "@/server/cache/keys";
 import { runLegs } from "@/server/join-legs";
 import type { NewsCategory, NewsItem } from "@/shared/types";
 import type { AppContext } from "@/server/api/context";
-import { errMsg } from "@/server/api/errors";
+import { errMsg } from "@/shared/utils";
 import { FEED_ACCEPT, parseFeed } from "@/server/formats/rss-feed-parser";
 
 import { NEWS_LEG_CONCURRENCY, rssFeeds } from "./feeds";

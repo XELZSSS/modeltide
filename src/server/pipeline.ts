@@ -1,7 +1,7 @@
 import type { AppContext } from "./api/context";
 import { ttlFor } from "@/shared/config";
 import type { SourcePayload } from "@/shared/types";
-import type { ParseResult } from "./formats/parse-result";
+import type { ParseResult } from "./formats/parse";
 import { UpstreamError, zeroUpstream } from "./api/errors";
 import type { Logger } from "./api/logger";
 import type { CacheScope } from "./cache/types";

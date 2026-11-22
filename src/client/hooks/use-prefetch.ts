@@ -1,4 +1,4 @@
-import { onUnmounted } from "vue";
+import { useEffect, useRef } from "react";
 import { routePrefetchTarget } from "@/client/router";
 import { preloadChunk } from "@/client/router/lazy-view";
 import { prefetchQueries, type PrefetchTarget } from "@/client/router/prefetch";
@@ -13,32 +13,37 @@ interface PrefetchIntent<Id> {
 }
 
 export function usePrefetchIntent<Id>(target: (id: Id) => PrefetchTarget): PrefetchIntent<Id> {
-  let timer: ReturnType<typeof setTimeout> | null = null;
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const targetRef = useRef(target);
+
+  useEffect(() => {
+    targetRef.current = target;
+  });
 
   const cancel = (): void => {
-    if (timer === null) return;
-    clearTimeout(timer);
-    timer = null;
+    if (timer.current === null) return;
+    clearTimeout(timer.current);
+    timer.current = null;
   };
 
-  onUnmounted(cancel);
+  useEffect(() => cancel, []);
 
   return {
     hover: (id) => {
       cancel();
-      timer = setTimeout(() => {
-        timer = null;
-        const { queries, load } = target(id);
+      timer.current = setTimeout(() => {
+        timer.current = null;
+        const { queries, load } = targetRef.current(id);
         prefetchQueries(queries ?? []);
         preloadChunk(load);
       }, HOVER_PREFETCH_DELAY_MS);
     },
     touch: (id) => {
-      const { queries, load } = target(id);
+      const { queries, load } = targetRef.current(id);
       preloadChunk(load);
       cancel();
-      timer = setTimeout(() => {
-        timer = null;
+      timer.current = setTimeout(() => {
+        timer.current = null;
         prefetchQueries(queries ?? []);
       }, TOUCH_PREFETCH_DELAY_MS);
     },
@@ -47,5 +52,5 @@ export function usePrefetchIntent<Id>(target: (id: Id) => PrefetchTarget): Prefe
 }
 
 export function usePrefetch(): PrefetchIntent<string> {
-  return usePrefetchIntent<string>(routePrefetchTarget);
+  return usePrefetchIntent<string>((path) => routePrefetchTarget(path) as PrefetchTarget);
 }

@@ -1,41 +1,52 @@
-import { computed, toValue, watch, type ComputedRef, type MaybeRefOrGetter } from "vue";
+import { useEffect, useMemo, useRef } from "react";
 import type { ArtificialAnalysisModel } from "@/shared/types";
 import { modelId } from "@/shared/utils/models";
 import { useCompareStore } from "@/client/stores/compare-store";
 
-export function useCompareModels(
-  rankings: MaybeRefOrGetter<ArtificialAnalysisModel[]>,
-): ComputedRef<ArtificialAnalysisModel[]> {
-  const store = useCompareStore();
-  const rankingMap = computed(() => {
+type Getter<T> = T | (() => T);
+
+function valueOf<T>(v: Getter<T>): T {
+  return typeof v === "function" ? (v as () => T)() : v;
+}
+
+export function useCompareModels(rankings: Getter<ArtificialAnalysisModel[]>): ArtificialAnalysisModel[] {
+  const compareIds = useCompareStore((state) => state.compareIds);
+  const rows = valueOf(rankings);
+  const rankingMap = useMemo(() => {
     const map = new Map<string, ArtificialAnalysisModel>();
-    for (const model of toValue(rankings)) {
+    for (const model of rows) {
       const id = modelId(model);
       if (id) map.set(id, model);
     }
     return map;
-  });
-  return computed(() =>
-    store.compareIds
-      .map((id) => rankingMap.value.get(id))
-      .filter((model): model is ArtificialAnalysisModel => model != null),
+  }, [rows]);
+  return useMemo(
+    () => compareIds.map((id) => rankingMap.get(id)).filter((model): model is ArtificialAnalysisModel => model != null),
+    [compareIds, rankingMap],
   );
 }
 
+export function shouldPrune(validIds: ReadonlySet<string>, partial: boolean): boolean {
+  return validIds.size > 0 && !partial;
+}
+
 export function usePruneCompareIds(
-  models: MaybeRefOrGetter<ArtificialAnalysisModel[]>,
+  models: Getter<ArtificialAnalysisModel[]>,
   onPruned?: (removed: string[]) => void,
-  isPartial?: MaybeRefOrGetter<boolean>,
+  isPartial?: Getter<boolean>,
 ): void {
-  const store = useCompareStore();
-  const validIds = computed(() => new Set(toValue(models).map(modelId).filter(Boolean)));
-  watch(
-    [validIds, () => toValue(isPartial) === true],
-    ([ids, partial]) => {
-      if (ids.size === 0 || partial) return;
-      const removed = store.pruneCompare(ids);
-      if (removed.length > 0) onPruned?.(removed);
-    },
-    { immediate: true },
-  );
+  const rows = valueOf(models);
+  const partial = valueOf(isPartial) === true;
+  const validIds = useMemo(() => new Set(rows.map(modelId).filter(Boolean)), [rows]);
+  const onPrunedRef = useRef(onPruned);
+
+  useEffect(() => {
+    onPrunedRef.current = onPruned;
+  });
+
+  useEffect(() => {
+    if (!shouldPrune(validIds, partial)) return;
+    const removed = useCompareStore.getState().pruneCompare(validIds);
+    if (removed.length > 0) onPrunedRef.current?.(removed);
+  }, [validIds, partial]);
 }

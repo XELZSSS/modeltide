@@ -1,17 +1,23 @@
-import { onMounted, onUnmounted, type Ref } from "vue";
+import { useEffect, useRef, type RefObject } from "react";
 
-export function useClickOutside(target: Ref<HTMLElement | null>, onOutside: () => void): void {
-  function handle(e: Event): void {
-    if (target.value && !target.value.contains(e.target as Node)) onOutside();
-  }
+export function useClickOutside(target: RefObject<HTMLElement | null>, onOutside: () => void): void {
+  const handler = useRef(onOutside);
 
-  onMounted(() => {
+  useEffect(() => {
+    handler.current = onOutside;
+  });
+
+  useEffect(() => {
+    function handle(e: Event): void {
+      if (target.current && !target.current.contains(e.target as Node)) handler.current();
+    }
+
     document.addEventListener("pointerdown", handle);
     document.addEventListener("focusin", handle);
-  });
 
-  onUnmounted(() => {
-    document.removeEventListener("pointerdown", handle);
-    document.removeEventListener("focusin", handle);
-  });
+    return () => {
+      document.removeEventListener("pointerdown", handle);
+      document.removeEventListener("focusin", handle);
+    };
+  }, [target]);
 }

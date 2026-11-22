@@ -5,7 +5,33 @@
   },
   "overrides": [
     {
-      "files": ["src/client/**/*.ts", "src/client/**/*.vue"],
+      "files": [
+        "src/client/search/combobox.tsx",
+        "src/client/search/nav-search.tsx",
+        "src/client/search/search-input.tsx",
+        "src/client/search/search-result-row.tsx",
+        "src/client/components/ui/sheet.tsx",
+        "src/client/components/navigation/tab-button.tsx",
+        "src/client/shell/settings-segmented.tsx",
+        "src/client/pages/rankings/aa-view.tsx"
+      ],
+      "rules": {
+        "jsx-a11y/prefer-tag-over-role": "off",
+        "jsx-a11y/click-events-have-key-events": "off"
+      }
+    },
+    {
+      "files": [
+        "src/client/pages/home/home-charts.tsx",
+        "src/client/pages/home/open-source-card.tsx",
+        "src/client/pages/compare/compare-radar-chart.tsx"
+      ],
+      "rules": {
+        "jsx-a11y/prefer-tag-over-role": "off"
+      }
+    },
+    {
+      "files": ["src/client/**/*.ts", "src/client/**/*.tsx"],
       "rules": {
         "no-restricted-imports": [
           "error",

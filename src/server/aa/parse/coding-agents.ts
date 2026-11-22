@@ -2,10 +2,9 @@ import { isRecord, numCoerce, textOrNull } from "@/server/formats/scalars";
 import { ratioToPercent } from "@/shared/utils";
 import { findLongestData } from "@/server/formats/rsc-data";
 import { parseRscPayloads } from "@/server/formats/rsc-parser";
-import { parseFail, parseOk, type ParseResult } from "@/server/formats/parse-result";
+import { droppedWarning, parseFail, parseOk, type ParseResult } from "@/server/formats/parse";
 import type { CodingAgentEntry } from "@/shared/types";
 import type { AaCodingAgentRow } from "../wire";
-import { droppedRows } from "./warnings";
 
 const CODING_AGENT_MARKERS = ["benchmarkRows", "rows"] as const;
 
@@ -28,7 +27,10 @@ export function parseCodingAgentsRows(body: unknown): ParseResult<CodingAgentEnt
       else entries.push(entry);
     }
   }
-  return parseOk(entries, dropped > 0 ? [droppedRows(dropped, "coding-agent rows without an identity or score")] : []);
+  return parseOk(
+    entries,
+    dropped > 0 ? [droppedWarning(dropped, "coding-agent rows without an identity or score")] : [],
+  );
 }
 
 export function mapEntry(entry: AaCodingAgentRow): CodingAgentEntry | null {

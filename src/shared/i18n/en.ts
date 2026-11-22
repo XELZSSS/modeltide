@@ -133,7 +133,6 @@ export const en = {
   priceComparison: "Price Comparison",
   priceBreakdown: "Price Breakdown",
   perMTokens: "/1M tokens",
-  per1kImages: "/1k images",
   lastUpdated: "Last Updated",
   timeJustNow: "just now",
   timeMinutesAgo: "{value}m ago",
@@ -294,7 +293,6 @@ export const en = {
   benchmarkGroupGeneration: "Generation",
   contextWindow: "Context window",
 
-  elo: "ELO",
   price: "Price",
   searchResultsCount: "{count} results",
   collapseRow: "Collapse row",

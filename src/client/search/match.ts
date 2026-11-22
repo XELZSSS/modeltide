@@ -48,6 +48,15 @@ export function filterByTerm<T extends object>(
 const FUZZY_MIN_TERM = 3;
 const FUZZY_MAX_DISTANCE = 2;
 
+let prevRow = new Int32Array(0);
+let currRow = new Int32Array(0);
+
+function rowsFor(size: number): void {
+  if (prevRow.length >= size) return;
+  prevRow = new Int32Array(size);
+  currRow = new Int32Array(size);
+}
+
 function levenshteinWithin(a: string, b: string, max: number): number {
   if (a === b) return 0;
   const la = a.length;
@@ -55,11 +64,13 @@ function levenshteinWithin(a: string, b: string, max: number): number {
   if (Math.abs(la - lb) > max) return max + 1;
   if (la === 0) return lb;
   if (lb === 0) return la;
-  let prev: number[] = Array.from({ length: lb + 1 }, (_, j) => j);
-  let curr: number[] = Array.from({ length: lb + 1 }, () => 0);
+  rowsFor(lb + 1);
+  let prev = prevRow;
+  let curr = currRow;
+  for (let j = 0; j <= lb; j++) prev[j] = j;
   for (let i = 1; i <= la; i++) {
     curr[0] = i;
-    let rowMin = curr[0]!;
+    let rowMin = i;
     const ca = a.charCodeAt(i - 1);
     for (let j = 1; j <= lb; j++) {
       const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
@@ -68,9 +79,9 @@ function levenshteinWithin(a: string, b: string, max: number): number {
       if (v < rowMin) rowMin = v;
     }
     if (rowMin > max) return max + 1;
-    const tmp = prev;
+    const swap = prev;
     prev = curr;
-    curr = tmp;
+    curr = swap;
   }
   return prev[lb]!;
 }

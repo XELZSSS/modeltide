@@ -1,4 +1,4 @@
-import { fnv1aHash } from "@/server/util/hash";
+import { fnv1aHash } from "@/shared/utils/hash";
 
 const TRIM_WHITESPACE = new Set([
   0x09,

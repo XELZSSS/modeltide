@@ -1,7 +1,5 @@
 import { errMsg } from "@/shared/utils";
 
-export { errMsg };
-
 export function isTimeoutLike(err: unknown): boolean {
   if (err instanceof UpstreamError) return err.causedByTimeout;
   const name = (err as { name?: unknown } | null | undefined)?.name;

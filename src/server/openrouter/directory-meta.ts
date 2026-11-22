@@ -8,6 +8,7 @@ function mergeMetaRecord(target: OrMetaEntry, patch: OrMetaEntry): OrMetaEntry {
   const merged: OrMetaEntry = {};
   for (const field of INDEX_FIELDS) merged[field.meta] = target[field.meta] ?? patch[field.meta];
   merged.expiresAt = target.expiresAt ?? patch.expiresAt;
+  merged.contextWindow = target.contextWindow ?? patch.contextWindow;
   return merged;
 }
 
@@ -20,6 +21,8 @@ export function recordMeta(meta: Record<string, OrMetaEntry>, raw: OrDirectoryRo
   }
   const expiresAt = isoDatePrefix(raw.expiration_date);
   if (expiresAt != null) metaEntry.expiresAt = expiresAt;
+  const contextWindow = numCoerce(raw.context_length);
+  if (contextWindow != null && contextWindow > 0) metaEntry.contextWindow = contextWindow;
   if (Object.keys(metaEntry).length === 0) return;
 
   fillModelKeys(keys, [raw.name, raw.id, raw.canonical_slug]);

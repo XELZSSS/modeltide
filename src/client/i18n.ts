@@ -1,4 +1,4 @@
-import { computed, type ComputedRef } from "vue";
+import { useMemo } from "react";
 import { createT, type Lang, type TFunction } from "@/shared/i18n";
 import { useSettingsStore } from "./stores/settings-store";
 
@@ -21,16 +21,14 @@ function tFor(lang: Lang): TFunction {
 }
 
 interface Translation {
-  lang: ComputedRef<Lang>;
+  lang: Lang;
   t: TFunction;
   setLang: (lang: Lang) => void;
 }
 
 export function useTranslation(): Translation {
-  const settings = useSettingsStore();
-  return {
-    lang: computed(() => settings.lang),
-    t: (key, params) => tFor(settings.lang)(key, params),
-    setLang: (lang) => settings.setLang(lang),
-  };
+  const lang = useSettingsStore((state) => state.lang);
+  const setLang = useSettingsStore((state) => state.setLang);
+  const t = useMemo(() => tFor(lang), [lang]);
+  return { lang, t, setLang };
 }

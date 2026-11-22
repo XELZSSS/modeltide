@@ -7,9 +7,9 @@
 中文 · [English](./README_EN.md)
 
 <p>
-  <a href="https://vuejs.org"><img src="https://img.shields.io/badge/Vue-3-41B883?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue" /></a>
+  <a href="https://react.dev"><img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white" alt="React" /></a>
   <a href="https://vite.dev"><img src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" /></a>
-  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" /></a>
+  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" /></a>
   <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind-4-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" /></a>
   <a href="https://pages.cloudflare.com"><img src="https://img.shields.io/badge/Cloudflare-Pages-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare Pages" /></a>
   <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT" />
@@ -38,7 +38,7 @@
 | 来源                | 提供的数据                                                 |
 | ------------------- | ---------------------------------------------------------- |
 | Artificial Analysis | 智能指数、输出速度、价格、定位准确率、决策指数、编程智能体 |
-| OpenRouter          | 用量排行（token 用量）、模型目录与价格                     |
+| OpenRouter          | 用量排行（token 用量）、模型目录与价格、上下文窗口         |
 | Hugging Face        | 开源模型排行（下载量、点赞、许可证、任务）                 |
 | Cursor              | CursorBench 编码基准通过率                                 |
 
@@ -65,7 +65,7 @@ build/        构建脚本
 
 ## 快速开始
 
-要求 Node.js 22.18 或更高版本（仓库不钉构建版本，`npm run build` 会校验这个下限）
+要求 Node.js 22.18 或更高版本
 
 ```bash
 npm install
@@ -87,13 +87,11 @@ npm run dev    # http://localhost:5173
 | `npm run clean`   | 删除 `dist` 与生成的 Functions 入口  |
 | `npm run audit`   | 依赖审计（只走 npmjs registry）      |
 
-`npm run gen:cache-version` 生成缓存与契约版本戳，`dev` / `build` / `test` 都会先执行它。
+`npm run gen:cache-version` 生成缓存与契约版本戳，`dev` / `build` / `test` 都会先执行它
 
 ## 部署
 
-连接到 Cloudflare Pages：Framework 选 `Vue`，构建命令 `npm run build`，输出目录 `dist`；可选绑定名为 `CACHE` 的 KV 命名空间（区分大小写）以实现持久化缓存
-
-构建命令保持 `npm run build`：`functions/api/[[route]].js` 由它生成，改成裸 `vite build` 会让所有 `/api/*` 请求 404
+在 Cloudflare Pages 里 Framework 选 `React` 或留空，构建命令 `npm run build`（它同时生成 `functions/api/[[route]].js`），输出目录 `dist`；可选绑定 `CACHE` KV 命名空间做持久化缓存
 
 ## 许可证
 

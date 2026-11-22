@@ -1,8 +1,8 @@
-import { byNumberDesc } from "@/server/formats/ordering";
+import { byNumberDesc } from "@/server/formats/parse";
 import type { AppContext } from "@/server/api/context";
 import { ONE_HOUR } from "@/shared/config";
 import { cacheKeys } from "@/server/cache/keys";
-import { upstreamConfig, upstreamEndpoints } from "@/server/upstream/upstream";
+import { upstreamConfig, upstreamEndpoints } from "@/server/upstream/config";
 import { MAX_LEADERBOARD_ROWS } from "@/server/formats/limits";
 import type { CodingAgentEntry } from "@/shared/types";
 import { dedupeBy } from "@/shared/utils";

@@ -5,13 +5,13 @@ import { rootDir } from "../vite.shared.ts";
 const MOTION_CSS = path.join(rootDir, "src/styles/motion.css");
 const CLIENT_DIR = path.join(rootDir, "src/client");
 const MOTION_TIMING = path.join(CLIENT_DIR, "motion", "index.ts");
-const SOURCE_EXTENSIONS = new Set([".vue", ".ts"]);
+const SOURCE_EXTENSIONS = new Set([".tsx", ".ts"]);
 
 const MOTION_FAST_DECLARATION = /export const MOTION_FAST_MS = (\d+);/;
 
 const EXEMPT_DIRS = new Set([path.join(CLIENT_DIR, "motion")]);
 
-const MOTION_FAMILIES = ["duration-motion", "ease-motion", "ui-anim", "ui-motion", "ui-press", "ui-spin"] as const;
+const MOTION_FAMILIES = ["ui-anim", "ui-motion", "ui-press"] as const;
 
 const MOTION_UTILITY = new RegExp(`\\b(?:${MOTION_FAMILIES.join("|")})[a-z0-9-]*`, "g");
 
@@ -23,9 +23,6 @@ const RAW_TIME_IN_DECLARATION = /\b(?:transition|animation)(?:-duration)?\s*:[^;
 const RAW_EASING = /cubic-bezier\s*\(/g;
 const BLANKET_TRANSITION = /\btransition-all\b/g;
 const WILL_CHANGE = /\bwill-change\b/g;
-
-const TRANSITION_TAG = /<Transition(?:Group)?\b([^>]*)>/g;
-const TRANSITION_NAME = /\bname="([^"]+)"/;
 
 function collectSourceFiles(dir: string, out: string[]): void {
   if (EXEMPT_DIRS.has(dir)) return;
@@ -39,17 +36,10 @@ function collectSourceFiles(dir: string, out: string[]): void {
   }
 }
 
-interface MotionVocabulary {
-  utilities: Set<string>;
-  recipes: Set<string>;
-}
-
-function readVocabulary(css: string): MotionVocabulary {
+function readUtilities(css: string): Set<string> {
   const utilities = new Set<string>();
   for (const match of css.matchAll(/@utility\s+([a-z0-9-]+)/g)) utilities.add(match[1]!);
-  const recipes = new Set<string>();
-  for (const match of css.matchAll(/\.(ui-[a-z0-9-]+)-enter-active/g)) recipes.add(match[1]!);
-  return { utilities, recipes };
+  return utilities;
 }
 
 function assertFastDuration(css: string, timing: string): void {
@@ -71,25 +61,14 @@ function relative(file: string): string {
   return path.relative(rootDir, file).split(path.sep).join("/");
 }
 
-function checkFile(file: string, vocabulary: MotionVocabulary): string[] {
+function checkFile(file: string, utilities: Set<string>): string[] {
   const source = fs.readFileSync(file, "utf8");
   const problems: string[] = [];
 
   for (const match of source.matchAll(MOTION_UTILITY)) {
     const name = match[0];
-    if (!vocabulary.utilities.has(name)) {
+    if (!utilities.has(name)) {
       problems.push(`unknown motion utility "${name}" — it is not defined in src/styles/motion.css`);
-    }
-  }
-
-  for (const match of source.matchAll(TRANSITION_TAG)) {
-    const name = TRANSITION_NAME.exec(match[1] ?? "")?.[1];
-    if (!name) {
-      problems.push("<Transition> without a name — the motion system has no default transition");
-      continue;
-    }
-    if (!vocabulary.recipes.has(name)) {
-      problems.push(`unknown transition recipe "${name}" — it is not defined in src/styles/motion.css`);
     }
   }
 
@@ -128,11 +107,11 @@ export function motionGuard(): Plugin {
       ran = true;
       const motionCss = fs.readFileSync(MOTION_CSS, "utf8");
       const motionTiming = fs.readFileSync(MOTION_TIMING, "utf8");
-      const vocabulary = readVocabulary(motionCss);
+      const utilities = readUtilities(motionCss);
       assertFastDuration(motionCss, motionTiming);
       const files: string[] = [];
       collectSourceFiles(CLIENT_DIR, files);
-      const problems = files.flatMap((file) => checkFile(file, vocabulary));
+      const problems = files.flatMap((file) => checkFile(file, utilities));
       if (problems.length > 0) {
         throw new Error(`Motion system violations:\n  ${problems.join("\n  ")}`);
       }

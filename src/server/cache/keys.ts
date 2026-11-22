@@ -1,4 +1,4 @@
-import { fnv1aHash } from "@/server/util/hash";
+import { fnv1aHash } from "@/shared/utils/hash";
 import { cacheKey } from "@/shared/config/api";
 import type { NewsCategory } from "@/shared/types/news";
 

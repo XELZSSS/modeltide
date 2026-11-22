@@ -1,4 +1,4 @@
-import { errMsg } from "@/server/api/errors";
+import { errMsg } from "@/shared/utils";
 import { logger } from "@/server/api/logger";
 
 export function raceAbort<T>(

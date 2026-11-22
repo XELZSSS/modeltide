@@ -7,7 +7,7 @@ import { parseLeaderboardModels } from "./parse/leaderboard";
 import { MODELS_PATH_FIELDS, OMNISCIENCE_PATH_FIELDS } from "./parse/enrich-fields";
 import { assembleModels } from "./parse/assemble";
 import { defineEnrichSource, fetchAaRsc } from "./fetch";
-import { upstreamEndpoints } from "@/server/upstream/upstream";
+import { upstreamEndpoints } from "@/server/upstream/config";
 import { UpstreamError } from "@/server/api/errors";
 import { definePartialSource, defineSource, requireParsed, requireRows, type PartialData } from "@/server/pipeline";
 import { fanOut } from "@/server/fan-out";

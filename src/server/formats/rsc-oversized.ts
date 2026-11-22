@@ -1,5 +1,5 @@
 import { balancedJsonSlice, type ScanSpend } from "./json-balance";
-import { tryJsonParse } from "./json-parse";
+import { tryJsonParse } from "./parse";
 import { findNeedlePositions, markerNeedle, markerValueAt } from "./rsc-text";
 import { MAX_NEEDLE_CANDIDATES, MAX_RSC_BYTES, MAX_SCAN_CHARS, STREAM_LINE_RE, type RscExtractor } from "./limits";
 import { takeValue } from "./rsc-scan";

@@ -1,9 +1,4 @@
-export const FONT_FILES = [
-  "/fonts/plex-sans-latin.woff2",
-  "/fonts/plex-mono-400-latin.woff2",
-  "/fonts/plex-mono-500-latin.woff2",
-  "/fonts/plex-mono-600-latin.woff2",
-] as const;
+export const FONT_FILES = ["/fonts/geist-mono-latin-wght-normal.woff2"] as const;
 
 const ICON_FILES = [
   "/icons/app-icon.svg",
@@ -15,10 +10,4 @@ const ICON_FILES = [
 
 export const PRECACHE_URLS = ["/", "/manifest.webmanifest", ...FONT_FILES, ...ICON_FILES] as const;
 
-export const FONT_LOAD_SPECS = [
-  '400 1em "IBM Plex Sans"',
-  '600 1em "IBM Plex Sans"',
-  '400 1em "IBM Plex Mono"',
-  '500 1em "IBM Plex Mono"',
-  '600 1em "IBM Plex Mono"',
-] as const;
+export const FONT_LOAD_SPECS = ['400 1em "Geist Mono"', '500 1em "Geist Mono"', '600 1em "Geist Mono"'] as const;

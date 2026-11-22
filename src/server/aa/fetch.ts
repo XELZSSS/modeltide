@@ -1,5 +1,5 @@
 import type { AppContext } from "@/server/api/context";
-import { upstreamConfig } from "@/server/upstream/upstream";
+import { upstreamConfig } from "@/server/upstream/config";
 import { UpstreamError } from "@/server/api/errors";
 import { parseRscPayload } from "@/server/formats/rsc-parser";
 import { defineSource, type FixedSource } from "@/server/pipeline";

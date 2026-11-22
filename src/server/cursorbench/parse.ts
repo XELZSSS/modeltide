@@ -1,7 +1,7 @@
 import { isValidRowId } from "@/server/formats/content-guards";
 import { decodeEntities } from "@/server/formats/html-entities";
 import { stripHtml } from "@/server/formats/html-to-text";
-import { parseFail, parseOk, type ParseResult } from "@/server/formats/parse-result";
+import { droppedWarning, parseFail, parseOk, type ParseResult } from "@/server/formats/parse";
 import { numCoerce } from "@/server/formats/scalars";
 import type { CursorBenchEntry } from "@/shared/types";
 import { CURSORBENCH_CELL_COUNT, cellOf, type CursorBenchCells } from "./wire";
@@ -104,5 +104,5 @@ export function parseCursorBench(html: string): ParseResult<CursorBenchEntry[]> 
   }
 
   if (rows.length === 0) return parseFail("cursorbench: the leaderboard table carried no usable row");
-  return parseOk(rows, dropped > 0 ? [`dropped ${dropped} unparsable row(s)`] : []);
+  return parseOk(rows, dropped > 0 ? [droppedWarning(dropped, "unparsable row(s)")] : []);
 }

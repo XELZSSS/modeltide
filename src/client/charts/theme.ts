@@ -1,4 +1,4 @@
-import { ref, type Ref } from "vue";
+import { useSyncExternalStore } from "react";
 import type {
   Chart as ChartJS,
   ChartType,
@@ -134,6 +134,7 @@ function resolveChartTheme(): ChartTheme {
 let sharedTheme: ChartTheme | null = null;
 let sharedSignature = "";
 let observing = false;
+const listeners = new Set<() => void>();
 
 function currentTheme(): ChartTheme {
   if (sharedTheme) return sharedTheme;
@@ -148,7 +149,11 @@ function themeSignature(theme: ChartTheme): string {
   );
 }
 
-let themeRef: Ref<ChartTheme> | null = null;
+function subscribeTheme(listener: () => void): () => void {
+  ensureObserver();
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
 
 function ensureObserver(): void {
   if (observing) return;
@@ -164,7 +169,7 @@ function ensureObserver(): void {
       if (signature === sharedSignature) return;
       sharedSignature = signature;
       sharedTheme = next;
-      if (themeRef) themeRef.value = next;
+      for (const listener of listeners) listener();
     });
   };
   const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -173,10 +178,8 @@ function ensureObserver(): void {
   media.addEventListener("change", onMutate);
 }
 
-export function useChartTheme(): Ref<ChartTheme> {
-  ensureObserver();
-  themeRef ??= ref(currentTheme());
-  return themeRef;
+export function useChartTheme(): ChartTheme {
+  return useSyncExternalStore(subscribeTheme, currentTheme, currentTheme);
 }
 
 export const AXIS_MAX = 100;

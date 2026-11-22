@@ -1,32 +1,9 @@
-import { defineComponent, h, type Component } from "vue";
+import { lazy, type ComponentType } from "react";
 
-type LazyModule = { default: Component };
+type LazyModule<P> = { default: ComponentType<P> };
 
-export function loadableView(load: () => Promise<LazyModule>): Component {
-  let resolved: Component | null = null;
-  let pending: Promise<void> | null = null;
-
-  const loadOnce = (): Promise<void> => {
-    pending ??= load()
-      .then((module) => {
-        resolved = module.default;
-      })
-      .catch((err: unknown) => {
-        pending = null;
-        throw err;
-      });
-    return pending;
-  };
-
-  return defineComponent({
-    name: "LoadableView",
-    inheritAttrs: false,
-    async setup(_props, { attrs, slots }) {
-      if (!resolved) await loadOnce();
-      const view = resolved as Component;
-      return () => h(view, attrs, slots);
-    },
-  });
+export function loadableView<P = Record<string, never>>(load: () => Promise<LazyModule<P>>): ComponentType<P> {
+  return lazy(() => load().then((module) => ({ default: module.default })));
 }
 
 export function preloadChunk(load: (() => Promise<unknown>) | undefined): void {

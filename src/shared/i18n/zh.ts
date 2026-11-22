@@ -131,7 +131,6 @@ export const zh = {
   priceComparison: "价格对比",
   priceBreakdown: "价格明细",
   perMTokens: "/百万 Token",
-  per1kImages: "/千张图",
   lastUpdated: "最后更新",
   timeJustNow: "刚刚",
   timeMinutesAgo: "{value}分钟前",
@@ -291,7 +290,6 @@ export const zh = {
   benchmarkGroupGeneration: "生成与多模态",
   contextWindow: "上下文窗口",
 
-  elo: "ELO",
   price: "价格",
   searchResultsCount: "{count} 条结果",
   collapseRow: "收起行",

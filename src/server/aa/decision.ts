@@ -1,9 +1,9 @@
 import { ONE_HOUR } from "@/shared/config";
 import { cacheKeys } from "@/server/cache/keys";
 import { MAX_LEADERBOARD_ROWS } from "@/server/formats/limits";
-import { byNumberDesc } from "@/server/formats/ordering";
+import { byNumberDesc } from "@/server/formats/parse";
 import { defineSource, requireParsed, requireRows } from "@/server/pipeline";
-import { upstreamConfig, upstreamEndpoints } from "@/server/upstream/upstream";
+import { upstreamConfig, upstreamEndpoints } from "@/server/upstream/config";
 import type { DecisionIndexEntry } from "@/shared/types";
 
 import { parseDecisionRows } from "./parse/decision";

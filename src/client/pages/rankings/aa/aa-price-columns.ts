@@ -1,4 +1,4 @@
-import { h } from "vue";
+import { createElement } from "react";
 import type { TFunction } from "@/shared/i18n";
 import type { ArtificialAnalysisModel } from "@/shared/types";
 import { formatDollar, formatPricePerMillion, orNA } from "@/shared/utils";
@@ -32,7 +32,7 @@ export function buildPricingColumns(
   return [
     modelNameColumn,
     rightCol("provider", t("provider"), (row) =>
-      h(RightAlignedText, null, () => orNA(row.model.model_creators?.name, t)),
+      createElement(RightAlignedText, null, orNA(row.model.model_creators?.name, t)),
     ),
     pricingLegCol("promptPrice", t("promptPrice"), PRICE_LEGS.promptPrice),
     pricingLegCol("completionPrice", t("completionPrice"), PRICE_LEGS.completionPrice),

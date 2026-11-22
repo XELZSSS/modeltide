@@ -1,9 +1,10 @@
-import { computed, toValue, type ComputedRef, type MaybeRefOrGetter } from "vue";
-import type { TFunction } from "@/shared/i18n";
+import { useMemo } from "react";
+import type { TFunction, TranslationKey } from "@/shared/i18n";
 import type { CodingAgentEntry } from "@/shared/types";
 import type { NormalizedHomeDashboard } from "@/client/api/decode/payload";
 import { shortModelId } from "@/shared/utils/models";
-import { formatRatio, formatShortNumber } from "@/shared/utils";
+import { formatIndex, formatPercent, formatRatio, formatScore, formatShortNumber } from "@/shared/utils";
+import { localeOf } from "@/shared/config/ui";
 
 export interface HomeBarStat {
   label: string;
@@ -16,37 +17,134 @@ export interface HomeProviderStat {
   avgSpeed: number;
 }
 
-interface HomeStats {
-  trendingStats: ComputedRef<HomeBarStat[]>;
-  hallucinationStats: ComputedRef<HomeBarStat[]>;
-  providerStats: ComputedRef<HomeProviderStat[]>;
-  codingAgents: ComputedRef<CodingAgentEntry[]>;
+interface HomeKpi {
+  label: string;
+  value: string;
+  detail: string;
 }
 
-export function useHomeStats(dashboardData: MaybeRefOrGetter<NormalizedHomeDashboard>, t: TFunction): HomeStats {
-  const codingAgents = computed(() => toValue(dashboardData).codingAgents);
+interface HomeStats {
+  trendingStats: HomeBarStat[];
+  hallucinationStats: HomeBarStat[];
+  providerStats: HomeProviderStat[];
+  codingAgents: CodingAgentEntry[];
+  codingRows: HomeBarStat[];
+  usageRows: HomeBarStat[];
+  decisionRows: HomeBarStat[];
+  statusLine: string;
+  kpis: HomeKpi[];
+}
 
-  const trendingStats = computed<HomeBarStat[]>(() =>
-    toValue(dashboardData).opensource.map((model) => ({
+interface HomeStatsOptions {
+  updatedAt: number;
+  lang: string;
+}
+
+function kpiOf<T>(
+  t: TFunction,
+  labelKey: TranslationKey,
+  row: T | undefined,
+  valueOf: (row: T) => string,
+  detailOf: (row: T) => string,
+): HomeKpi {
+  if (row === undefined) return { label: t(labelKey), value: t("notAvailable"), detail: "" };
+  return { label: t(labelKey), value: valueOf(row), detail: detailOf(row) };
+}
+
+export function useHomeStats(dashboardData: NormalizedHomeDashboard, t: TFunction, opts: HomeStatsOptions): HomeStats {
+  const { updatedAt, lang } = opts;
+
+  return useMemo<HomeStats>(() => {
+    const trendingStats = dashboardData.opensource.map((model) => ({
       label: shortModelId(model.id),
       valueLabel: formatShortNumber(model.downloads, t("notAvailable")),
-    })),
-  );
+    }));
 
-  const hallucinationStats = computed<HomeBarStat[]>(() =>
-    toValue(dashboardData).hallucinations.map((entry) => ({
+    const hallucinationStats = dashboardData.hallucinations.map((entry) => ({
       label: entry.name,
       valueLabel: formatRatio(entry.accuracy, t),
-    })),
-  );
+    }));
 
-  const providerStats = computed<HomeProviderStat[]>(() =>
-    toValue(dashboardData).providers.map(({ name, color, avgSpeed }) => ({
+    const providerStats = dashboardData.providers.map(({ name, color, avgSpeed }) => ({
       name: name ?? t("unknown"),
       color,
       avgSpeed,
-    })),
-  );
+    }));
 
-  return { trendingStats, hallucinationStats, providerStats, codingAgents };
+    const codingRows = dashboardData.coding.map((point) => ({
+      label: shortModelId(point.name) || point.id,
+      valueLabel: formatPercent(point.score, t),
+    }));
+
+    const usageRows = dashboardData.usage.map((point) => ({
+      label: shortModelId(point.name) || point.id,
+      valueLabel: formatShortNumber(point.totalTokens, t("notAvailable")),
+    }));
+
+    const decisionRows = dashboardData.decision.map((point) => ({
+      label: point.name,
+      valueLabel: formatScore(point.index, t),
+    }));
+
+    const clock = new Intl.DateTimeFormat(localeOf(lang), { hour: "2-digit", minute: "2-digit" });
+    const health = dashboardData.partial ? t("dataPartial") : t("dataComplete");
+    const statusLine = `${t("lastUpdated")} ${clock.format(updatedAt)} · ${health}`;
+
+    const kpis: HomeKpi[] = [
+      kpiOf(
+        t,
+        "intelligenceIndex",
+        dashboardData.intelligence[0],
+        (row) => formatIndex(row.score),
+        (row) => row.name,
+      ),
+      kpiOf(
+        t,
+        "hallucinationStats",
+        hallucinationStats[0],
+        (row) => row.valueLabel,
+        (row) => row.label,
+      ),
+      kpiOf(
+        t,
+        "providerSpeed",
+        providerStats[0],
+        (row) => `${formatIndex(row.avgSpeed)} ${t("tokensPerSecond")}`,
+        (row) => row.name,
+      ),
+      kpiOf(
+        t,
+        "cursorBenchRankings",
+        dashboardData.coding[0],
+        (row) => formatPercent(row.score, t),
+        (row) => shortModelId(row.name) || row.id,
+      ),
+      kpiOf(
+        t,
+        "usageRankings",
+        dashboardData.usage[0],
+        (row) => formatShortNumber(row.totalTokens, t("notAvailable")),
+        (row) => shortModelId(row.name) || row.id,
+      ),
+      kpiOf(
+        t,
+        "downloads",
+        trendingStats[0],
+        (row) => row.valueLabel,
+        (row) => row.label,
+      ),
+    ];
+
+    return {
+      trendingStats,
+      hallucinationStats,
+      providerStats,
+      codingAgents: dashboardData.codingAgents,
+      codingRows,
+      usageRows,
+      decisionRows,
+      statusLine,
+      kpis,
+    };
+  }, [dashboardData, t, updatedAt, lang]);
 }

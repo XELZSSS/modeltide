@@ -1,22 +1,23 @@
 import { isRecord, numCoerce, str, text } from "@/server/formats/scalars";
-import { mapRows } from "@/server/formats/parse-rows";
+import { droppedWarning, mapRows, parseFail, parseOk, type ParseResult } from "@/server/formats/parse";
 import { extractNeedleJsonArrays, type NeedleScanStats } from "@/server/formats/rsc-scan";
 import { collectReleasesFromSlices, type ReleaseInfo } from "./release-index";
 import { benchmarkWireName, LEADERBOARD_BENCHMARK_KEYS, LEADERBOARD_SCORE_KEYS } from "./benchmark-fields";
-import { parseFail, parseOk, type ParseResult } from "@/server/formats/parse-result";
+
 import { findLongestData } from "@/server/formats/rsc-data";
 import { parseRscPayload } from "@/server/formats/rsc-parser";
 import type { BenchmarkKey } from "@/shared/config";
 import { AA_FLIGHT_MARKERS } from "../markers";
 import {
   AA_SCORE_FIELDS,
+  isLeaderboardRow,
+  scoresOf,
   setField,
   type AaLeaderboardRow,
   type AaModelRelease,
   type AaRow,
   type LeaderboardScores,
 } from "../wire";
-import { isLeaderboardRow, leaderboardScores } from "../wire-read";
 
 const AA_RELEASE_MARKER = "releases";
 
@@ -55,7 +56,7 @@ function normalizeRow(
   if (!slug || !name || row.deprecated === true) return null;
   const releaseSlug = text(release.slug);
   const releaseInfo = releases.get(releaseSlug);
-  const scores = leaderboardScores(row);
+  const scores = scoresOf<LeaderboardScores>(row);
   const normalized: AaRow = {
     slug,
     name,
@@ -105,7 +106,8 @@ export function parseLeaderboardModels(html: unknown): ParseResult<AaRow[]> {
   if (kept.length === 0) return parseFail("AA leaderboard page yielded no usable model rows");
   const missing = LEADERBOARD_BENCHMARK_KEYS.filter((key) => !seenKeys.has(key));
   const warnings: string[] = [];
-  if (dropped > 0) warnings.push(`Skipped ${dropped} unusable leaderboard rows (deprecated or without an identity)`);
+  if (dropped > 0)
+    warnings.push(droppedWarning(dropped, "unusable leaderboard rows (deprecated or without an identity)"));
   if (missing.length > 0)
     warnings.push(`Leaderboard omitted ${missing.length} benchmark wire name(s): ${missing.join(", ")}`);
   if (releaseStats.unparsableSlices > 0)

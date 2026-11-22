@@ -1,4 +1,4 @@
-import { computed, toValue, type ComputedRef, type MaybeRefOrGetter } from "vue";
+import { useMemo } from "react";
 import type {
   ArtificialAnalysisModel,
   ClosedReleaseEntry,
@@ -12,8 +12,8 @@ import type {
   OpenSourceModelEntry,
 } from "@/shared/types";
 import { buildHallucinationRankings } from "@/shared/utils/hallucination";
-import { normalizeHomeDashboard, unwrapListPartial, type NormalizedHomeDashboard } from "./decode/payload";
-import { malformedPayload } from "./transport/error";
+import { normalizeHomeDashboard, type NormalizedHomeDashboard } from "./decode/payload";
+import { listStateOf, settledListStateOf, type ListState } from "./list-state";
 import {
   qArtificialList,
   qClosedReleasesList,
@@ -27,128 +27,94 @@ import {
   qOpenRouterList,
 } from "./query/catalog";
 
-interface ListState<T> {
-  readonly items: T[];
-  readonly partial: boolean;
-  readonly malformed: boolean;
-  readonly pending: boolean;
-  readonly error: Error | null;
-}
-
-interface SuspenseQueryLike {
-  suspense: () => Promise<unknown>;
-  data: { value: unknown };
-}
-
-interface ListQueryLike {
-  data: { value: unknown };
-  isPending: { value: boolean };
-  isError: { value: boolean };
-  error: { value: Error | null };
-}
-
-function enabledListState<T>(query: ListQueryLike, label: string, enabled: MaybeRefOrGetter<boolean>): ListState<T> {
-  const unwrapped = unwrapListPartial<T>(query.data.value, label);
-  const empty = unwrapped.data.length === 0;
-  const on = toValue(enabled);
-  const pending = on && empty && !unwrapped.malformed && query.isPending.value;
-  const failed = on && empty && (query.isError.value || (unwrapped.malformed && !query.isPending.value));
-  return {
-    items: unwrapped.data,
-    partial: unwrapped.partial,
-    malformed: unwrapped.malformed,
-    pending,
-    error: failed ? (query.error.value ?? malformedPayload(`Malformed ${label} payload`)) : null,
-  };
-}
-
-async function suspenseListState<T>(query: SuspenseQueryLike, label: string): Promise<ComputedRef<ListState<T>>> {
-  await query.suspense();
-  return computed(() => {
-    const decoded = unwrapListPartial<T>(query.data.value, label);
-    return {
-      items: decoded.data,
-      partial: decoded.partial,
-      malformed: decoded.malformed,
-      pending: false,
-      error: decoded.malformed ? malformedPayload(`Malformed ${label} payload`) : null,
-    };
-  });
-}
-
-export function useArtificialRankings(enabled: MaybeRefOrGetter<boolean> = true) {
+export function useArtificialRankings(enabled = true) {
   const query = qArtificialList.use(enabled);
-  const state = computed(() => enabledListState<ArtificialAnalysisModel>(query, "artificialIndex", enabled));
+  const state = listStateOf<ArtificialAnalysisModel>(query, "artificialIndex", enabled);
   return { query, state };
 }
 
-export const useSuspenseArtificialRankingsState = () =>
-  suspenseListState<ArtificialAnalysisModel>(qArtificialList.use(), "artificialIndex");
-
-interface SuspenseHomeDashboard {
-  data: ComputedRef<NormalizedHomeDashboard>;
-  updatedAt: ComputedRef<number>;
+export function useSuspenseArtificialRankingsState(): ListState<ArtificialAnalysisModel> {
+  const query = qArtificialList.useSuspense();
+  return settledListStateOf<ArtificialAnalysisModel>(query.data, "artificialIndex");
 }
 
-export const useSuspenseHomeDashboard = async (): Promise<SuspenseHomeDashboard> => {
-  const query = qHomeDashboard.use();
-  await query.suspense();
-  return {
-    data: computed(() => normalizeHomeDashboard(query.data.value)),
-    updatedAt: computed(() => query.dataUpdatedAt.value),
-  };
-};
+interface SuspenseHomeDashboard {
+  data: NormalizedHomeDashboard;
+  updatedAt: number;
+}
+
+export function useSuspenseHomeDashboard(): SuspenseHomeDashboard {
+  const query = qHomeDashboard.useSuspense();
+  const data = useMemo(() => normalizeHomeDashboard(query.data), [query.data]);
+  return { data, updatedAt: query.dataUpdatedAt };
+}
 
 const OPEN_ROUTER_LABEL = "openRouterRankings";
 
-export function useOpenRouterRankings(enabled: MaybeRefOrGetter<boolean> = true) {
+export function useOpenRouterRankings(enabled = true) {
   const query = qOpenRouterList.use(enabled);
-  const state = computed(() => enabledListState<OpenRouterRankEntry>(query, OPEN_ROUTER_LABEL, enabled));
+  const state = listStateOf<OpenRouterRankEntry>(query, OPEN_ROUTER_LABEL, enabled);
   return { query, state };
 }
 
-export const useSuspenseOpenRouterRankings = () =>
-  suspenseListState<OpenRouterRankEntry>(qOpenRouterList.use(), OPEN_ROUTER_LABEL);
+export function useSuspenseOpenRouterRankings(): ListState<OpenRouterRankEntry> {
+  const query = qOpenRouterList.useSuspense();
+  return settledListStateOf<OpenRouterRankEntry>(query.data, OPEN_ROUTER_LABEL);
+}
 
-export const useSuspenseOpenSourceModelsState = () =>
-  suspenseListState<OpenSourceModelEntry>(qOpenSourceModelsList.use(), "openSourceModels");
+export function useSuspenseOpenSourceModelsState(): ListState<OpenSourceModelEntry> {
+  const query = qOpenSourceModelsList.useSuspense();
+  return settledListStateOf<OpenSourceModelEntry>(query.data, "openSourceModels");
+}
 
-export const useSuspenseOpenSourceModelState = (id: string) =>
-  suspenseListState<OpenSourceModelEntry>(qOpenSourceModelById(id).use(), "openSourceModels");
+export function useSuspenseOpenSourceModelState(id: string): ListState<OpenSourceModelEntry> {
+  const query = qOpenSourceModelById(id).useSuspense();
+  return settledListStateOf<OpenSourceModelEntry>(query.data, "openSourceModels");
+}
 
-export function useDecisionIndex(enabled: MaybeRefOrGetter<boolean> = true) {
+export function useDecisionIndex(enabled = true) {
   const query = qDecisionIndex.use(enabled);
-  const state = computed(() => enabledListState<DecisionIndexEntry>(query, "decisionIndex", enabled));
+  const state = listStateOf<DecisionIndexEntry>(query, "decisionIndex", enabled);
   return { query, state };
 }
 
-export const useSuspenseDecisionIndexState = () =>
-  suspenseListState<DecisionIndexEntry>(qDecisionIndex.use(), "decisionIndex");
+export function useSuspenseDecisionIndexState(): ListState<DecisionIndexEntry> {
+  const query = qDecisionIndex.useSuspense();
+  return settledListStateOf<DecisionIndexEntry>(query.data, "decisionIndex");
+}
 
-export const useSuspenseClosedReleasesState = () =>
-  suspenseListState<ClosedReleaseEntry>(qClosedReleasesList.use(), "closedReleases");
+export function useSuspenseClosedReleasesState(): ListState<ClosedReleaseEntry> {
+  const query = qClosedReleasesList.useSuspense();
+  return settledListStateOf<ClosedReleaseEntry>(query.data, "closedReleases");
+}
 
-export const useSuspenseNewsState = (category: NewsCategory) =>
-  suspenseListState<NewsItem>(qNewsByCategory(category).use(), `news:${category}`);
+export function useSuspenseNewsState(category: NewsCategory): ListState<NewsItem> {
+  const query = qNewsByCategory(category).useSuspense();
+  return settledListStateOf<NewsItem>(query.data, `news:${category}`);
+}
 
-export function useAllOpenSourceModels(enabled: MaybeRefOrGetter<boolean> = true) {
+export function useAllOpenSourceModels(enabled = true) {
   const query = qOpenSourceModelsList.use(enabled);
-  const state = computed(() => enabledListState<OpenSourceModelEntry>(query, "openSourceModels", enabled));
+  const state = listStateOf<OpenSourceModelEntry>(query, "openSourceModels", enabled);
   return { query, state };
 }
 
 export function useHallucinationRankings(
-  data: MaybeRefOrGetter<ArtificialAnalysisModel[]>,
-  enabled: MaybeRefOrGetter<boolean> = true,
-): ComputedRef<HallucinationRankingEntry[]> {
-  return computed(() => {
-    const models = toValue(data);
-    return toValue(enabled) && models.length > 0
-      ? buildHallucinationRankings(models)
-      : ([] as HallucinationRankingEntry[]);
-  });
+  models: readonly ArtificialAnalysisModel[],
+  enabled = true,
+): HallucinationRankingEntry[] {
+  return useMemo(
+    () => (enabled && models.length > 0 ? buildHallucinationRankings(models as ArtificialAnalysisModel[]) : []),
+    [models, enabled],
+  );
 }
 
-export const useSuspenseCursorBenchState = () => suspenseListState<CursorBenchEntry>(qCursorBench.use(), "cursorBench");
-export const useSuspenseCodingAgentRankings = () =>
-  suspenseListState<CodingAgentEntry>(qCodingAgentRankings.use(), "codingAgentRankings");
+export function useSuspenseCursorBenchState(): ListState<CursorBenchEntry> {
+  const query = qCursorBench.useSuspense();
+  return settledListStateOf<CursorBenchEntry>(query.data, "cursorBench");
+}
+
+export function useSuspenseCodingAgentRankings(): ListState<CodingAgentEntry> {
+  const query = qCodingAgentRankings.useSuspense();
+  return settledListStateOf<CodingAgentEntry>(query.data, "codingAgentRankings");
+}

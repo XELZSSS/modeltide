@@ -1,5 +1,6 @@
 import type { AppContext } from "./api/context";
-import { errMsg, rethrowIfClientAbort } from "./api/errors";
+import { rethrowIfClientAbort } from "./api/errors";
+import { errMsg } from "@/shared/utils";
 import { runLegs, type Leg, type LegFailure, type LegValues } from "./join-legs";
 
 interface FanOutOptions {

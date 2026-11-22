@@ -1,11 +1,10 @@
 import { numCoerce, text, textOrNull } from "@/server/formats/scalars";
 import { findLongestData } from "@/server/formats/rsc-data";
-import { parseRscRows } from "@/server/formats/rsc-rows";
-import type { ParseResult } from "@/server/formats/parse-result";
+
+import { parseRscRows } from "@/server/formats/rsc-parser";
+import type { ParseResult } from "@/server/formats/parse";
 import type { DecisionIndexEntry, DecisionKind, DecisionScores } from "@/shared/types";
-import type { AaContestantRow, AaDecisionScores } from "../wire";
-import { decisionScoresOf } from "../wire-read";
-import { droppedRows } from "./warnings";
+import { scoresOf, type AaContestantRow, type AaDecisionScores } from "../wire";
 
 const DECISION_KINDS = ["llm", "decisionModel"] as const satisfies readonly DecisionKind[];
 
@@ -13,7 +12,7 @@ function kindOf(raw: string): DecisionKind | null {
   return DECISION_KINDS.find((kind) => kind === raw) ?? null;
 }
 
-function scoresOf(raw: AaDecisionScores | undefined): DecisionScores {
+function decisionScores(raw: AaDecisionScores | undefined): DecisionScores {
   return {
     omniscienceAccuracy: numCoerce(raw?.omniscienceAccuracy),
     omniscienceNonHallucinationRate: numCoerce(raw?.omniscienceNonHallucinationRate),
@@ -49,7 +48,7 @@ function mapContestant(raw: AaContestantRow): DecisionIndexEntry | null {
     accuracyIndex: numCoerce(raw.accuracyIndexScore),
     brier: numCoerce(raw.brier),
     host: textOrNull(raw.hostName),
-    scores: scoresOf(decisionScoresOf(raw)),
+    scores: decisionScores(scoresOf<AaDecisionScores>(raw)),
   };
 }
 
@@ -59,6 +58,6 @@ export function parseDecisionRows(body: unknown): ParseResult<DecisionIndexEntry
     marker: "contestants",
     find: findLongestData,
     map: (row) => mapContestant(row),
-    dropped: (count) => droppedRows(count, "decision rows without a usable identity, kind or index"),
+    what: "decision rows without a usable identity, kind or index",
   });
 }

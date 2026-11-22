@@ -1,9 +1,5 @@
-import type { VNodeChild } from "vue";
+import type { ReactNode } from "react";
 
-export function RenderView(viewProps: { render: () => VNodeChild }): VNodeChild {
-  return viewProps.render();
-}
-
-export function CellView<T>(cellProps: { render: (row: T) => VNodeChild; row: T }): VNodeChild {
+export function CellView<T>(cellProps: { render: (row: T) => ReactNode; row: T }): ReactNode {
   return cellProps.render(cellProps.row);
 }

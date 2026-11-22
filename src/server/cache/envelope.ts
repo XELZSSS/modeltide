@@ -1,6 +1,6 @@
-import { errMsg } from "@/server/api/errors";
+import { errMsg } from "@/shared/utils";
 import type { Logger } from "@/server/api/logger";
-import { fnv1aHashUint32 } from "@/server/util/hash";
+import { fnv1aHashUint32 } from "@/shared/utils/hash";
 import { isFiniteNumber } from "@/shared/utils/number";
 
 interface StoredEnvelope<T> {

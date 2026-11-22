@@ -1,42 +1,43 @@
-import { onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
-import { useRoute } from "vue-router";
-import { DOC_META, type Lang, type TranslationKey } from "@/shared/i18n";
+import { useEffect } from "react";
+import { createStore } from "@/client/utils/store";
+import { useLocation, useMatches } from "react-router";
+import { DOC_META, type Lang, type TFunction, type TranslationKey } from "@/shared/i18n";
 import { useTranslation } from "@/client/i18n";
+import type { RouteHandle } from "./route-meta";
 
 const ROBOTS_SELECTOR = 'meta[name="robots"]';
 
-const softNotFound = ref(false);
-const SOFT_NOT_FOUND_OWNER = { n: 0 };
-
-const detailTitle = ref<string | null>(null);
-const DETAIL_TITLE_OWNER = { n: 0 };
-
-function useOwnedWrite<T>(target: Ref<T>, owner: { n: number }, read: () => T, cleared: T): void {
-  const self = ++owner.n;
-  watch(
-    read,
-    (value) => {
-      if (self === owner.n) target.value = value;
-    },
-    { immediate: true },
-  );
-  onScopeDispose(() => {
-    if (self === owner.n) target.value = cleared;
-  });
+interface DocMetaState {
+  softNotFound: boolean;
+  detailTitle: string | null;
+  setSoftNotFound: (value: boolean) => void;
+  setDetailTitle: (value: string | null) => void;
 }
 
-export function useSoftNotFound(missing: MaybeRefOrGetter<boolean>): void {
-  useOwnedWrite(softNotFound, SOFT_NOT_FOUND_OWNER, () => toValue(missing), false);
+const useDocMetaStore = createStore<DocMetaState>((set) => ({
+  softNotFound: false,
+  detailTitle: null,
+  setSoftNotFound: (softNotFound) => set({ softNotFound }),
+  setDetailTitle: (detailTitle) => set({ detailTitle }),
+}));
+
+export function useSoftNotFound(missing: boolean): void {
+  useEffect(() => {
+    useDocMetaStore.getState().setSoftNotFound(missing);
+    return () => useDocMetaStore.getState().setSoftNotFound(false);
+  }, [missing]);
 }
 
-export function useDocumentViewTitle(title: MaybeRefOrGetter<string>): void {
-  useOwnedWrite(detailTitle, DETAIL_TITLE_OWNER, () => toValue(title), null);
+export function useDocumentViewTitle(title: string | null): void {
+  useEffect(() => {
+    useDocMetaStore.getState().setDetailTitle(title);
+    return () => useDocMetaStore.getState().setDetailTitle(null);
+  }, [title]);
 }
 
-export function syncDocumentMeta(lang: Lang): void {
+export function syncDocumentMeta(lang: Lang, t: TFunction): void {
   const locale = DOC_META[lang];
   document.documentElement.lang = locale.html;
-  const { t } = useTranslation();
   const description = t("metaDescription");
   for (const selector of [
     'meta[name="description"]',
@@ -49,35 +50,28 @@ export function syncDocumentMeta(lang: Lang): void {
   document.querySelector('meta[property="og:locale:alternate"]')?.setAttribute("content", locale.ogAlternate);
 }
 
-function useDocumentTitle(): (title: string) => void {
-  const { t } = useTranslation();
-  return (title) => {
-    document.title = `${title} · ${t("appName")}`;
-  };
-}
-
 export function useDocumentMeta(): void {
-  const route = useRoute();
+  const { pathname } = useLocation();
+  const matches = useMatches();
   const { t, lang } = useTranslation();
-  const setDocumentTitle = useDocumentTitle();
-  watch(
-    () => [route.name, route.meta.titleKey, lang.value, softNotFound.value, detailTitle.value],
-    () => {
-      if (route.name == null) return;
-      const known = route.name !== "notFound" && !softNotFound.value;
-      const titleKey = (route.meta.titleKey ?? "notFound") as TranslationKey;
-      setDocumentTitle(known ? (detailTitle.value ?? t(titleKey)) : t("notFound"));
-      const robots = document.querySelector(ROBOTS_SELECTOR);
-      if (known) {
-        robots?.remove();
-        return;
-      }
-      if (robots) return;
-      const noindex = document.createElement("meta");
-      noindex.name = "robots";
-      noindex.content = "noindex";
-      document.head.appendChild(noindex);
-    },
-    { immediate: true },
-  );
+  const softNotFound = useDocMetaStore((state) => state.softNotFound);
+  const detailTitle = useDocMetaStore((state) => state.detailTitle);
+  const handle = matches.at(-1)?.handle as RouteHandle | undefined;
+
+  useEffect(() => {
+    const known = handle?.titleKey !== undefined && handle.titleKey !== "notFound" && !softNotFound;
+    const titleKey = (handle?.titleKey ?? "notFound") as TranslationKey;
+    const title = known ? (detailTitle ?? t(titleKey)) : t("notFound");
+    document.title = `${title} · ${t("appName")}`;
+    const robots = document.querySelector(ROBOTS_SELECTOR);
+    if (known) {
+      robots?.remove();
+      return;
+    }
+    if (robots) return;
+    const noindex = document.createElement("meta");
+    noindex.name = "robots";
+    noindex.content = "noindex";
+    document.head.appendChild(noindex);
+  }, [pathname, handle, t, lang, softNotFound, detailTitle]);
 }

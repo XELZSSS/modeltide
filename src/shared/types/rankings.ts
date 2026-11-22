@@ -11,6 +11,7 @@ export interface OpenRouterRankEntry {
   totalTokens: number;
   promptTokens: number;
   completionTokens: number;
+  contextWindow: number | null;
   requestCount: number;
   change: number | null;
   pricing: ModelPricing | null;

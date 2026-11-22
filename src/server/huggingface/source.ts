@@ -1,6 +1,6 @@
 import { isValidRowId } from "@/server/formats/content-guards";
 import { MAX_MODEL_ID_CHARS, ONE_MINUTE, SLOW_TTL_MS } from "@/shared/config";
-import { upstreamConfig } from "@/server/upstream/upstream";
+import { upstreamConfig } from "@/server/upstream/config";
 import { cacheKeys } from "@/server/cache/keys";
 import type { OpenSourceModelEntry, SourcePayload } from "@/shared/types";
 import type { AppContext } from "@/server/api/context";

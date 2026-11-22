@@ -24,7 +24,7 @@ export const classesRule: GuardRule = {
   run(ctx) {
     for (const file of listDirRecursive(ctx.rootDir, "src/client")) {
       const rel = `src/client/${file}`.replaceAll("\\", "/");
-      if (!/\.(vue|ts)$/.test(rel) || rel.endsWith(".test.ts")) continue;
+      if (!/\.(tsx|ts)$/.test(rel) || rel.endsWith(".test.ts")) continue;
       if (COLOR_SOURCES.has(rel)) continue;
       const source = stripComments(ctx.readText(rel));
       for (const { pattern, message } of SPEC_RULES) {

@@ -11,7 +11,7 @@ import { MAX_LINK_CHARS } from "./limits";
 const UNSAFE_LINK_CHARS_RE = /["<>\u0000-\u001f\u007f]/;
 const SPACE_RE = / /g;
 
-export function textOf(v: unknown): string | null {
+function textOf(v: unknown): string | null {
   if (Array.isArray(v)) v = v[0];
   if (typeof v === "string") return v.trim() ? v : null;
   if (typeof v === "number" && Number.isFinite(v)) return String(v);

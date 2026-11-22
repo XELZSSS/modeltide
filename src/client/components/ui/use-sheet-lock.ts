@@ -1,7 +1,9 @@
-import { nextTick, onMounted, onUnmounted, watch, type Ref } from "vue";
+import { useEffect } from "react";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const PANEL_SELECTOR = "[data-sheet-panel]";
 
 interface LockEntry {
   inerted: HTMLElement[];
@@ -51,86 +53,49 @@ function syncLock(): void {
   if (owner) applyLock(owner);
 }
 
-interface SheetLockOptions {
-  open: () => boolean;
-  panel: Readonly<Ref<HTMLElement | null>>;
-  onClose: () => void;
+function topPanel(): HTMLElement | null {
+  const panels = document.querySelectorAll<HTMLElement>(PANEL_SELECTOR);
+  return panels[panels.length - 1] ?? null;
 }
 
-export function useSheetLock(options: SheetLockOptions): void {
-  let trigger: HTMLElement | null = null;
-  let entry: LockEntry | null = null;
-  let locked = false;
-  let openToken = 0;
+export function useSheetLock(open: boolean, onClose?: () => void): void {
+  useEffect(() => {
+    const node = open ? topPanel() : null;
+    if (!node) return;
 
-  function onKeydown(event: KeyboardEvent): void {
-    if (event.key === "Escape" && !event.isComposing) options.onClose();
-    if (event.key !== "Tab") return;
-    const panel = options.panel.value;
-    if (!panel) return;
-    const focusable = panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (!first || !last) return;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
-
-  function lock(): void {
-    const panel = options.panel.value;
-    if (!panel || locked) return;
     const active = document.activeElement;
-    if (active instanceof HTMLElement && active !== document.body && !panel.contains(active)) trigger = active;
-    const first = panel.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
-    if (first) first.focus();
-    else panel.focus();
-    entry = { inerted: [] };
+    const trigger = active instanceof HTMLElement && active !== document.body && !node.contains(active) ? active : null;
+    (node.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ?? node).focus();
+
+    const entry: LockEntry = { inerted: [] };
     lockStack.push(entry);
     syncLock();
-    document.addEventListener("keydown", onKeydown);
-    locked = true;
-  }
 
-  function unlock(): void {
-    if (!locked) return;
-    locked = false;
-    document.removeEventListener("keydown", onKeydown);
-    const closing = entry;
-    entry = null;
-    if (closing) {
-      const index = lockStack.indexOf(closing);
-      if (index >= 0) lockStack.splice(index, 1);
-      releaseInert(closing);
-    }
-    syncLock();
-    if (trigger instanceof HTMLElement) trigger.focus();
-    trigger = null;
-  }
-
-  onMounted(() => {
-    if (options.open()) lock();
-  });
-
-  watch(
-    options.open,
-    async (open) => {
-      openToken += 1;
-      const token = openToken;
-      if (!open) {
-        unlock();
-        return;
+    const onKeydown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape" && !event.isComposing) onClose?.();
+      if (event.key !== "Tab") return;
+      const focusable = node.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+      const firstEl = focusable[0];
+      const lastEl = focusable[focusable.length - 1];
+      if (!firstEl || !lastEl) return;
+      if (event.shiftKey && document.activeElement === firstEl) {
+        event.preventDefault();
+        lastEl.focus();
+      } else if (!event.shiftKey && document.activeElement === lastEl) {
+        event.preventDefault();
+        firstEl.focus();
       }
-      await nextTick();
-      if (token !== openToken || !options.open()) return;
-      lock();
-    },
-    { flush: "post" },
-  );
+    };
 
-  onUnmounted(unlock);
+    document.addEventListener("keydown", onKeydown);
+
+    return () => {
+      document.removeEventListener("keydown", onKeydown);
+      const index = lockStack.indexOf(entry);
+      if (index >= 0) lockStack.splice(index, 1);
+      releaseInert(entry);
+      syncLock();
+      trigger?.focus();
+    };
+  }, [open, onClose]);
 }

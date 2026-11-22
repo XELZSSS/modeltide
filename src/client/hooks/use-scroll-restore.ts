@@ -1,34 +1,36 @@
-import { onUnmounted, type Ref } from "vue";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { historyIndex, isPopstateNavigation } from "@/client/router";
 
 const SCROLL_RESTORE_WINDOW_MS = 5_000;
 
-function createScrollStore(): {
-  record: (main: HTMLElement | null) => void;
-  restore: (main: HTMLElement | null) => () => void;
+export function useScrollRestoreMain(mainRef: RefObject<HTMLElement | null>): {
+  recordScroll: () => void;
+  restoreScroll: () => void;
 } {
-  const scrollOffsets = new Map<number, number>();
-  let stopRestore: (() => void) | null = null;
+  const scrollOffsets = useRef(new Map<number, number>());
+  const stopRestore = useRef<(() => void) | null>(null);
 
-  function record(main: HTMLElement | null): void {
+  const recordScroll = useCallback((): void => {
+    const main = mainRef.current;
     if (!main) return;
-    scrollOffsets.set(historyIndex(), main.scrollTop);
-  }
+    scrollOffsets.current.set(historyIndex(), main.scrollTop);
+  }, [mainRef]);
 
-  function restore(main: HTMLElement | null): () => void {
-    if (!main) return () => {};
-    stopRestore?.();
-    stopRestore = null;
+  const restoreScroll = useCallback((): void => {
+    const main = mainRef.current;
+    if (!main) return;
+    stopRestore.current?.();
+    stopRestore.current = null;
     const idx = historyIndex();
     if (!isPopstateNavigation()) {
-      for (const key of scrollOffsets.keys()) if (key >= idx) scrollOffsets.delete(key);
+      for (const key of scrollOffsets.current.keys()) if (key >= idx) scrollOffsets.current.delete(key);
       main.scrollTo({ top: 0 });
-      return () => {};
+      return;
     }
-    const target = scrollOffsets.get(idx) ?? 0;
+    const target = scrollOffsets.current.get(idx) ?? 0;
     if (target === 0 || main.scrollHeight - main.clientHeight >= target) {
       main.scrollTo({ top: target });
-      return () => {};
+      return;
     }
     const initial = main.scrollTop;
     let cancelled = false;
@@ -50,26 +52,15 @@ function createScrollStore(): {
     const deadline = setTimeout(stop, SCROLL_RESTORE_WINDOW_MS);
     observer.observe(main, { childList: true, subtree: true });
     main.addEventListener("scroll", onUserScroll, { passive: true });
-    stopRestore = stop;
-    return stop;
-  }
+    stopRestore.current = stop;
+  }, [mainRef]);
 
-  onUnmounted(() => {
-    stopRestore?.();
-  });
-
-  return { record, restore };
-}
-
-export function useScrollRestoreMain(mainRef: Ref<HTMLElement | null>): {
-  recordScroll: () => void;
-  restoreScroll: () => void;
-} {
-  const store = createScrollStore();
-  return {
-    recordScroll: () => store.record(mainRef.value),
-    restoreScroll: () => {
-      store.restore(mainRef.value);
+  useEffect(
+    () => () => {
+      stopRestore.current?.();
     },
-  };
+    [],
+  );
+
+  return { recordScroll, restoreScroll };
 }

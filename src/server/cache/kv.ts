@@ -1,22 +1,4 @@
-interface KvBinding {
+export interface KvStore {
   getWithMetadata(key: string): Promise<{ value: string | null; metadata: unknown }>;
   put(key: string, value: string, options?: { expirationTtl?: number; metadata?: unknown }): Promise<void>;
-}
-
-interface KvRead {
-  value: string | null;
-  metadata: unknown;
-}
-
-export class KvStore {
-  constructor(private readonly binding: KvBinding) {}
-
-  async getWithMetadata(key: string): Promise<KvRead> {
-    const result = await this.binding.getWithMetadata(key);
-    return { value: result.value ?? null, metadata: result.metadata };
-  }
-
-  async put(key: string, value: string, opts?: { expirationTtl?: number; metadata?: unknown }): Promise<void> {
-    await this.binding.put(key, value, opts);
-  }
 }

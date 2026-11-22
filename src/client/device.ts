@@ -1,4 +1,4 @@
-import { ref, type Ref } from "vue";
+import { useEffect, useState } from "react";
 import { MOBILE_MAX_WIDTH_PX } from "@/shared/config/ui";
 
 const MOBILE_QUERY = `(max-width: ${MOBILE_MAX_WIDTH_PX}px)`;
@@ -10,24 +10,13 @@ function mobileMedia(): MediaQueryList {
   return media;
 }
 
-function currentMobile(): boolean {
-  return mobileMedia().matches;
+export function useDevice(): boolean {
+  const [isMobile, setIsMobile] = useState(() => mobileMedia().matches);
+  useEffect(() => {
+    const query = mobileMedia();
+    const update = (): void => setIsMobile(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return isMobile;
 }
-
-function singletonRef<T>(current: () => T, subscribe: (update: (v: T) => void) => void): () => Ref<T> {
-  const value = ref(current()) as Ref<T>;
-  let subscribed = false;
-  return () => {
-    if (!subscribed) {
-      subscribed = true;
-      subscribe((v) => {
-        value.value = v;
-      });
-    }
-    return value;
-  };
-}
-
-export const useDevice = singletonRef(currentMobile, (update) => {
-  mobileMedia().addEventListener("change", () => update(currentMobile()));
-});

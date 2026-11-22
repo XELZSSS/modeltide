@@ -7,6 +7,8 @@ const COMMENT_OPEN = "<!--";
 const COMMENT_CLOSE = "-->";
 const CDATA_OPEN = "<![CDATA[";
 const CDATA_CLOSE = "]]>";
+const OPEN = "<";
+
 function skipOpaque(xml: string, i: number): number {
   if (xml.startsWith(COMMENT_OPEN, i)) {
     const end = xml.indexOf(COMMENT_CLOSE, i + COMMENT_OPEN.length);
@@ -19,49 +21,48 @@ function skipOpaque(xml: string, i: number): number {
   return i;
 }
 
-function feedTail(xml: string, closer: string): string | undefined {
-  let last = -1;
-  let i = 0;
-  while (i < xml.length) {
+function cutAfter(xml: string, closer: string, keep: number): number {
+  let seen = 0;
+  let cut = -1;
+  let i = xml.indexOf(OPEN);
+  while (i !== -1 && seen < keep) {
     const after = skipOpaque(xml, i);
     if (after !== i) {
-      i = after;
+      i = xml.indexOf(OPEN, after);
       continue;
     }
     if (xml.startsWith(closer, i)) {
-      last = i + closer.length;
-      i += closer.length;
+      seen += 1;
+      cut = i + closer.length;
+    }
+    i = xml.indexOf(OPEN, i + 1);
+  }
+  return seen < keep ? -1 : cut;
+}
+
+function lastCloserEnd(xml: string, closer: string, from: number): number {
+  let last = -1;
+  let i = xml.indexOf(OPEN, from);
+  while (i !== -1) {
+    const after = skipOpaque(xml, i);
+    if (after !== i) {
+      i = xml.indexOf(OPEN, after);
       continue;
     }
-    i += 1;
+    if (xml.startsWith(closer, i)) last = i + closer.length;
+    i = xml.indexOf(OPEN, i + 1);
   }
-  if (last < 0) return undefined;
-  const tail = xml.slice(last);
-  return tail.trim() === "" ? undefined : tail;
+  return last;
 }
 
 export function capItems(xml: string, keep: number): string {
   for (const closer of ITEM_CLOSERS) {
-    let cut = -1;
-    let seen = 0;
-    let i = 0;
-    while (i < xml.length && seen < keep) {
-      const after = skipOpaque(xml, i);
-      if (after !== i) {
-        i = after;
-        continue;
-      }
-      if (xml.startsWith(closer, i)) {
-        seen += 1;
-        i += closer.length;
-        cut = i;
-        continue;
-      }
-      i += 1;
-    }
-    if (seen < keep || cut < 0 || cut >= xml.length) continue;
-    const tail = feedTail(xml, closer);
-    if (tail === undefined) continue;
+    const cut = cutAfter(xml, closer, keep);
+    if (cut < 0 || cut >= xml.length) continue;
+    const tailStart = lastCloserEnd(xml, closer, cut);
+    if (tailStart < 0) continue;
+    const tail = xml.slice(tailStart);
+    if (tail.trim() === "") continue;
     return xml.slice(0, cut) + tail;
   }
   return xml;

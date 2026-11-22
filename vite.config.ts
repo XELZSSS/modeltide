@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
+import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { CLIENT_OUT_DIR_NAME } from "./build/constants.ts";
 import { chunkBudget } from "./build/chunk-budget.ts";
@@ -15,7 +15,7 @@ export default defineConfig({
     consistencyGuard(),
     firstPaint(),
     motionGuard(),
-    vue(),
+    react(),
     tailwindcss(),
     localApi(),
     serviceWorkerVersion(),

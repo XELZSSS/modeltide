@@ -1,10 +1,9 @@
 import { text } from "@/server/formats/scalars";
 import { isUnsuitableContent } from "@/server/formats/content-guards";
-import { mapRows } from "@/server/formats/parse-rows";
+import { mapRows, parseFail, parseOk, type ParseResult } from "@/server/formats/parse";
 import { MAX_SCAN_CHARS } from "@/server/formats/limits";
 import type { AaChangelogRow, AaModelRelease, ChangelogModel } from "../wire";
 import { scanReleaseIndex, type ReleaseInfo } from "./release-index";
-import { parseFail, parseOk, type ParseResult } from "@/server/formats/parse-result";
 
 const CHANGELOG_FIELD_MAX = 500;
 

@@ -10,10 +10,10 @@
     "build": "npm run clean && npm run type-check && npm run lint && npm run format:check && npm run test && npm run build:app",
     "build:app": "node build/gen-cache-version.cjs && node build/bundle-functions.mjs && vite build",
     "preview": "vite preview",
-    "type-check": "node build/gen-cache-version.cjs && vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.functions.json",
+    "type-check": "node build/gen-cache-version.cjs && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.functions.json",
     "check": "npm run type-check && npm run lint && npm run format:check && npm run guard",
-    "lint": "oxlint --vue-plugin --deny-warnings",
-    "lint:fix": "oxlint --vue-plugin --fix",
+    "lint": "oxlint --react-plugin --jsx-a11y-plugin --deny-warnings",
+    "lint:fix": "oxlint --react-plugin --jsx-a11y-plugin --fix",
     "format": "oxfmt --write . && node build/gen-cache-version.cjs",
     "format:check": "oxfmt --check .",
     "guard": "node build/check.ts",
@@ -27,32 +27,30 @@
   },
   "packageManager": "npm@12.2.2",
   "dependencies": {
-    "@lucide/vue": "^1.48.0",
-    "@tanstack/vue-query": "^5.104.0",
+    "@tanstack/react-query": "^5.108.2",
     "chart.js": "^4.5.1",
-    "class-variance-authority": "^0.7.1",
     "fast-xml-parser": "^5.11.1",
-    "pinia": "^4.0.3",
-    "tailwind-merge": "^3.6.0",
-    "vue": "^3.5.43",
-    "vue-router": "^5.3.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.2",
+    "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260908.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "26.6.6",
-    "@vitejs/plugin-vue": "^6.0.9",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "esbuild": "^0.28.2",
     "oxfmt": "0.79.0",
     "oxlint": "^1.81.0",
     "tailwindcss": "^4.3.3",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "vite": "^8.2.2",
-    "vitest": "~5.1.0",
-    "vue-tsc": "^3.3.13"
+    "vitest": "~5.1.0"
   },
   "allowScripts": {
-    "vue-demi": true,
     "esbuild": true
   }
 }

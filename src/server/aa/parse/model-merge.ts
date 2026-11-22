@@ -1,6 +1,5 @@
 import { str } from "@/server/formats/scalars";
-import { setField, type AaRow } from "../wire";
-import { omniscienceBreakdownOf, overlayBreakdown } from "../wire-read";
+import { omniscienceBreakdownOf, overlayBreakdown, setField, type AaRow } from "../wire";
 
 function catalogSlug(row: AaRow): string | null {
   const slug = str(row.slug);

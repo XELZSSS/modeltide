@@ -1,6 +1,6 @@
-import { computed, type ComputedRef, type MaybeRefOrGetter } from "vue";
+import { useCallback } from "react";
 import type { TranslationKey } from "@/shared/i18n";
-import { type CostFieldId } from "@/shared/scenario";
+import type { CostFieldId, CostFieldValues } from "@/shared/scenario";
 import { usePricingMaps } from "@/client/hooks/use-pricing-maps";
 import { useCostStore } from "@/client/stores";
 import type { ArtificialAnalysisModel } from "@/shared/types";
@@ -17,24 +17,19 @@ export const COST_FIELDS = [
 export type { CostFieldId };
 
 export interface CostInputState {
-  values: ComputedRef<Record<CostFieldId, string>>;
+  values: CostFieldValues;
   setField: (id: CostFieldId, v: string) => void;
 }
 
-function useCostEstimator() {
-  const store = useCostStore();
-  const values = computed(() => store.values);
-  const setField = (id: CostFieldId, v: string): void => store.setField(id, v);
+export function useCostEstimates(models: ArtificialAnalysisModel[]) {
+  const values = useCostStore((state) => state.values);
+  const setField = useCallback((id: CostFieldId, v: string): void => {
+    useCostStore.getState().setField(id, v);
+  }, []);
 
-  return { values, setField };
-}
+  const { costEstimates } = usePricingMaps(models, values);
 
-export function useCostEstimates(models: MaybeRefOrGetter<ArtificialAnalysisModel[]>) {
-  const estimator = useCostEstimator();
-
-  const { costEstimates } = usePricingMaps(models, () => estimator.values.value);
-
-  return { ...estimator, costEstimates };
+  return { values, setField, costEstimates };
 }
 
 export { isCostFieldInput } from "@/shared/scenario";

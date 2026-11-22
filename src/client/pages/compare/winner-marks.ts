@@ -1,26 +1,26 @@
-import { h, type FunctionalComponent } from "vue";
-import { TrendingDown, TrendingUp } from "@lucide/vue";
+import { createElement, type ReactNode } from "react";
+import { TrendingDown, TrendingUp } from "@/client/components/ui/icons";
 import { cn } from "@/client/utils/cn";
 import type { Winner } from "@/client/utils/compare-logic";
 
-export const WinnerMark: FunctionalComponent = () =>
-  h(TrendingUp, { size: 12, class: "inline ml-0.5 text-success", "aria-hidden": "true" });
+export function WinnerMark(): ReactNode {
+  return createElement(TrendingUp, { size: 12, className: "inline ml-0.5 text-success", "aria-hidden": "true" });
+}
 
-export const WinnerValue: FunctionalComponent<{ value: string; winner: Winner | null }> = (props) =>
-  h(
+export function WinnerValue({ value, winner }: { value: string; winner: Winner | null }): ReactNode {
+  return createElement(
     "span",
     {
-      class: cn(
+      className: cn(
         "font-mono tabular-nums",
-        props.winner === "win" && "font-semibold text-success",
-        props.winner === "loss" && "text-destructive",
+        winner === "win" && "font-semibold text-success",
+        winner === "loss" && "text-destructive",
       ),
     },
-    [
-      props.value,
-      props.winner === "win" ? h(WinnerMark) : null,
-      props.winner === "loss"
-        ? h(TrendingDown, { size: 12, class: "inline ml-0.5 text-destructive", "aria-hidden": "true" })
-        : null,
-    ],
+    value,
+    winner === "win" ? createElement(WinnerMark) : null,
+    winner === "loss"
+      ? createElement(TrendingDown, { size: 12, className: "inline ml-0.5 text-destructive", "aria-hidden": "true" })
+      : null,
   );
+}

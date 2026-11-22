@@ -1,15 +1,23 @@
-import { computed, ref, toValue, useId, watch, type MaybeRefOrGetter, type Ref } from "vue";
+import { useEffect, useId, useRef } from "react";
 import { useClickOutside } from "@/client/hooks/use-click-outside";
 import { useDebouncedTerm } from "./use-debounced-term";
 import { useListKeyboard } from "./use-list-keyboard";
 
+type Getter<T> = T | (() => T);
+
+function valueOf<T>(v: Getter<T>): T {
+  return typeof v === "function" ? (v as () => T)() : v;
+}
+
 interface ComboboxOptions {
   initialValue: string;
-  externalValue?: MaybeRefOrGetter<string>;
+  externalValue?: Getter<string>;
   minQuery: number;
-  itemCount: MaybeRefOrGetter<number>;
-  isOpen: Ref<boolean>;
-  isFocused: Ref<boolean>;
+  itemCount: Getter<number>;
+  isOpen: boolean;
+  isFocused: boolean;
+  setOpen: (open: boolean) => void;
+  setFocused: (focused: boolean) => void;
   onSelect: (index: number) => void;
 }
 
@@ -20,97 +28,90 @@ export function useCombobox({
   itemCount,
   isOpen,
   isFocused,
+  setOpen,
+  setFocused,
   onSelect,
 }: ComboboxOptions) {
-  const containerRef = ref<HTMLDivElement | null>(null);
-  const inputRef = ref<HTMLInputElement | null>(null);
-  const listRef = ref<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
   const inputId = useId();
   const listboxId = useId();
   const statusId = useId();
-  const { inputValue, debounced, setDebouncedDirect, composing } = useDebouncedTerm(initialValue, 200);
-  if (externalValue !== undefined) {
-    watch(
-      () => toValue(externalValue),
-      (next) => {
-        if (next !== debounced.value && next !== inputValue.value) {
-          setDebouncedDirect(next);
-        }
-      },
-    );
-  }
-  const canSearch = computed(() => !composing.value && inputValue.value.trim().length >= minQuery);
+  const { inputValue, debounced, composing, setInputValue, setComposing, setDebouncedDirect } = useDebouncedTerm(
+    initialValue,
+    200,
+  );
+  const external = externalValue === undefined ? undefined : valueOf(externalValue);
+  const seenExternal = useRef(external);
+  useEffect(() => {
+    if (external === undefined || seenExternal.current === external) return;
+    seenExternal.current = external;
+    if (external !== debounced && external !== inputValue) setDebouncedDirect(external);
+  }, [external, debounced, inputValue, setDebouncedDirect]);
+  const canSearch = !composing && inputValue.trim().length >= minQuery;
 
-  const select = (index: number) => {
-    if (index < 0 || index >= toValue(itemCount)) return;
-    isOpen.value = false;
+  const select = (index: number): void => {
+    if (index < 0 || index >= valueOf(itemCount)) return;
+    setOpen(false);
     onSelect(index);
   };
 
   const { activeIndex, setActiveIndex, handleKeyDown } = useListKeyboard(itemCount, select, () => {
-    isOpen.value = false;
-    inputRef.value?.focus();
+    setOpen(false);
+    inputRef.current?.focus();
   });
 
   useClickOutside(containerRef, () => {
-    isOpen.value = false;
+    setOpen(false);
   });
 
-  watch(
-    [activeIndex, isOpen],
-    () => {
-      if (!isOpen.value || activeIndex.value < 0) return;
-      listRef.value
-        ?.querySelector(`#${CSS.escape(`${listboxId}-option-${activeIndex.value}`)}`)
-        ?.scrollIntoView({ block: "nearest" });
-    },
-    { flush: "post" },
-  );
+  useEffect(() => {
+    if (!isOpen || activeIndex < 0) return;
+    listRef.current
+      ?.querySelector(`#${CSS.escape(`${listboxId}-option-${activeIndex}`)}`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, isOpen, listboxId]);
 
   function onKeyDown(e: KeyboardEvent): void {
-    if (e.isComposing || composing.value) return;
-    if (!isOpen.value && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+    if (e.isComposing || composing) return;
+    if (!isOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
       e.preventDefault();
-      if (canSearch.value) isOpen.value = true;
+      if (canSearch) setOpen(true);
       return;
     }
-    if (!isOpen.value) return;
+    if (!isOpen) return;
     handleKeyDown(e);
   }
 
   function onChange(value: string): void {
-    inputValue.value = value;
-    if (composing.value) {
-      isOpen.value = false;
-      return;
-    }
-    isOpen.value = value.trim().length >= minQuery;
+    setInputValue(value);
     setActiveIndex(-1);
   }
 
   function onCompositionEnd(): void {
-    composing.value = false;
-    const value = inputRef.value?.value ?? "";
+    setComposing(false);
+    const value = inputRef.current?.value ?? "";
     if (value.trim().length >= minQuery) {
-      isOpen.value = true;
+      setOpen(true);
       setActiveIndex(-1);
     }
   }
 
   function onFocus(): void {
-    isFocused.value = true;
-    if (canSearch.value) {
-      isOpen.value = true;
+    setFocused(true);
+    if (canSearch) {
+      setOpen(true);
       setActiveIndex(-1);
     }
   }
 
   function onClear(): void {
     setDebouncedDirect("");
-    isOpen.value = false;
+    setOpen(false);
     setActiveIndex(-1);
-    composing.value = false;
-    inputRef.value?.focus();
+    setComposing(false);
+    inputRef.current?.focus();
   }
 
   return {
@@ -124,15 +125,16 @@ export function useCombobox({
     debounced,
     canSearch,
     isOpen,
+    isFocused,
     activeIndex,
     onChange,
     onFocus,
     onBlur: () => {
-      isFocused.value = false;
+      setFocused(false);
     },
     onKeyDown,
     onCompositionStart: () => {
-      composing.value = true;
+      setComposing(true);
     },
     onCompositionEnd,
     onHover: setActiveIndex,

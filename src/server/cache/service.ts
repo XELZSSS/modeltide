@@ -1,5 +1,6 @@
 import { raceAbort } from "@/server/util/abort";
-import { ClientAbortError, errMsg } from "@/server/api/errors";
+import { ClientAbortError } from "@/server/api/errors";
+import { errMsg } from "@/shared/utils";
 import { logger, type Logger } from "@/server/api/logger";
 import { refreshFailureCooldown, shouldCoolDown } from "./failure-cooldown";
 import { sharedInflight, sharedReads } from "./inflight";

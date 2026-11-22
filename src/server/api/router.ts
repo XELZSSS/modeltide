@@ -1,117 +1,22 @@
 import { buildContext, type AppContext, type Env } from "./context";
-import { ApiError, ClientAbortError, UpstreamError, errMsg, isTimeoutLike, ValidationError } from "./errors";
-import { logger } from "./logger";
 import type { ServedPayload } from "@/server/served-payload";
-import { validateQuery, type QuerySchema, type ValidatedQuery } from "./validation";
+import type { QuerySchema, ValidatedQuery } from "./validation";
 import type { ApiDomain, DomainPayload, PayloadOf } from "@/shared/contract";
-import type { ApiErrorBody, ApiErrorKind } from "@/shared/types/api-error";
-import { defaultApiErrorKind } from "@/shared/types/api-error";
-import { API_VERSION_PARAM, MAX_ID_CHARS } from "@/shared/config/api";
 import {
   type CacheDurations,
   type CacheSpec,
-  BROWSER_NO_STORE_HEADER,
-  CDN_NO_STORE_HEADER,
   applyApiHeaders,
   ifNoneMatchSatisfied,
   payloadEtag,
   renderCacheSpec,
   renderPartialCacheSpec,
 } from "./headers";
-
-const UNKNOWN_PARAM_MAX_SHOWN = 5;
+import { mapApiError, stripBodyForHead } from "./responses";
+import { collectQueryParams, validateApiQuery } from "./query-params";
 
 function applyCacheHeaders(h: Headers, spec: CacheSpec): void {
   h.set("Cache-Control", spec.browser);
   h.set("CDN-Cache-Control", spec.cdn);
-}
-
-function errorHeaders(): Headers {
-  const headers = new Headers({
-    "content-type": "application/json",
-    "Cache-Control": BROWSER_NO_STORE_HEADER,
-    "CDN-Cache-Control": CDN_NO_STORE_HEADER,
-  });
-  applyApiHeaders(headers);
-  return headers;
-}
-
-function collectQueryParams(url: URL): Record<string, string | string[]> {
-  const raw: Record<string, string | string[]> = Object.create(null) as Record<string, string | string[]>;
-  url.searchParams.forEach((value, key) => {
-    const existing = raw[key];
-    if (existing === undefined) raw[key] = value;
-    else if (Array.isArray(existing)) existing.push(value);
-    else raw[key] = [existing, value];
-  });
-  return raw;
-}
-
-interface ErrorDetail {
-  source?: ApiDomain;
-  upstreamStatus?: number;
-}
-
-function errorJson(status: number, kind: ApiErrorKind, message: string, detail?: ErrorDetail): Response {
-  const body: ApiErrorBody = { error: { code: status, kind, message, ...detail } };
-  return Response.json(body, { status, headers: errorHeaders() });
-}
-
-const RATE_LIMIT_FALLBACK_S = 60;
-
-function rateLimitedResponse(retryAfterMs: number | undefined, source: ApiDomain): Response {
-  const seconds = retryAfterMs == null ? RATE_LIMIT_FALLBACK_S : Math.max(1, Math.ceil(retryAfterMs / 1000));
-  const res = errorJson(503, "rate-limited", "Upstream rate limited, retry shortly", { source, upstreamStatus: 429 });
-  res.headers.set("Retry-After", String(seconds));
-  return res;
-}
-
-export function methodNotAllowedResponse(): Response {
-  const res = errorJson(405, "method-not-allowed", "Method not allowed");
-  res.headers.set("Allow", "GET, HEAD");
-  return res;
-}
-
-export function notFoundResponse(): Response {
-  return errorJson(404, "not-found", "Not found");
-}
-
-export function stripBodyForHead(res: Response): Response {
-  const headers = new Headers(res.headers);
-  headers.delete("content-length");
-  headers.delete("content-encoding");
-  return new Response(null, { status: res.status, headers });
-}
-
-function upstreamDetail(err: unknown, source: ApiDomain): ErrorDetail {
-  return err instanceof UpstreamError && err.statusCode != null
-    ? { source, upstreamStatus: err.statusCode }
-    : { source };
-}
-
-function mapApiError(err: unknown, method: string, path: string, clientAborted: boolean, source: ApiDomain): Response {
-  if (clientAborted || err instanceof ClientAbortError) {
-    return errorJson(499, "client-abort", "Client closed request", { source });
-  }
-  if (isTimeoutLike(err)) {
-    logger("warn", `[upstream-timeout] ${method} ${path} ${errMsg(err)}`);
-    return errorJson(504, "timeout", "Upstream request timed out", upstreamDetail(err, source));
-  }
-  if (err instanceof UpstreamError && err.statusCode === 429) {
-    logger("warn", `[upstream-rate-limit] ${method} ${path} retryAfterMs=${err.retryAfterMs ?? "none"}`);
-    return rateLimitedResponse(err.retryAfterMs, source);
-  }
-  if (err instanceof ApiError) {
-    if (err.status === 502) {
-      const detail = upstreamDetail(err, source);
-      const origin = detail.upstreamStatus === undefined ? "" : ` (upstream ${detail.upstreamStatus})`;
-      logger("warn", `[upstream] ${method} ${path} ${err.message}${origin}`);
-      return errorJson(502, "upstream-unavailable", "Upstream data source temporarily unavailable", detail);
-    }
-    return errorJson(err.status, defaultApiErrorKind(err.status), err.message, { source });
-  }
-  logger("error", `[unhandled] ${method} ${path} ${errMsg(err)}`);
-  return errorJson(500, "internal", "Internal server error", { source });
 }
 
 export interface ApiRouteDef<D extends ApiDomain = ApiDomain, S extends QuerySchema = QuerySchema> {
@@ -132,24 +37,8 @@ export async function handleApiRoute<D extends ApiDomain, S extends QuerySchema>
   const path = url.pathname;
   try {
     const context = buildContext(env, { callerSignal: req.signal, onDetach: hooks?.onDetach });
-    const rawParams = collectQueryParams(url);
-    const schema = def.query ?? {};
-    const schemaKeys = new Set(Object.keys(schema));
-    const version = rawParams[API_VERSION_PARAM];
-    if (version !== undefined) {
-      if (Array.isArray(version)) throw new ValidationError(`Query param "${API_VERSION_PARAM}" must not be repeated`);
-      if (version.length > MAX_ID_CHARS) throw new ValidationError(`Query param "${API_VERSION_PARAM}" is too long`);
-    }
-    const unknownKeys = Object.keys(rawParams).filter((k) => !schemaKeys.has(k) && k !== API_VERSION_PARAM);
-    if (unknownKeys.length > 0) {
-      const shown = unknownKeys
-        .slice(0, UNKNOWN_PARAM_MAX_SHOWN)
-        .map((key) => key.replace(/\p{C}/gu, ""))
-        .join(", ");
-      throw new ValidationError(`Unknown query param(s): ${shown}`);
-    }
-    const params = validateQuery(rawParams, schema as S);
-    const answer = await def.handler(context, params);
+    const params = validateApiQuery(collectQueryParams(url), def.query ?? {});
+    const answer = await def.handler(context, params as ValidatedQuery<S>);
     const payload = answer.payload;
     const headers = new Headers({ "content-type": "application/json" });
     const durations = def.cacheFor?.(payload) ?? def.cache;

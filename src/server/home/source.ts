@@ -33,7 +33,7 @@ import {
   HOME_USAGE_ROWS,
 } from "@/shared/config/ui";
 import { definePartialSource, type PartialData } from "@/server/pipeline";
-import { byNumberDesc } from "@/server/formats/ordering";
+import { byNumberDesc } from "@/server/formats/parse";
 
 function homeIntelligenceRows(models: ArtificialAnalysisModel[]): HomeChartPoint[] {
   const rows: HomeChartPoint[] = [];

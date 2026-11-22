@@ -1,8 +1,8 @@
-import { h } from "vue";
+import { createElement } from "react";
 import type { TFunction } from "@/shared/i18n";
 import type { ArtificialAnalysisModel } from "@/shared/types";
 import type { DataTableColumn, NameCellExtras } from "@/client/components/table/table-columns.ts";
-import CompareModelCell from "./compare-model-cell.vue";
+import CompareModelCell from "./compare-model-cell";
 
 export function modelCol<T, M extends ArtificialAnalysisModel>(
   t: TFunction,
@@ -16,7 +16,7 @@ export function modelCol<T, M extends ArtificialAnalysisModel>(
     width,
     cell: (row) => {
       const model = modelOf(row);
-      return h(CompareModelCell, {
+      return createElement(CompareModelCell, {
         model,
         rank: extras?.rankOf?.(model) ?? null,
         href: extras?.hrefOf?.(model),

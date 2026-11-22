@@ -1,4 +1,4 @@
-import { computed, toValue, type ComputedRef, type MaybeRefOrGetter } from "vue";
+import { useMemo } from "react";
 import {
   useAllOpenSourceModels,
   useArtificialRankings,
@@ -14,31 +14,46 @@ import { modelId } from "@/shared/utils/models";
 
 export const MIN_QUERY = 2;
 
+type Getter<T> = T | (() => T);
+
+function valueOf<T>(v: Getter<T>): T {
+  return typeof v === "function" ? (v as () => T)() : v;
+}
+
 interface SearchState {
-  results: ComputedRef<SearchResult[]>;
-  isPending: ComputedRef<boolean>;
-  isError: ComputedRef<boolean>;
-  error: ComputedRef<Error | null>;
-  partial: ComputedRef<boolean>;
+  results: SearchResult[];
+  isPending: boolean;
+  isError: boolean;
+  error: Error | null;
+  partial: boolean;
 }
 
 export function useSearchAllRankings(
-  searchTerm: MaybeRefOrGetter<string>,
-  opts?: { defer?: MaybeRefOrGetter<boolean>; warm?: MaybeRefOrGetter<boolean> },
+  searchTerm: Getter<string>,
+  opts?: { defer?: Getter<boolean>; warm?: Getter<boolean> },
 ): SearchState {
-  const baseEnabled = computed(() => toValue(searchTerm).trim().length >= MIN_QUERY);
-  const warmEnabled = computed(() => toValue(opts?.warm) === true && baseEnabled.value);
-  const enabled = computed(() => warmEnabled.value || (baseEnabled.value && toValue(opts?.defer) !== true));
+  const term = valueOf(searchTerm);
+  const defer = opts?.defer;
+  const warm = opts?.warm;
+  const baseEnabled = term.trim().length >= MIN_QUERY;
+  const warmEnabled = warm !== undefined && valueOf(warm) === true && baseEnabled;
+  const enabled = warmEnabled || (baseEnabled && !(defer !== undefined && valueOf(defer) === true));
+
   const artificialQ = useArtificialRankings(enabled);
   const openSourceQ = useAllOpenSourceModels(enabled);
   const orQ = useOpenRouterRankings(enabled);
   const decisionQ = useDecisionIndex(enabled);
 
-  const hallucinationRankings = useHallucinationRankings(() => artificialQ.state.value.items, enabled);
+  const artificialItems = artificialQ.state.items;
+  const openSourceItems = openSourceQ.state.items;
+  const orItems = orQ.state.items;
+  const decisionItems = decisionQ.state.items;
 
-  const sources = {
-    aa: computed<SourceConfig>(() =>
-      defineSource(artificialQ.state.value.items, SEARCH_FIELDS.aa, (m) => ({
+  const hallucinationRankings = useHallucinationRankings(artificialItems, enabled);
+
+  const sources = useMemo(
+    (): Record<"aa" | "or" | "os" | "hall" | "decision", SourceConfig> => ({
+      aa: defineSource(artificialItems, SEARCH_FIELDS.aa, (m) => ({
         id: m.id,
         name: m.name,
         source: "modelRankings",
@@ -47,9 +62,7 @@ export function useSearchAllRankings(
         provider: m.model_creators?.name || null,
         link: detailLink("modelRankings", modelId(m)),
       })),
-    ),
-    or: computed<SourceConfig>(() =>
-      defineSource(orQ.state.value.items, SEARCH_FIELDS.or, (e) => ({
+      or: defineSource(orItems, SEARCH_FIELDS.or, (e) => ({
         id: e.id,
         name: e.name,
         source: "openRouterRankings",
@@ -58,9 +71,7 @@ export function useSearchAllRankings(
         provider: e.creator || null,
         link: detailLink("openRouterRankings", e.id),
       })),
-    ),
-    os: computed<SourceConfig>(() =>
-      defineSource(openSourceQ.state.value.items, SEARCH_FIELDS.os, (e) => ({
+      os: defineSource(openSourceItems, SEARCH_FIELDS.os, (e) => ({
         id: e.id,
         name: e.id,
         source: "openSourceRankings",
@@ -69,9 +80,7 @@ export function useSearchAllRankings(
         provider: e.author || null,
         link: detailLink("openSourceRankings", e.id),
       })),
-    ),
-    hall: computed<SourceConfig>(() =>
-      defineSource(hallucinationRankings.value, SEARCH_FIELDS.hall, (e) => ({
+      hall: defineSource(hallucinationRankings, SEARCH_FIELDS.hall, (e) => ({
         id: e.id,
         name: e.model,
         source: "hallucinationRankings",
@@ -80,9 +89,7 @@ export function useSearchAllRankings(
         provider: null,
         link: detailLink("hallucinationRankings", modelId(e)),
       })),
-    ),
-    decision: computed<SourceConfig>(() =>
-      defineSource(decisionQ.state.value.items, SEARCH_FIELDS.decision, (c) => ({
+      decision: defineSource(decisionItems, SEARCH_FIELDS.decision, (c) => ({
         id: c.id,
         name: c.name,
         source: "decisionRankings",
@@ -91,48 +98,33 @@ export function useSearchAllRankings(
         provider: c.creator || null,
         link: detailLink("decisionRankings", c.id),
       })),
-    ),
-  };
-
-  const results = computed(() => {
-    const needle = foldSearchStr(toValue(searchTerm));
-    if (!enabled.value || !baseEnabled.value || !needle) return [];
-    return rankSearchHits([
-      ...collect(sources.aa.value, needle),
-      ...collect(sources.or.value, needle),
-      ...collect(sources.os.value, needle),
-      ...collect(sources.hall.value, needle),
-      ...collect(sources.decision.value, needle),
-    ]);
-  });
-
-  const error = computed(() =>
-    enabled.value
-      ? (artificialQ.state.value.error ??
-        openSourceQ.state.value.error ??
-        orQ.state.value.error ??
-        decisionQ.state.value.error)
-      : null,
+    }),
+    [artificialItems, orItems, openSourceItems, hallucinationRankings, decisionItems],
   );
+
+  const results = useMemo(() => {
+    const needle = foldSearchStr(term);
+    if (!enabled || !baseEnabled || !needle) return [];
+    return rankSearchHits([
+      ...collect(sources.aa, needle),
+      ...collect(sources.or, needle),
+      ...collect(sources.os, needle),
+      ...collect(sources.hall, needle),
+      ...collect(sources.decision, needle),
+    ]);
+  }, [term, enabled, baseEnabled, sources]);
+
+  const error = enabled
+    ? (artificialQ.state.error ?? openSourceQ.state.error ?? orQ.state.error ?? decisionQ.state.error)
+    : null;
 
   return {
     results,
-    isPending: computed(
-      () =>
-        enabled.value &&
-        (artificialQ.state.value.pending ||
-          openSourceQ.state.value.pending ||
-          orQ.state.value.pending ||
-          decisionQ.state.value.pending),
-    ),
-    isError: computed(() => error.value !== null),
+    isPending:
+      enabled &&
+      (artificialQ.state.pending || openSourceQ.state.pending || orQ.state.pending || decisionQ.state.pending),
+    isError: error !== null,
     error,
-    partial: computed(
-      () =>
-        artificialQ.state.value.partial ||
-        openSourceQ.state.value.partial ||
-        orQ.state.value.partial ||
-        decisionQ.state.value.partial,
-    ),
+    partial: artificialQ.state.partial || openSourceQ.state.partial || orQ.state.partial || decisionQ.state.partial,
   };
 }

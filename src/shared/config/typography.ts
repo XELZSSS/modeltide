@@ -1,6 +1,4 @@
 const SANS_FAMILIES = [
-  '"IBM Plex Sans"',
-  '"Plex Fallback"',
   "-apple-system",
   "BlinkMacSystemFont",
   '"Segoe UI"',
@@ -16,7 +14,7 @@ const SANS_FAMILIES = [
 ] as const;
 
 const MONO_FAMILIES = [
-  '"IBM Plex Mono"',
+  '"Geist Mono"',
   "ui-monospace",
   '"SF Mono"',
   '"SFMono-Regular"',

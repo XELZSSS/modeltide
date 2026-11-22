@@ -10,7 +10,7 @@ import { listDir, listDirRecursive, type GuardContext, type GuardRule } from "./
 const COMPONENTS_DIR = "src/client/components";
 const COMPONENT_GROUPS = new Set(["ui", "layout", "feedback", "navigation", "charts", "table"]);
 const KEBAB_STEM = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const COMPONENT_EXTENSIONS = new Set([".vue", ".ts"]);
+const COMPONENT_EXTENSIONS = new Set([".tsx", ".ts"]);
 
 function assertComponentLayout(ctx: GuardContext): void {
   const groups = [...COMPONENT_GROUPS].join(", ");
@@ -27,7 +27,7 @@ function assertComponentLayout(ctx: GuardContext): void {
       }
       const ext = file.name.slice(file.name.lastIndexOf("."));
       if (!COMPONENT_EXTENSIONS.has(ext)) {
-        throw new Error(`${COMPONENTS_DIR}/${entry.name}/${file.name}: only .vue and .ts belong here`);
+        throw new Error(`${COMPONENTS_DIR}/${entry.name}/${file.name}: only .ts and .tsx belong here`);
       }
       const stem = file.name.slice(0, file.name.length - ext.length).split(".")[0] ?? "";
       if (!KEBAB_STEM.test(stem)) {
@@ -95,7 +95,7 @@ const ROUTE_OWNERS = new Set(["src/client/router/paths.ts", "src/shared/utils/mo
 const AA_PAGE_OWNER = "src/shared/utils/models.ts";
 const URL_SCAN_ROOTS = ["src/client", "src/shared", "src/server"];
 const ROUTE_SCANNED_PREFIXES = ["src/client/", "src/shared/"];
-const SCANNED_EXTENSIONS = new Set([".ts", ".vue"]);
+const SCANNED_EXTENSIONS = new Set([".ts", ".tsx"]);
 
 function scannedSources(ctx: GuardContext): { rel: string; src: string }[] {
   const sources: { rel: string; src: string }[] = [];

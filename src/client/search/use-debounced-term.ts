@@ -1,38 +1,30 @@
-import { onUnmounted, ref, watch } from "vue";
+import { useCallback, useEffect, useState } from "react";
 
-export function useDebouncedTerm(initial: string, delayMs: number) {
-  const inputValue = ref(initial);
-  const debounced = ref(initial);
-  const composing = ref(false);
-  let timer: ReturnType<typeof setTimeout> | null = null;
+export function useDebouncedTerm(
+  initial: string,
+  delayMs: number,
+): {
+  inputValue: string;
+  debounced: string;
+  composing: boolean;
+  setInputValue: (value: string) => void;
+  setComposing: (value: boolean) => void;
+  setDebouncedDirect: (value: string) => void;
+} {
+  const [inputValue, setInputValue] = useState(initial);
+  const [debounced, setDebounced] = useState(initial);
+  const [composing, setComposing] = useState(false);
 
-  function clearTimer(): void {
-    if (timer !== null) {
-      clearTimeout(timer);
-      timer = null;
-    }
-  }
+  useEffect(() => {
+    if (composing) return;
+    const timer = setTimeout(() => setDebounced(inputValue), delayMs);
+    return () => clearTimeout(timer);
+  }, [inputValue, composing, delayMs]);
 
-  watch(
-    [inputValue, composing],
-    () => {
-      clearTimer();
-      if (composing.value) return;
-      timer = setTimeout(() => {
-        timer = null;
-        debounced.value = inputValue.value;
-      }, delayMs);
-    },
-    { immediate: true },
-  );
+  const setDebouncedDirect = useCallback((value: string): void => {
+    setDebounced(value);
+    setInputValue(value);
+  }, []);
 
-  onUnmounted(clearTimer);
-
-  function setDebouncedDirect(v: string): void {
-    clearTimer();
-    debounced.value = v;
-    inputValue.value = v;
-  }
-
-  return { inputValue, debounced, setDebouncedDirect, composing };
+  return { inputValue, debounced, composing, setInputValue, setComposing, setDebouncedDirect };
 }

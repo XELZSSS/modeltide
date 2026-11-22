@@ -1,11 +1,21 @@
-import { defineStore } from "pinia";
+import { createStore } from "@/client/utils/store";
 import type { ArtificialAnalysisModel } from "@/shared/types";
 import { STORAGE_KEYS } from "@/shared/config";
 import { modelId } from "@/shared/utils/models";
-import { loadPersistedState, makeStorageSync } from "./make-persisted-store";
+import { loadPersistedState, persistState, syncStorageEvents } from "./storage";
 
 const MAX_COMPARE = 2;
 const COMPARE_STORE_VERSION = 0;
+
+interface CompareState {
+  compareIds: string[];
+  exceedAt: number | null;
+  toggleCompareModel: (model: ArtificialAnalysisModel) => boolean;
+  removeCompareModel: (model: { id?: string; slug?: string }) => void;
+  pruneCompare: (validIds: ReadonlySet<string>) => string[];
+  clearCompare: () => void;
+  clearExceed: () => void;
+}
 
 function cleanIds(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
@@ -20,54 +30,64 @@ function readCompareIds(): string[] {
   return cleanIds(stored.compareIds);
 }
 
-export const useCompareStore = defineStore("compare", {
-  state: () => ({
-    compareIds: readCompareIds(),
-    exceedAt: null as number | null,
-  }),
-  actions: {
-    toggleCompareModel(model: ArtificialAnalysisModel): boolean {
-      const key = modelId(model);
-      if (!key) return false;
-      if (this.compareIds.includes(key)) {
-        this.compareIds = this.compareIds.filter((id) => id !== key);
-        return true;
-      }
-      if (this.compareIds.length >= MAX_COMPARE) {
-        this.exceedAt = Date.now();
-        return false;
-      }
-      this.compareIds = [...this.compareIds, key];
+export const useCompareStore = createStore<CompareState>((set, get) => ({
+  compareIds: readCompareIds(),
+  exceedAt: null,
+  toggleCompareModel: (model) => {
+    const key = modelId(model);
+    if (!key) return false;
+    const ids = get().compareIds;
+    if (ids.includes(key)) {
+      set({ compareIds: ids.filter((id) => id !== key) });
       return true;
-    },
-    removeCompareModel(model: { id?: string; slug?: string }): void {
-      const key = modelId(model);
-      if (!key) return;
-      this.compareIds = this.compareIds.filter((id) => id !== key);
-    },
-    pruneCompare(validIds: ReadonlySet<string>): string[] {
-      const removed = this.compareIds.filter((id) => !validIds.has(id));
-      const kept = this.compareIds.filter((id) => validIds.has(id));
-      if (kept.length !== this.compareIds.length) this.compareIds = kept;
-      return removed;
-    },
-    clearCompare() {
-      this.compareIds = [];
-    },
-    clearExceed() {
-      this.exceedAt = null;
-    },
+    }
+    if (ids.length >= MAX_COMPARE) {
+      set({ exceedAt: Date.now() });
+      return false;
+    }
+    set({ compareIds: [...ids, key] });
+    return true;
   },
-});
+  removeCompareModel: (model) => {
+    const key = modelId(model);
+    if (!key) return;
+    set({ compareIds: get().compareIds.filter((id) => id !== key) });
+  },
+  pruneCompare: (validIds) => {
+    const ids = get().compareIds;
+    const kept = ids.filter((id) => validIds.has(id));
+    if (kept.length !== ids.length) set({ compareIds: kept });
+    return ids.filter((id) => !validIds.has(id));
+  },
+  clearCompare: () => set({ compareIds: [] }),
+  clearExceed: () => set({ exceedAt: null }),
+}));
 
-export const initCompareStorageSync = makeStorageSync({
-  useStore: useCompareStore,
-  kind: "session",
-  key: STORAGE_KEYS.compare,
-  version: COMPARE_STORE_VERSION,
-  snapshot: (store) => ({ compareIds: store.compareIds }),
-  onStorageEvent: (store, parsed) => {
-    const ids = cleanIds((parsed as { state?: { compareIds?: unknown } }).state?.compareIds);
-    if (ids.join("\0") !== store.compareIds.join("\0")) store.compareIds = ids;
-  },
-});
+let compareSyncStarted = false;
+
+export function initCompareStorageSync(): void {
+  if (compareSyncStarted) return;
+  compareSyncStarted = true;
+  persistState<CompareState>(
+    (listener) =>
+      useCompareStore.subscribe((state) => {
+        listener(state);
+      }),
+    () => useCompareStore.getState(),
+    {
+      kind: "session",
+      key: STORAGE_KEYS.compare,
+      version: COMPARE_STORE_VERSION,
+      snapshot: (store) => ({ compareIds: store.compareIds }),
+    },
+  );
+  syncStorageEvents<CompareState>({
+    key: STORAGE_KEYS.compare,
+    version: COMPARE_STORE_VERSION,
+    read: () => useCompareStore.getState(),
+    apply: (state, persisted) => {
+      const ids = cleanIds((persisted as { compareIds?: unknown } | undefined)?.compareIds);
+      if (ids.join("\0") !== state.compareIds.join("\0")) useCompareStore.setState({ compareIds: ids });
+    },
+  });
+}

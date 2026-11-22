@@ -2,8 +2,7 @@ import { bool, numCoerce, numCoerceNonNegative, numericLabel, str, strOr } from 
 import { isoDate } from "@/server/formats/dates";
 import type { ModalityKey } from "@/shared/config";
 import type { ArtificialAnalysisModel, ModelModalities, ModelOmniscienceBreakdown, ModelPricing } from "@/shared/types";
-import { MODALITY_WIRES, type AaOmniscienceBreakdown, type AaRow } from "../wire";
-import { creatorOf, omniscienceBreakdownOf } from "../wire-read";
+import { creatorOf, MODALITY_WIRES, omniscienceBreakdownOf, type AaOmniscienceBreakdown, type AaRow } from "../wire";
 import { compactBenchmarks, compactCodingIndex, ratioAsIs, ratioScore, type RatioWarn } from "./benchmark-scores";
 
 function compactOmniscience(

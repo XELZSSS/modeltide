@@ -6,7 +6,7 @@ import { maxStaleMs } from "./stale";
 import { noteCacheStat } from "./stats";
 import { kvReadWarnGate } from "@/server/util/throttle";
 import { logger, type Logger } from "@/server/api/logger";
-import { errMsg } from "@/server/api/errors";
+import { errMsg } from "@/shared/utils";
 import type { KvStore } from "./kv";
 
 function warnKvReadFailure(log: Logger, err: unknown): void {
