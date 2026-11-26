@@ -39,7 +39,7 @@ export interface AaLeaderboardRow {
 }
 
 export interface AaContestantRow {
-  slug?: unknown;
+  contestantSlug?: unknown;
   name?: unknown;
   creatorName?: unknown;
   kind?: unknown;
@@ -145,7 +145,7 @@ export const OMNISCIENCE_MODALITY_WIRE_NAMES: readonly ModalityWireName[] = [
 
 const AA_FIELD_ALIASES: Record<string, readonly string[]> = {
   itbenchSre: ["itbenchSre", "itBenchSre"],
-  "vials-aa": ["vials-aa", "vialsScore"],
+  "vials-aa": ["vials-aa", "vials"],
 };
 
 interface AaRowFields {

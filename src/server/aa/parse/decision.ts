@@ -32,7 +32,7 @@ function decisionScores(raw: AaDecisionScores | undefined): DecisionScores {
 }
 
 function mapContestant(raw: AaContestantRow): DecisionIndexEntry | null {
-  const id = text(raw.slug);
+  const id = text(raw.contestantSlug);
   const name = text(raw.name);
   const kind = kindOf(text(raw.kind));
   const index = numCoerce(raw.indexScore);

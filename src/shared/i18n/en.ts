@@ -258,7 +258,7 @@ export const en = {
   benchmarkLcr: "LCR",
   benchmarkOmniscience: "Omniscience (signed)",
   benchmarkMmmuPro: "MMMU-Pro",
-  benchmarkTerminalbenchV4_0: "TerminalBench v4.0",
+  benchmarkTerminalbenchV4_1: "TerminalBench v4.1",
   benchmarkAutomationBench: "AutomationBench",
   benchmarkCritpt: "CritPT",
   benchmarkApexAgents: "APEX Agents",

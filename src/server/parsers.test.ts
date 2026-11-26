@@ -42,7 +42,7 @@ describe("aa-parse", () => {
       analystAgent: 0.72,
       terminalBench21: 0.8,
       terminalbenchHard: 0.7,
-      terminalBench40: 0.9,
+      terminalBench41: 0.9,
       scicode: 0.6,
       price1mInputTokens: 1.5,
       price1mOutputTokens: 6,
@@ -100,7 +100,7 @@ describe("aa-parse", () => {
       expect(compact(rawModel()).benchmarks).toMatchObject({
         terminalbench_v2_1: 0.8,
         terminalbench_hard: 0.7,
-        terminalbench_v4_0: 0.9,
+        terminalbench_v4_1: 0.9,
         omniscience: 0.9,
       });
     });

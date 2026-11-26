@@ -14,7 +14,7 @@ export const BENCHMARK_KEYS = [
   "tau_banking",
   "terminalbench_v2_1",
   "terminalbench_hard",
-  "terminalbench_v4_0",
+  "terminalbench_v4_1",
   "terminalbench_science",
   "critpt",
   "critpt_v2_hard",

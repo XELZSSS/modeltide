@@ -255,7 +255,7 @@ export const zh = {
   benchmarkLcr: "LCR",
   benchmarkOmniscience: "全能指数（可为负）",
   benchmarkMmmuPro: "MMMU-Pro",
-  benchmarkTerminalbenchV4_0: "TerminalBench v4.0",
+  benchmarkTerminalbenchV4_1: "TerminalBench v4.1",
   benchmarkAutomationBench: "AutomationBench",
   benchmarkCritpt: "CritPT",
   benchmarkApexAgents: "APEX Agents",
