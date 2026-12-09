@@ -1,4 +1,4 @@
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery, type UseQueryOptions } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { ONE_DAY, PARTIAL_FAIL_TTL_MS, THIRTY_MINUTES, apiPaths, ttlFor } from "@/shared/config";
 import type { ApiDomain, PayloadOf } from "@/shared/contract";
@@ -45,18 +45,10 @@ export function createApiQuery<D extends ApiDomain>(
   const options = {
     queryKey: key,
     queryFn,
-    refetchInterval: (q: { queryKey: readonly unknown[]; state: unknown }) =>
-      partialPollInterval(
-        q as unknown as {
-          queryKey: readonly unknown[];
-          state: { data: unknown; dataUpdateCount: number; errorUpdateCount: number };
-        },
-        isPartialData,
-        partialRefetchMs,
-      ),
-    staleTime: (q: { state: { data: RawPayload<D> | undefined } }) => staleTimeFor(q.state.data),
+    refetchInterval: (q) => partialPollInterval(q, isPartialData, partialRefetchMs),
+    staleTime: (q) => staleTimeFor(q.state.data),
     gcTime: residentMs,
-  } as const;
+  } satisfies UseQueryOptions<RawPayload<D>, Error>;
 
   return {
     key,

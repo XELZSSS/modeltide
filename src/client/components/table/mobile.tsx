@@ -7,7 +7,7 @@ import { ExpandedRowPanel } from "./expanded-row-panel.ts";
 import { useRowList } from "./use-row-list.ts";
 
 interface MobileColumnLayout<T> {
-  primaryCol: DataTableColumn<T>;
+  primaryCol?: DataTableColumn<T>;
   mainStatCol?: DataTableColumn<T>;
   secondaryCols: DataTableColumn<T>[];
 }
@@ -22,7 +22,7 @@ const CARD_CLASS_EXPANDED = cn(
 );
 
 function resolveMobileColumns<T>(columns: DataTableColumn<T>[]): MobileColumnLayout<T> {
-  const primaryCol = columns.find((col) => !col.hiddenMd)!;
+  const primaryCol = columns.find((col) => !col.hiddenMd) ?? columns[0];
   const others = columns.filter((col) => col !== primaryCol);
   const mainStatCol = others.find((col) => col.mobilePrimary) ?? others.find((col) => !col.hiddenMd);
   return { primaryCol, mainStatCol, secondaryCols: others.filter((col) => !col.hiddenMd && col !== mainStatCol) };
@@ -48,9 +48,11 @@ export default function MobileTableBody<T extends object>(props: RowListProps<T>
             )}
             <div className="flex min-w-0 flex-1 flex-col gap-3">
               <div className="flex min-w-0 items-start gap-2">
-                <div className="min-w-0 flex-1">
-                  <CellView render={layout.primaryCol.cell} row={item.row} />
-                </div>
+                {layout.primaryCol && (
+                  <div className="min-w-0 flex-1">
+                    <CellView render={layout.primaryCol.cell} row={item.row} />
+                  </div>
+                )}
                 {layout.mainStatCol && (
                   <div className="flex max-w-[45%] shrink-0 flex-col items-end gap-0.5">
                     {layout.mainStatCol.header && (

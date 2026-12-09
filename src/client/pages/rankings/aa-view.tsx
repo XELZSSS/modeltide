@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { navigate } from "@/client/router";
+import { navigate } from "@/client/router/navigation";
 import { useTranslation } from "@/client/i18n";
 import { useClientTab } from "@/client/hooks/use-client-tab";
 import { VIEW_PARAM } from "@/client/nav/nav-config";

@@ -1,6 +1,6 @@
 import { balancedJsonSlice, type ScanSpend } from "./json-balance";
 import { tryJsonParse } from "./parse";
-import { findNeedlePositions, markerNeedle, markerValueAt } from "./rsc-text";
+import { findNeedlePositions, markerValueAt } from "./rsc-text";
 import { MAX_NEEDLE_CANDIDATES, MAX_RSC_BYTES, MAX_SCAN_CHARS, STREAM_LINE_RE, type RscExtractor } from "./limits";
 import { takeValue } from "./rsc-scan";
 
@@ -30,6 +30,7 @@ function oversizedTrees(
   line: string,
   idx: number,
   marker: string,
+  needle: string,
   budgetChars: number,
 ): { trees: unknown[]; spent: number } {
   let spent = 0;
@@ -46,7 +47,7 @@ function oversizedTrees(
       if (tree !== undefined) return { trees: [tree], spent };
     }
   }
-  const valueAt = markerValueAt(line, idx, markerNeedle(marker));
+  const valueAt = markerValueAt(line, idx, needle);
   if (valueAt === null) return { trees: [], spent };
   const open = line.charAt(valueAt);
   if (open !== "[" && open !== "{") return { trees: [], spent };
@@ -60,13 +61,13 @@ function oversizedTrees(
 
 function needlePositions(
   line: string,
-  markers: readonly string[],
+  needles: readonly string[],
   results: readonly (unknown[] | null)[],
 ): { idx: number; mi: number }[] {
   const positions: { idx: number; mi: number }[] = [];
-  for (let mi = 0; mi < markers.length; mi++) {
+  for (let mi = 0; mi < needles.length; mi++) {
     if (results[mi]) continue;
-    for (const idx of findNeedlePositions(line, markerNeedle(markers[mi]!), MAX_NEEDLE_CANDIDATES)) {
+    for (const idx of findNeedlePositions(line, needles[mi]!, MAX_NEEDLE_CANDIDATES)) {
       positions.push({ idx, mi });
     }
   }
@@ -76,15 +77,16 @@ function needlePositions(
 export function scanOversizedMarkers<T>(
   line: string,
   markers: readonly string[],
+  needles: readonly string[],
   results: (T[] | null)[],
   extract: RscExtractor<T>,
 ): number {
   let resolved = 0;
   let workLeft = MAX_SCAN_CHARS;
-  for (const { idx, mi } of needlePositions(line, markers, results)) {
+  for (const { idx, mi } of needlePositions(line, needles, results)) {
     if (workLeft <= 0) break;
     if (results[mi]) continue;
-    const { trees, spent } = oversizedTrees(line, idx, markers[mi]!, workLeft);
+    const { trees, spent } = oversizedTrees(line, idx, markers[mi]!, needles[mi]!, workLeft);
     workLeft -= spent;
     for (const tree of trees) {
       resolved += offerToMarkers(tree, markers, results, extract);

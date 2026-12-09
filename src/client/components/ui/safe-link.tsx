@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef, MouseEvent, ReactNode } from "react";
-import { navigate } from "@/client/router";
+import { navigate } from "@/client/router/navigation";
 import { isInternalHref } from "@/shared/utils/url";
 
 interface SafeLinkProps extends Omit<ComponentPropsWithoutRef<"a">, "href" | "onClick"> {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react";
-import { historyIndex, isPopstateNavigation } from "@/client/router";
+import { historyIndex, isPopstateNavigation } from "@/client/router/navigation";
 
 const SCROLL_RESTORE_WINDOW_MS = 5_000;
 

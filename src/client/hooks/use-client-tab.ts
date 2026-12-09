@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router";
-import { navigate, usePathname } from "@/client/router";
+import { navigate } from "@/client/router/navigation";
+import { usePathname } from "@/client/router/navigation";
 
 function resolveInitialTab<T extends string>(validTabs: readonly T[], raw: string | null, fallback: T): T {
   return raw != null && (validTabs as readonly string[]).includes(raw) ? (raw as T) : fallback;

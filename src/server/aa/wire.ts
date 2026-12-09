@@ -17,7 +17,7 @@ export interface AaLeaderboardRow {
   release?: unknown;
   name?: unknown;
   shortName?: unknown;
-  paramClass?: unknown;
+  parameters?: unknown;
   deprecated?: unknown;
   isReasoning?: unknown;
   isOpenWeights?: unknown;

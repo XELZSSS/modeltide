@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft } from "@/client/components/ui/icons";
 import type { TranslationKey } from "@/shared/i18n";
 import { useTranslation } from "@/client/i18n";
-import { canGoBack, historyFrom, navigate } from "@/client/router";
+import { canGoBack, historyFrom, navigate } from "@/client/router/navigation";
 import Button from "@/client/components/ui/button";
 
 interface BackButtonProps {

@@ -30,6 +30,15 @@ function resolveLine<T>(
   return resolved;
 }
 
+function resolvedRows<T>(results: readonly (T[] | null)[]): T[][] | null {
+  const rows: T[][] = [];
+  for (const entry of results) {
+    if (entry === null) return null;
+    rows.push(entry);
+  }
+  return rows;
+}
+
 export function parseRscPayloads<T>(
   body: unknown,
   markers: readonly string[],
@@ -51,17 +60,19 @@ export function parseRscPayloads<T>(
       if (line.length > maxLineLen) maxLineLen = line.length;
       unresolved -=
         line.length > MAX_RSC_LINE_CHARS
-          ? scanOversizedMarkers(line, markers, results, extract)
+          ? scanOversizedMarkers(line, markers, needles, results, extract)
           : resolveLine(line, markers, needles, results, extract);
     }
   } catch (err) {
     if (err instanceof UpstreamError) return parseFail(err.message);
     throw err;
   }
-  for (let mi = 0; mi < markers.length; mi++) {
-    if (!results[mi]) return parseFail(rscNotFoundMessage(markers[mi]!, body, maxLineLen));
+  const rows = resolvedRows(results);
+  if (rows === null) {
+    const missing = results.findIndex((entry) => entry === null);
+    return parseFail(rscNotFoundMessage(markers[missing]!, body, maxLineLen));
   }
-  return parseOk(results as T[][]);
+  return parseOk(rows);
 }
 
 export function parseRscPayload<T>(body: unknown, marker: string, extract: RscExtractor<T>): ParseResult<T[]> {

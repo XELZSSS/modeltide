@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { NAV_ENTRIES, type NavEntry } from "@/client/router/nav-items";
-import { usePathname } from "@/client/router";
+import { usePathname } from "@/client/router/navigation";
 import { useTranslation } from "@/client/i18n";
 
 interface NavItem {

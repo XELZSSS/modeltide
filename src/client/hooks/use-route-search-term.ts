@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useSearchStore } from "@/client/stores/search-store";
-import { usePathname } from "@/client/router";
+import { usePathname } from "@/client/router/navigation";
 
 export function useRouteSearchTerm(): {
   term: string;

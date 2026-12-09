@@ -26,6 +26,16 @@ export default defineConfig({
   },
   build: {
     outDir: CLIENT_OUT_DIR_NAME,
+    rollupOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "react-router", test: /node_modules[\\/]react-router/ },
+            { name: "react-vendor", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+          ],
+        },
+      },
+    },
   },
   server: { cors: false, host: "127.0.0.1" },
 });

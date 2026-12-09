@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -59,6 +59,10 @@ function topPanel(): HTMLElement | null {
 }
 
 export function useSheetLock(open: boolean, onClose?: () => void): void {
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
   useEffect(() => {
     const node = open ? topPanel() : null;
     if (!node) return;
@@ -72,7 +76,7 @@ export function useSheetLock(open: boolean, onClose?: () => void): void {
     syncLock();
 
     const onKeydown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape" && !event.isComposing) onClose?.();
+      if (event.key === "Escape" && !event.isComposing) closeRef.current?.();
       if (event.key !== "Tab") return;
       const focusable = node.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
       const firstEl = focusable[0];
@@ -97,5 +101,5 @@ export function useSheetLock(open: boolean, onClose?: () => void): void {
       syncLock();
       trigger?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 }

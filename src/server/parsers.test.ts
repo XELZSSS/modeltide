@@ -43,6 +43,8 @@ describe("aa-parse", () => {
       terminalBench21: 0.8,
       terminalbenchHard: 0.7,
       terminalBench41: 0.9,
+      terminalBench40: 0.5,
+      frontierphysics: 0.4,
       scicode: 0.6,
       price1mInputTokens: 1.5,
       price1mOutputTokens: 6,
@@ -101,6 +103,8 @@ describe("aa-parse", () => {
         terminalbench_v2_1: 0.8,
         terminalbench_hard: 0.7,
         terminalbench_v4_1: 0.9,
+        terminalbench_v4_0: 0.5,
+        frontierphysics: 0.4,
         omniscience: 0.9,
       });
     });
@@ -130,6 +134,7 @@ describe("aa-parse", () => {
       expect(entry?.score).toBeCloseTo(59.3, 10);
       expect(mapEntry({ ...base, indexScore: 59.3 })).toBeNull();
       expect(mapEntry({ ...base, agentName: null })).toBeNull();
+      expect(mapEntry({ ...base, model: { id: "m" } })).toMatchObject({ agent: "Claude Code", model: null });
     });
   });
 
@@ -182,6 +187,15 @@ describe("aa-parse", () => {
   }
 
   describe("parseChangelogModels", () => {
+    it("skips model rows without a release object instead of throwing", () => {
+      const models = [
+        currentModel("claude-opus-5-5-high", "claude-opus-5-5-high", "claude-opus-5-5"),
+        { id: "no-release-id", name: "No Release" },
+      ];
+      const html = `2:${JSON.stringify({ releases: changelogReleases(), initialModels: models })}\n`;
+      expect(parseChangelogModels(html).ok).toBe(false);
+    });
+
     it("extracts nested release references from the leaderboard flight payload, skipping deprecated releases", () => {
       const models = aaUnwrap(parseChangelogModels(changelogHtml()));
       expect(models).toHaveLength(1);
@@ -209,7 +223,7 @@ describe("aa-parse", () => {
       deprecated: false,
       isReasoning: true,
       isOpenWeights: false,
-      paramClass: "large",
+      parameters: 32,
       modelCreatorName: "Anthropic",
       modelCreatorColor: "#cc785c",
       intelligenceIndex: 57.6,
@@ -223,6 +237,8 @@ describe("aa-parse", () => {
       timeToFirstAnswerToken: 8.4,
       scores: {
         "terminalbench-2-1": 0.6,
+        "terminalbench-4-0": 0.55,
+        frontierphysics: 0.45,
         "gpqa-diamond": 0.83,
         "gdpval-aa-normalized": 1586.76,
         "aa-analyst-agent": 0.72,
@@ -246,18 +262,29 @@ describe("aa-parse", () => {
         intelligence_index: 57.6,
         agentic_index: 72,
         release_date: "2026-09-21",
-        size_class: "large",
+        parameters: 32,
         is_reasoning: true,
         pricing: { input: 4, output: 20, cacheHit: 0.2, cacheWrite: 5 },
         speed: { median_output_speed: 146.5, time_to_first_token: 3.2, time_to_first_answer_token: 8.4 },
       });
-      expect(compact(first).benchmarks).toMatchObject({ terminalbench_v2_1: 0.6, gpqa: 0.83 });
+      expect(compact(first).benchmarks).toMatchObject({
+        terminalbench_v2_1: 0.6,
+        terminalbench_v4_0: 0.55,
+        frontierphysics: 0.45,
+        gpqa: 0.83,
+      });
       expect(compact(first).benchmarks?.gdpval).toBe(1586.76);
       const total = compact(first).omniscience_breakdown?.total;
       expect(total?.accuracy).toBe(0.66);
       expect(total?.attempt_rate).toBeNull();
       expect(total?.hallucination_rate).toBeCloseTo(0.586, 10);
       expect(total?.omniscience).toBe(46.4);
+    });
+
+    it("keeps rows that have no release object instead of throwing", () => {
+      const rows = aaUnwrap(parseLeaderboardModels(leaderboardBody([{ ...lbRow, release: undefined }])));
+      expect(rows).toHaveLength(1);
+      expect(compact(rows[0]!).release_date).toBeNull();
     });
 
     it("drops deprecated rows and rows without a usable identity", () => {

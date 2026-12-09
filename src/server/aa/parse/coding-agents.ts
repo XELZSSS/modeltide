@@ -49,8 +49,8 @@ export function mapEntry(entry: AaCodingAgentRow): CodingAgentEntry | null {
 }
 
 function modelShortName(model: Record<string, unknown>): string | null {
-  const release = model.release as { shortName?: unknown; name?: unknown };
-  return textOrNull(release.shortName) ?? textOrNull(release.name);
+  if (!isRecord(model.release)) return null;
+  return textOrNull(model.release.shortName) ?? textOrNull(model.release.name);
 }
 
 function modelOf(entry: AaCodingAgentRow): string | null {

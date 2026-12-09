@@ -50,12 +50,12 @@ function normalizeRow(
   releases: Map<string, ReleaseInfo>,
   seenKeys: Set<BenchmarkKey>,
 ): AaRow | null {
-  const release = row.release as AaModelRelease;
+  const release = isRecord(row.release) ? (row.release as AaModelRelease) : undefined;
   const slug = text(row.id);
   const name = text(row.name);
   if (!slug || !name || row.deprecated === true) return null;
-  const releaseSlug = text(release.slug);
-  const releaseInfo = releases.get(releaseSlug);
+  const releaseSlug = text(release?.slug);
+  const releaseInfo = releaseSlug ? releases.get(releaseSlug) : undefined;
   const scores = scoresOf<LeaderboardScores>(row);
   const normalized: AaRow = {
     slug,
@@ -84,8 +84,7 @@ function normalizeRow(
   };
   const shortName = text(row.shortName);
   if (shortName) normalized.shortName = shortName;
-  const sizeClass = text(row.paramClass);
-  if (sizeClass) normalized.sizeClass = sizeClass;
+  if (row.parameters !== undefined) normalized.parameters = row.parameters;
   if (releaseInfo) normalized.releaseDate = releaseInfo.releaseDate;
   addBenchmarkValues(normalized, row, scores, seenKeys);
   return normalized;

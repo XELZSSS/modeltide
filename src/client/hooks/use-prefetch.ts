@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { routePrefetchTarget } from "@/client/router";
+import { routePrefetchTarget } from "@/client/router/navigation";
 import { preloadChunk } from "@/client/router/lazy-view";
 import { prefetchQueries, type PrefetchTarget } from "@/client/router/prefetch";
 

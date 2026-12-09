@@ -4,7 +4,7 @@ import EmptyState from "@/client/components/feedback/empty-state";
 import { useSuspenseArtificialRankingsState } from "@/client/api/view-models";
 import { useCompareStore } from "@/client/stores";
 import { useCompareModels, usePruneCompareIds } from "@/client/hooks/use-compare-models";
-import { navigate } from "@/client/router";
+import { navigate } from "@/client/router/navigation";
 import SafeLink from "@/client/components/ui/safe-link";
 import { buttonVariants } from "@/client/components/ui/button-variants";
 import PartialNotice from "@/client/components/feedback/partial-notice";

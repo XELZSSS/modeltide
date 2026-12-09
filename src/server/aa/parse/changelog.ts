@@ -1,4 +1,4 @@
-import { text } from "@/server/formats/scalars";
+import { isRecord, text } from "@/server/formats/scalars";
 import { isUnsuitableContent } from "@/server/formats/content-guards";
 import { mapRows, parseFail, parseOk, type ParseResult } from "@/server/formats/parse";
 import { MAX_SCAN_CHARS } from "@/server/formats/limits";
@@ -17,11 +17,11 @@ function collectModelsFrom(
 ): { models: ChangelogModel[]; skipped: number } {
   const { rows: models, dropped } = mapRows(rows, (raw) => {
     const entry: AaChangelogRow = raw;
-    const release = entry.release as AaModelRelease;
+    const release = isRecord(entry.release) ? (entry.release as AaModelRelease) : undefined;
     const slug = text(entry.id);
     const name = text(entry.name);
-    const releaseSlug = text(release.slug);
-    const releaseInfo = releases.get(releaseSlug);
+    const releaseSlug = text(release?.slug);
+    const releaseInfo = releaseSlug ? releases.get(releaseSlug) : undefined;
     if (!releaseInfo) return null;
     if (!isUsableField(slug) || !isUsableField(name) || !isUsableField(releaseInfo.name)) return null;
     return {

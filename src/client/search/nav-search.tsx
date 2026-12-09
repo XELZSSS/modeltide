@@ -3,7 +3,7 @@ import { Search } from "@/client/components/ui/icons";
 import Input from "@/client/components/ui/input";
 import { ICON_BUTTON } from "@/client/components/ui/interactive-classes";
 import { useTranslation } from "@/client/i18n";
-import { navigate } from "@/client/router";
+import { navigate } from "@/client/router/navigation";
 import { errorTextOf } from "@/client/api/present/error-text";
 import SearchResultList from "./search-result-list";
 import SearchStatus from "./search-status";
