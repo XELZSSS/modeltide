@@ -1,19 +1,8 @@
 import { useMemo } from "react";
-import type {
-  ArtificialAnalysisModel,
-  ClosedReleaseEntry,
-  CodingAgentEntry,
-  CursorBenchEntry,
-  DecisionIndexEntry,
-  HallucinationRankingEntry,
-  NewsCategory,
-  NewsItem,
-  OpenRouterRankEntry,
-  OpenSourceModelEntry,
-} from "@/shared/types";
+import type { ArtificialAnalysisModel, HallucinationRankingEntry, NewsCategory } from "@/shared/types";
 import { buildHallucinationRankings } from "@/shared/utils/hallucination";
 import { normalizeHomeDashboard, type NormalizedHomeDashboard } from "./decode/payload";
-import { listStateOf, settledListStateOf, type ListState } from "./list-state";
+import type { ListState } from "./query/list-state";
 import {
   qArtificialList,
   qClosedReleasesList,
@@ -29,13 +18,11 @@ import {
 
 export function useArtificialRankings(enabled = true) {
   const query = qArtificialList.use(enabled);
-  const state = listStateOf<ArtificialAnalysisModel>(query, "artificialIndex", enabled);
-  return { query, state };
+  return { query, state: qArtificialList.toListState(query, enabled) };
 }
 
 export function useSuspenseArtificialRankingsState(): ListState<ArtificialAnalysisModel> {
-  const query = qArtificialList.useSuspense();
-  return settledListStateOf<ArtificialAnalysisModel>(query.data, "artificialIndex");
+  return qArtificialList.useSuspenseListState();
 }
 
 interface SuspenseHomeDashboard {
@@ -49,54 +36,43 @@ export function useSuspenseHomeDashboard(): SuspenseHomeDashboard {
   return { data, updatedAt: query.dataUpdatedAt };
 }
 
-const OPEN_ROUTER_LABEL = "openRouterRankings";
-
 export function useOpenRouterRankings(enabled = true) {
   const query = qOpenRouterList.use(enabled);
-  const state = listStateOf<OpenRouterRankEntry>(query, OPEN_ROUTER_LABEL, enabled);
-  return { query, state };
+  return { query, state: qOpenRouterList.toListState(query, enabled) };
 }
 
-export function useSuspenseOpenRouterRankings(): ListState<OpenRouterRankEntry> {
-  const query = qOpenRouterList.useSuspense();
-  return settledListStateOf<OpenRouterRankEntry>(query.data, OPEN_ROUTER_LABEL);
+export function useSuspenseOpenRouterRankings() {
+  return qOpenRouterList.useSuspenseListState();
 }
 
-export function useSuspenseOpenSourceModelsState(): ListState<OpenSourceModelEntry> {
-  const query = qOpenSourceModelsList.useSuspense();
-  return settledListStateOf<OpenSourceModelEntry>(query.data, "openSourceModels");
+export function useSuspenseOpenSourceModelsState() {
+  return qOpenSourceModelsList.useSuspenseListState();
 }
 
-export function useSuspenseOpenSourceModelState(id: string): ListState<OpenSourceModelEntry> {
-  const query = qOpenSourceModelById(id).useSuspense();
-  return settledListStateOf<OpenSourceModelEntry>(query.data, "openSourceModels");
+export function useSuspenseOpenSourceModelState(id: string) {
+  return qOpenSourceModelById(id).useSuspenseListState();
 }
 
 export function useDecisionIndex(enabled = true) {
   const query = qDecisionIndex.use(enabled);
-  const state = listStateOf<DecisionIndexEntry>(query, "decisionIndex", enabled);
-  return { query, state };
+  return { query, state: qDecisionIndex.toListState(query, enabled) };
 }
 
-export function useSuspenseDecisionIndexState(): ListState<DecisionIndexEntry> {
-  const query = qDecisionIndex.useSuspense();
-  return settledListStateOf<DecisionIndexEntry>(query.data, "decisionIndex");
+export function useSuspenseDecisionIndexState() {
+  return qDecisionIndex.useSuspenseListState();
 }
 
-export function useSuspenseClosedReleasesState(): ListState<ClosedReleaseEntry> {
-  const query = qClosedReleasesList.useSuspense();
-  return settledListStateOf<ClosedReleaseEntry>(query.data, "closedReleases");
+export function useSuspenseClosedReleasesState() {
+  return qClosedReleasesList.useSuspenseListState();
 }
 
-export function useSuspenseNewsState(category: NewsCategory): ListState<NewsItem> {
-  const query = qNewsByCategory(category).useSuspense();
-  return settledListStateOf<NewsItem>(query.data, `news:${category}`);
+export function useSuspenseNewsState(category: NewsCategory) {
+  return qNewsByCategory(category).useSuspenseListState("news:" + category);
 }
 
 export function useAllOpenSourceModels(enabled = true) {
   const query = qOpenSourceModelsList.use(enabled);
-  const state = listStateOf<OpenSourceModelEntry>(query, "openSourceModels", enabled);
-  return { query, state };
+  return { query, state: qOpenSourceModelsList.toListState(query, enabled) };
 }
 
 export function useHallucinationRankings(
@@ -109,12 +85,10 @@ export function useHallucinationRankings(
   );
 }
 
-export function useSuspenseCursorBenchState(): ListState<CursorBenchEntry> {
-  const query = qCursorBench.useSuspense();
-  return settledListStateOf<CursorBenchEntry>(query.data, "cursorBench");
+export function useSuspenseCursorBenchState() {
+  return qCursorBench.useSuspenseListState();
 }
 
-export function useSuspenseCodingAgentRankings(): ListState<CodingAgentEntry> {
-  const query = qCodingAgentRankings.useSuspense();
-  return settledListStateOf<CodingAgentEntry>(query.data, "codingAgentRankings");
+export function useSuspenseCodingAgentRankings() {
+  return qCodingAgentRankings.useSuspenseListState();
 }

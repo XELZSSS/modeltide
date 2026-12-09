@@ -3,9 +3,13 @@ import { listDirRecursive, type GuardContext, type GuardRule } from "./context.t
 const FROZEN_TEST_FILES: readonly string[] = [
   "src/client/api/api.test.ts",
   "src/client/components/table/table.test.ts",
+  "src/client/pages/compare/winner.test.ts",
+  "src/client/pages/home/use-home-stats.test.ts",
   "src/client/pages/pages.test.ts",
   "src/client/search/search.test.ts",
   "src/client/stores/stores.test.ts",
+  "src/client/utils/compare-logic.test.ts",
+  "src/server/aa/parse/assemble.test.ts",
   "src/server/api/api.test.ts",
   "src/server/cache/cache.test.ts",
   "src/server/parsers.test.ts",

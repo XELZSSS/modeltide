@@ -6,8 +6,11 @@ import type { SourcePayload } from "@/shared/types";
 import { isPartialPayload } from "@/shared/types/payload";
 import { fetcher } from "../transport/client";
 import { partialPollInterval } from "./partial-poll";
+import { listStateOf, settledListStateOf, type ListQueryLike, type ListState } from "./list-state";
 
 type RawPayload<D extends ApiDomain> = SourcePayload<PayloadOf<D>>;
+
+type ElementOf<T> = T extends readonly (infer E)[] ? E : never;
 
 const QUERY_DEFAULTS = {
   ttlMs: THIRTY_MINUTES,
@@ -50,12 +53,24 @@ export function createApiQuery<D extends ApiDomain>(
     gcTime: residentMs,
   } satisfies UseQueryOptions<RawPayload<D>, Error>;
 
+  type Element = ElementOf<PayloadOf<D>>;
+  const toListState = (query: ListQueryLike, enabled = true, label: string = domain): ListState<Element> =>
+    listStateOf<Element>(query, label, enabled);
+  const toSettledListState = (data: unknown, label: string = domain): ListState<Element> =>
+    settledListStateOf<Element>(data, label);
+
   return {
     key,
     queryFn,
     options,
+    domain,
+    toListState,
+    toSettledListState,
     use: (enabled = true) => useQuery<RawPayload<D>, Error>({ ...options, enabled }),
+    useListState: (enabled = true) => toListState(useQuery<RawPayload<D>, Error>({ ...options, enabled }), enabled),
     useSuspense: () => useSuspenseQuery<RawPayload<D>, Error>(options),
+    useSuspenseListState: (label?: string) =>
+      toSettledListState(useSuspenseQuery<RawPayload<D>, Error>(options).data, label),
     prefetch: (client: QueryClient) => client.prefetchQuery(options),
   };
 }

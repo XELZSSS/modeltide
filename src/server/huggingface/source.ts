@@ -87,7 +87,7 @@ function parseHFItems(items: HfModel[], ctx: AppContext, rankByUsage: boolean): 
   return bucket;
 }
 
-export const getHomeOpenSourceModels = defineParamSource<OpenSourceModelsQuery, HfModel[], OpenSourceModelEntry[]>(
+export const getOpenSourceModelList = defineParamSource<OpenSourceModelsQuery, HfModel[], OpenSourceModelEntry[]>(
   (params) => cacheKeys.openSourceModels(params.sort),
   {
     ttl: SLOW_TTL_MS,
@@ -133,7 +133,7 @@ export async function getOpenSourceModels(
   ctx: AppContext,
   p: OpenSourceModelsQuery,
 ): Promise<ServedPayload<OpenSourceModelEntry[]>> {
-  if (!p.id) return getHomeOpenSourceModels(ctx, p);
+  if (!p.id) return getOpenSourceModelList(ctx, p);
   const single = await modelByIdSource(ctx, p.id.trim());
   const rows = single.payload.data == null ? [] : [single.payload.data];
   return served({ data: rows, partial: single.payload.partial }, { producedAt: single.producedAt });

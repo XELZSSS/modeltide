@@ -1,6 +1,7 @@
 import type { HomeDashboardData, HomeOpenSourceEntry } from "@/shared/types";
 import { isPartialPayload } from "@/shared/types/payload";
 import { malformedPayload } from "../transport/error";
+import { reportClientWarning } from "@/client/monitoring";
 
 function payloadData(payload: unknown, label: string): unknown {
   if (payload == null) throw new Error(`${label}: payload is null`);
@@ -52,7 +53,7 @@ export function normalizeHomeDashboard(payload: unknown): NormalizedHomeDashboar
   try {
     raw = unwrapObject<HomeDashboardData>(payload, label);
   } catch (err) {
-    console.warn(`[api] dropping malformed ${label} payload:`, err);
+    reportClientWarning("api.decode", err, { label });
   }
   const lists = {} as Record<HomeListField, unknown[]>;
   let malformed = raw == null;
@@ -80,7 +81,7 @@ export function unwrapListPartial<T>(
   try {
     return { data: unwrapList<T>(payload, label), partial, malformed: false };
   } catch (err) {
-    console.warn(`[api] dropping malformed ${label} payload:`, err);
+    reportClientWarning("api.decode", err, { label });
     return { data: [] as T[], partial, malformed: true };
   }
 }

@@ -3,7 +3,7 @@ import { createElement, type ComponentType } from "react";
 type IconAttrs = Record<string, string>;
 type IconNode = readonly (readonly [string, IconAttrs])[];
 
-export interface IconProps {
+interface IconProps {
   size?: number | string;
   className?: string;
   "aria-hidden"?: boolean | "true" | "false";

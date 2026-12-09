@@ -527,6 +527,26 @@ describe("formats-parsers", () => {
       );
       expect(entityTagged?.title).toBe("Real News");
     });
+    it("caps a long feed at the per-feed item limit through the full parse path", () => {
+      const items = Array.from({ length: 200 }, (_, i) =>
+        rssItem(`<title>t${i}</title><link>https://y.example/${i}</link>`),
+      ).join("");
+      const parsed = readFeed(rss(items));
+      expect(parsed).toHaveLength(30);
+      expect(parsed[0]?.title).toBe("t0");
+      expect(parsed[29]?.title).toBe("t29");
+    });
+
+    it("never surfaces content:encoded bodies in parsed items", () => {
+      const marker = "ENCODED-BODY-MARKER-9182";
+      const parsed = readFeed(
+        rssFeed(
+          `<title>One</title><link>https://y.example/one</link><description>short</description><content:encoded><![CDATA[${marker}]]></content:encoded>`,
+        ),
+      );
+      expect(parsed).toHaveLength(1);
+      expect(JSON.stringify(parsed)).not.toContain(marker);
+    });
   });
 
   describe("feed guard", () => {

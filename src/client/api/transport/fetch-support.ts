@@ -1,6 +1,7 @@
 import type { ApiDomain } from "@/shared/config/api";
 import type { ApiErrorBody, ApiErrorKind } from "@/shared/types/api-error";
 import { defaultApiErrorKind } from "@/shared/types/api-error";
+import { reportClientWarning } from "@/client/monitoring";
 
 const CLIENT_FETCH_TIMEOUT_MS = 35_000;
 const MAX_RESPONSE_TEXT_SHOWN = 500;
@@ -62,7 +63,7 @@ export async function parseErrorResponse(res: Response): Promise<ParsedError> {
       if (text) return { message: text.slice(0, MAX_RESPONSE_TEXT_SHOWN), kind };
     }
   } catch (e) {
-    console.warn("[api] failed to parse error response:", e);
+    reportClientWarning("api.fetch", e);
   }
   return { message: `HTTP ${res.status}: ${res.statusText}`, kind };
 }

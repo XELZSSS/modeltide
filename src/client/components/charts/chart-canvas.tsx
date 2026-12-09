@@ -1,5 +1,7 @@
-import { useEffect, useRef, type CanvasHTMLAttributes } from "react";
+import { useEffect, useRef, type CanvasHTMLAttributes, type ReactNode } from "react";
 import { Chart, type ChartData, type ChartOptions, type ChartType } from "chart.js";
+import { cn } from "@/client/utils/cn";
+import { CHART_HEIGHT } from "@/client/charts/theme";
 
 function withoutDataAnimation(options: ChartOptions): ChartOptions {
   return { ...options, animation: { duration: 0 } };
@@ -40,4 +42,12 @@ export default function ChartCanvas({
   );
 
   return <canvas ref={canvasRef} {...canvasProps} />;
+}
+
+export function ChartFrame({ height = CHART_HEIGHT, children }: { height?: string; children?: ReactNode }) {
+  return (
+    <div className={cn("w-full min-w-0 overflow-hidden", height)}>
+      <figure className="relative h-full [&_canvas]:block">{children}</figure>
+    </div>
+  );
 }

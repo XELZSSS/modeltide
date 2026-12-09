@@ -62,7 +62,7 @@ function matchMeta(m: ArtificialAnalysisModel, meta: Record<string, OrMetaEntry>
   return undefined;
 }
 
-export function backfillFromMeta(models: ArtificialAnalysisModel[], meta: Record<string, OrMetaEntry>): number {
+function backfillFromMeta(models: ArtificialAnalysisModel[], meta: Record<string, OrMetaEntry>): number {
   let filled = 0;
   for (const m of models) {
     const entry = matchMeta(m, meta);

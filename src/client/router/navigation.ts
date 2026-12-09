@@ -1,5 +1,6 @@
 import { useLocation, type DataRouter } from "react-router";
 import type { RouteHandle } from "./route-meta";
+import { reportClientWarning } from "@/client/monitoring";
 
 let router: DataRouter | null = null;
 
@@ -57,7 +58,7 @@ export function navigate(to: string, replace = false): void {
   try {
     url = new URL(to, window.location.href);
   } catch {
-    console.warn(`[router] ignoring malformed navigation target: ${to}`);
+    reportClientWarning("router", `ignoring malformed navigation target: ${to}`);
     return;
   }
   if (url.origin !== window.location.origin) {
@@ -69,7 +70,7 @@ export function navigate(to: string, replace = false): void {
   popstateNavigation = false;
   const target = `${url.pathname}${url.search}${url.hash}`;
   void active.navigate(target, { replace, state: { from: window.location.pathname } }).catch((err: unknown) => {
-    console.warn("[router] navigation failed:", err);
+    reportClientWarning("router", err);
   });
 }
 

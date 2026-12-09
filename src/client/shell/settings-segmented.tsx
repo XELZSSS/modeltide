@@ -28,6 +28,7 @@ export default function SettingsSegmented({ value, options, label, idPrefix, onC
       {options.map((option) => (
         <TabButton
           key={option.value}
+          role="radio"
           size="sm"
           active={value === option.value}
           id={`setting-${idPrefix}-${option.value}`}

@@ -2,7 +2,8 @@ import type { AppContext } from "@/server/api/context";
 import { upstreamConfig } from "@/server/upstream/config";
 import { UpstreamError } from "@/server/api/errors";
 import { parseRscPayload } from "@/server/formats/rsc-parser";
-import { defineSource, type FixedSource } from "@/server/pipeline";
+import { defineSource, requireParsed, requireRows, type FixedSource } from "@/server/pipeline";
+import type { ParseResult } from "@/server/formats/parse";
 import { SLOW_TTL_MS } from "@/shared/config";
 import { presentField, type AaRow } from "./wire";
 import { projectFields } from "./parse/enrich-fields";
@@ -47,6 +48,36 @@ function missingFields(rows: readonly AaRow[], fields: readonly (keyof AaRow)[])
     if (seen.size === fields.length) return [];
   }
   return fields.filter((field) => !seen.has(field));
+}
+
+interface AaListSpec<T> {
+  key: string;
+  label: string;
+  path: string;
+  ttl: number;
+  cap?: number;
+  parse: (body: string) => ParseResult<T[]>;
+  post?: (rows: T[]) => T[];
+}
+
+export function defineAaListSource<T>(spec: AaListSpec<T>): FixedSource<T[]> {
+  return defineSource<string, T[]>({
+    key: spec.key,
+    ttl: spec.ttl,
+    label: spec.label,
+    served: true,
+    cap: spec.cap,
+    fetch: (ctx) => fetchAaRsc(ctx, spec.path),
+    parse: (body, ctx) => {
+      const rows = requireRows(
+        requireParsed(spec.parse(body), ctx.log, spec.label),
+        spec.label,
+        "rows",
+        `body=${body.length}B`,
+      );
+      return spec.post ? spec.post(rows) : rows;
+    },
+  });
 }
 
 export function defineEnrichSource(spec: EnrichSpec): FixedSource<AaRow[]> {

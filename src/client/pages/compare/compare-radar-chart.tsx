@@ -15,8 +15,7 @@ import {
 } from "@/client/charts/theme";
 import Card from "@/client/components/layout/card";
 import CardContent from "@/client/components/layout/card-content";
-import ChartCanvas from "@/client/components/charts/chart-canvas";
-import ChartFrame from "@/client/components/charts/chart-frame";
+import ChartCanvas, { ChartFrame } from "@/client/components/charts/chart-canvas";
 import type { ArtificialAnalysisModel } from "@/shared/types";
 import { modelDisplayName, modelId } from "@/shared/utils/models";
 import { formatScore } from "@/shared/utils";

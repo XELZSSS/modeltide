@@ -15,6 +15,7 @@ export default function SearchResultRow({ result, active, optionId, onHover, onS
   const { t } = useTranslation();
 
   return (
+    // Keyboard selection happens on the combobox input via aria-activedescendant; rows are never focused.
     <div
       id={optionId}
       role="option"

@@ -1,4 +1,4 @@
-import { errMsg } from "@/shared/utils";
+import { reportClientWarning } from "@/client/monitoring";
 
 type StorageKind = "local" | "session";
 
@@ -18,13 +18,13 @@ function readPersisted<T>(storage: Storage | null, key: string, version: number)
     const parsed = JSON.parse(raw) as { state?: unknown; version?: unknown } | null;
     if (parsed == null || typeof parsed !== "object") return {};
     if (parsed.version !== version) {
-      console.warn(`[storage] dropping "${key}": stored version ${String(parsed.version)} != ${version}`);
+      reportClientWarning("storage", `dropping "${key}": stored version ${String(parsed.version)} != ${version}`);
       return {};
     }
     const state = parsed.state;
     return state != null && typeof state === "object" ? (state as Partial<T>) : {};
   } catch (err) {
-    console.warn(`[storage] ignoring malformed "${key}": ${errMsg(err)}`);
+    reportClientWarning("storage", err, { key, action: "read" });
     return {};
   }
 }
@@ -34,7 +34,7 @@ function writePersisted<T>(storage: Storage | null, key: string, version: number
   try {
     storage.setItem(key, JSON.stringify({ state, version }));
   } catch (err) {
-    console.warn(`[storage] persist failed for "${key}": ${errMsg(err)}`);
+    reportClientWarning("storage", err, { key, action: "persist" });
   }
 }
 
@@ -106,7 +106,7 @@ export function syncStorageEvents<TState extends object>(spec: StorageEventSpec<
       if (payload == null || typeof payload !== "object" || payload.version !== spec.version) return;
       spec.apply(spec.read(), payload.state);
     } catch (err) {
-      console.warn(`[storage] ignoring malformed "${spec.key}" event: ${errMsg(err)}`);
+      reportClientWarning("storage", err, { key: spec.key, action: "storage-event" });
     }
   };
   window.addEventListener("storage", listener);

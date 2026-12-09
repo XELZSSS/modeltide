@@ -8,7 +8,6 @@
       "files": [
         "src/client/search/combobox.tsx",
         "src/client/search/nav-search.tsx",
-        "src/client/search/search-input.tsx",
         "src/client/search/search-result-row.tsx",
         "src/client/components/ui/sheet.tsx",
         "src/client/components/navigation/tab-button.tsx",
@@ -17,7 +16,8 @@
       ],
       "rules": {
         "jsx-a11y/prefer-tag-over-role": "off",
-        "jsx-a11y/click-events-have-key-events": "off"
+        "jsx-a11y/click-events-have-key-events": "off",
+        "jsx-a11y/role-has-required-aria-props": "off"
       }
     },
     {

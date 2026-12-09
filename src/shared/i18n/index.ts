@@ -1,12 +1,10 @@
-import { en } from "./en.ts";
-import { zh } from "./zh.ts";
+import type { en } from "./en.ts";
 
 export type Lang = "en" | "zh";
 export type TranslationKey = keyof typeof en;
+export type Dictionary = Record<TranslationKey, string>;
 type TranslationParams = Record<string, string | number>;
 export type TFunction = (key: TranslationKey, params?: TranslationParams) => string;
-
-const dictionaries: Record<Lang, Record<TranslationKey, string>> = { en, zh };
 
 export const DOC_META: Record<Lang, { html: string; og: string; ogAlternate: string }> = {
   zh: { html: "zh-CN", og: "zh_CN", ogAlternate: "en_US" },
@@ -23,16 +21,16 @@ function interpolate(template: string, params?: TranslationParams): string {
 
 export function createT(
   lang: Lang,
+  dict: Dictionary,
   opts?: {
     onMissingParam?: (key: TranslationKey, rendered: string) => void;
     onMissingKey?: (key: string, lang: Lang) => void;
   },
 ): TFunction {
-  const dict = dictionaries[lang];
   return (key, params) => {
-    const template = dict[key] ?? en[key] ?? key;
-    if (!(key in dict) && opts?.onMissingKey) opts.onMissingKey(key, lang);
-    const out = interpolate(template, params);
+    const template: string | undefined = dict[key];
+    if (template === undefined && opts?.onMissingKey) opts.onMissingKey(key, lang);
+    const out = interpolate(template ?? key, params);
     if (opts?.onMissingParam && /\{\w+\}/.test(out)) opts.onMissingParam(key, out);
     return out;
   };

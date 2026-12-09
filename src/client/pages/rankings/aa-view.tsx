@@ -94,6 +94,7 @@ export default function AaView({ rankings, partial = false }: AaViewProps) {
           {viewItems.map((item) => (
             <TabButton
               key={item.id}
+              role="radio"
               id={`view-mode-${item.id}`}
               active={viewMode === item.id}
               tabIndex={viewTabIndex(item.id)}

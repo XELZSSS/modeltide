@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from "react";
 
-export interface Store<T extends object> {
+interface Store<T extends object> {
   getState: () => T;
   setState: (patch: Partial<T>) => void;
   subscribe: (listener: (state: T) => void) => () => void;
 }
 
-export type StoreHook<T extends object> = {
+type StoreHook<T extends object> = {
   <U>(selector: (state: T) => U): U;
   (): T;
 } & Store<T>;

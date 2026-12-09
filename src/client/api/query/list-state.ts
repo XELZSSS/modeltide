@@ -1,5 +1,5 @@
-import { unwrapListPartial } from "./decode/payload";
-import { malformedPayload } from "./transport/error";
+import { unwrapListPartial } from "../decode/payload";
+import { malformedPayload } from "../transport/error";
 
 export interface ListState<T> {
   readonly items: T[];
@@ -9,7 +9,7 @@ export interface ListState<T> {
   readonly error: Error | null;
 }
 
-interface ListQueryLike {
+export interface ListQueryLike {
   data: unknown;
   isPending: boolean;
   isError: boolean;

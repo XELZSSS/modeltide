@@ -19,6 +19,7 @@
     "guard": "node build/check.ts",
     "test": "node build/gen-cache-version.cjs && vitest run",
     "test:watch": "node build/gen-cache-version.cjs && vitest",
+    "test:coverage": "node build/gen-cache-version.cjs && vitest run --coverage",
     "clean": "node build/clean.mjs",
     "audit": "npm audit --registry=https://registry.npmjs.org"
   },
@@ -42,6 +43,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "~5.1.2",
     "esbuild": "^0.28.2",
     "oxfmt": "0.79.0",
     "oxlint": "^1.81.0",

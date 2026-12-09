@@ -1,4 +1,4 @@
-import { reportClientError } from "@/client/monitoring";
+import { reportClientError, reportClientWarning } from "@/client/monitoring";
 
 const SW_URL = "/sw.js";
 
@@ -68,6 +68,6 @@ export function unregisterStaleServiceWorker(): void {
     .getRegistrations()
     .then((regs) => Promise.allSettled(regs.map((reg) => reg.unregister())))
     .catch((err) => {
-      console.warn("[pwa] service worker unregister failed:", err);
+      reportClientWarning("pwa", err);
     });
 }

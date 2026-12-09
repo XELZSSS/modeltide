@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import Card from "@/client/components/layout/card";
 import CardContent from "@/client/components/layout/card-content";
 import CardHeader from "@/client/components/layout/card-header";
-import LabeledDot from "@/client/components/ui/labeled-dot";
+import { LabeledDot } from "@/client/components/ui/dot";
 import { useTranslation } from "@/client/i18n";
 import { formatSpeed } from "@/shared/utils";
 import EmptyState from "@/client/components/feedback/empty-state";

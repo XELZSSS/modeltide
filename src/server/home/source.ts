@@ -3,7 +3,7 @@ import { fanOut } from "@/server/fan-out";
 import { getIntelligenceIndex } from "@/server/aa";
 import { getCodingAgentRankings } from "@/server/aa/coding-agents";
 import { getDecisionIndex } from "@/server/aa/decision";
-import { getHomeOpenSourceModels } from "@/server/huggingface/source";
+import { getOpenSourceModelList } from "@/server/huggingface/source";
 import { getCursorBench } from "@/server/cursorbench/source";
 import { getOpenRouterRankings } from "@/server/openrouter/rankings";
 import { FIVE_MINUTES, OPEN_SOURCE_MODELS_DEFAULTS } from "@/shared/config";
@@ -80,7 +80,7 @@ async function fetchHomeDashboard(ctx: AppContext): Promise<PartialData<HomeDash
     ctx,
     [
       { label: "codingAgents", run: () => getCodingAgentRankings(ctx) },
-      { label: "opensource", run: () => getHomeOpenSourceModels(ctx, { ...OPEN_SOURCE_MODELS_DEFAULTS }) },
+      { label: "opensource", run: () => getOpenSourceModelList(ctx, { ...OPEN_SOURCE_MODELS_DEFAULTS }) },
       { label: "artificial", run: () => getIntelligenceIndex(ctx) },
       { label: "cursorBench", run: () => getCursorBench(ctx) },
       { label: "openRouter", run: () => getOpenRouterRankings(ctx) },

@@ -16,6 +16,7 @@ export default function Sheet({ open, onClose, label, children }: SheetProps) {
 
   return createPortal(
     <>
+      {/* Scrim click-to-close; Escape key handling lives in useSheetLock. */}
       <div className="fixed inset-0 z-40 bg-scrim" aria-hidden="true" onClick={onClose} />
       <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center md:items-center">
         <div

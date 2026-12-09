@@ -4,8 +4,7 @@ import { registerBar } from "@/client/charts/register";
 import Card from "@/client/components/layout/card";
 import CardContent from "@/client/components/layout/card-content";
 import CardHeader from "@/client/components/layout/card-header";
-import ChartCanvas from "@/client/components/charts/chart-canvas";
-import ChartFrame from "@/client/components/charts/chart-frame";
+import ChartCanvas, { ChartFrame } from "@/client/components/charts/chart-canvas";
 import {
   AXIS_MAX,
   AXIS_STEP,

@@ -32,6 +32,11 @@ export default defineConfig({
           groups: [
             { name: "react-router", test: /node_modules[\\/]react-router/ },
             { name: "react-vendor", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            {
+              name: "ui-shared",
+              test: /src[\\/]client[\\/]components[\\/](ui|layout|feedback|navigation)[\\/]/,
+            },
+            { name: "shared-utils", test: /src[\\/]shared[\\/](utils|config)[\\/]/ },
           ],
         },
       },
