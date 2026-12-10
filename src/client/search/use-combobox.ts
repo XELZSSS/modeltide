@@ -2,13 +2,7 @@ import { useEffect, useId, useRef } from "react";
 import { useClickOutside } from "@/client/hooks/use-click-outside";
 import { useDebouncedTerm } from "./use-debounced-term";
 import { useListKeyboard } from "./use-list-keyboard";
-
-type Getter<T> = T | (() => T);
-
-function valueOf<T>(v: Getter<T>): T {
-  return typeof v === "function" ? (v as () => T)() : v;
-}
-
+import { valueOf, type Getter } from "@/client/utils/getter";
 interface ComboboxOptions {
   initialValue: string;
   externalValue?: Getter<string>;

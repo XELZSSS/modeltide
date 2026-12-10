@@ -2,13 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import type { ArtificialAnalysisModel } from "@/shared/types";
 import { modelId } from "@/shared/utils/models";
 import { useCompareStore } from "@/client/stores/compare-store";
-
-type Getter<T> = T | (() => T);
-
-function valueOf<T>(v: Getter<T>): T {
-  return typeof v === "function" ? (v as () => T)() : v;
-}
-
+import { valueOf, type Getter } from "@/client/utils/getter";
 export function useCompareModels(rankings: Getter<ArtificialAnalysisModel[]>): ArtificialAnalysisModel[] {
   const compareIds = useCompareStore((state) => state.compareIds);
   const rows = valueOf(rankings);

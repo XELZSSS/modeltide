@@ -38,18 +38,12 @@
   }
 }
 
-@keyframes ui-motion-pop {
-  from {
-    opacity: 0;
-  }
-}
-
 @utility ui-anim-stagger {
   animation-delay: calc(min(var(--motion-stagger-index, 0), var(--motion-stagger-max)) * var(--motion-stagger-step));
 }
 
 @utility ui-anim-pop {
-  animation: ui-motion-pop var(--motion-duration-base) var(--motion-ease-out) backwards;
+  animation: ui-motion-fade var(--motion-duration-base) var(--motion-ease-out) backwards;
   @apply ui-anim-stagger;
 }
 

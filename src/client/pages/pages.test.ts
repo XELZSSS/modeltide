@@ -5,7 +5,7 @@ import { providerStatsOf } from "./rankings/provider-stats";
 
 const providerModel = (creator: string, speed: number | null) =>
   aaModel({
-    model_creators: { name: creator, color: null },
+    model_creators: { name: creator, color: null, logo: null },
     speed:
       speed == null
         ? null
@@ -51,7 +51,8 @@ describe("provider-stats", () => {
     });
 
     it("replaces near-black brand colours with readable, distinct hues", () => {
-      const blackBrand = (creator: string) => aaModel({ model_creators: { name: creator, color: "#000000" } });
+      const blackBrand = (creator: string) =>
+        aaModel({ model_creators: { name: creator, color: "#000000", logo: null } });
       const stats = providerStatsOf([blackBrand("OpenAI"), blackBrand("Z.ai")], t);
       expect(stats.map((s) => s.color)).not.toContain("#000000");
       expect(new Set(stats.map((s) => s.color)).size).toBe(2);

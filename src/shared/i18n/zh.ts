@@ -172,6 +172,8 @@ export const zh = {
   decisionRankings: "决策",
   decisionIndex: "决策指数",
   costPerTask: "每任务成本",
+  weightedCostPerTask: "加权每任务成本",
+  priceClass: "价格档位",
   timePerTask: "每任务耗时",
   accuracyIndex: "准确率指数",
   brier: "Brier 分数",

@@ -15,7 +15,7 @@ export default function SheetBody({ className, children }: SheetBodyProps) {
     <div className="relative">
       <div
         ref={bodyRef}
-        className={cn("flex max-h-[70vh] flex-col gap-5 overflow-y-auto p-5", className)}
+        className={cn("flex max-h-[70vh] flex-col gap-4 overflow-y-auto p-4", className)}
         onScroll={measure}
       >
         {children}

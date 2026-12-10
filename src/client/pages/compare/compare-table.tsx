@@ -43,11 +43,7 @@ export default function CompareTable({ title, rows, models, renderValue }: Compa
           <Card key={modelKeys[index]}>
             <CardContent compact className="flex flex-col gap-3">
               {title && <CardHeader title={title} className="mb-0" />}
-              <p
-                className="flex items-center gap-2 ui-body font-medium"
-                style={{ color: seriesColor(theme, index) }}
-                title={modelDisplayName(model)}
-              >
+              <p className="flex items-center gap-2 ui-body font-medium" title={modelDisplayName(model)}>
                 <Dot size="sm" color={seriesColor(theme, index)} />
                 <span className="min-w-0 break-words md:truncate">{modelDisplayName(model)}</span>
               </p>
@@ -86,10 +82,12 @@ export default function CompareTable({ title, rows, models, renderValue }: Compa
                     key={modelKeys[index]}
                     scope="col"
                     className={cn(CELL, "text-right ui-table-header")}
-                    style={{ color: seriesColor(theme, index) }}
                     title={modelDisplayName(model)}
                   >
-                    <span className="block break-words md:truncate">{modelDisplayName(model)}</span>
+                    <span className="flex items-center justify-end gap-2">
+                      <Dot size="sm" color={seriesColor(theme, index)} />
+                      <span className="min-w-0 break-words md:truncate">{modelDisplayName(model)}</span>
+                    </span>
                   </th>
                 ))}
               </tr>

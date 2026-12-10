@@ -6,7 +6,7 @@ import { defineSource, requireParsed, requireRows, type FixedSource } from "@/se
 import type { ParseResult } from "@/server/formats/parse";
 import { SLOW_TTL_MS } from "@/shared/config";
 import { presentField, type AaRow } from "./wire";
-import { projectFields } from "./parse/enrich-fields";
+import { extractEvaluations, projectFields } from "./parse/enrich-fields";
 import { findLongestData } from "@/server/formats/rsc-data";
 import { AA_FLIGHT_MARKERS } from "./markers";
 
@@ -28,7 +28,8 @@ function parseEnrich(spec: EnrichSpec, body: string): AaRow[] {
   if (!parsed.ok) {
     throw new UpstreamError(`${spec.label} enrichment parse failed: ${parsed.error}`, { retryable: true });
   }
-  return parsed.data.map(projectFields(spec.fields)).map(keyByModelId);
+  const rows = parsed.data.map(extractEvaluations).map(projectFields(spec.fields));
+  return rows.map(keyByModelId);
 }
 
 function keyByModelId(row: AaRow): AaRow {

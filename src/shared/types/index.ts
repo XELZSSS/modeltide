@@ -1,4 +1,10 @@
-export type { ModelPricing, ModelModalities, ModelOmniscienceBreakdown, ArtificialAnalysisModel } from "./catalog.ts";
+export type {
+  ModelPricing,
+  ModelModalities,
+  ModelOmniscienceBreakdown,
+  ModelEvaluationCost,
+  ArtificialAnalysisModel,
+} from "./catalog.ts";
 
 export type {
   OpenRouterRankEntry,

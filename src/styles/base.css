@@ -47,15 +47,15 @@
     cursor: pointer;
   }
 
-  img:not([class*="h-"]):not([class*="w-"]),
-  video:not([class*="h-"]):not([class*="w-"]) {
+  img,
+  video {
     max-width: 100%;
     height: auto;
   }
 
-  svg:not([class*="h-"]):not([class*="w-"]),
-  canvas:not([class*="h-"]):not([class*="w-"]),
-  iframe:not([class*="h-"]):not([class*="w-"]) {
+  svg,
+  canvas,
+  iframe {
     max-width: 100%;
   }
 

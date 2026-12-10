@@ -1,7 +1,13 @@
 import { bool, numCoerce, numCoerceNonNegative, numericLabel, str, strOr } from "@/server/formats/scalars";
 import { isoDate } from "@/server/formats/dates";
 import type { ModalityKey } from "@/shared/config";
-import type { ArtificialAnalysisModel, ModelModalities, ModelOmniscienceBreakdown, ModelPricing } from "@/shared/types";
+import type {
+  ArtificialAnalysisModel,
+  ModelEvaluationCost,
+  ModelModalities,
+  ModelOmniscienceBreakdown,
+  ModelPricing,
+} from "@/shared/types";
 import { creatorOf, MODALITY_WIRES, omniscienceBreakdownOf, type AaOmniscienceBreakdown, type AaRow } from "../wire";
 import { compactBenchmarks, compactCodingIndex, ratioAsIs, ratioScore, type RatioWarn } from "./benchmark-scores";
 
@@ -60,6 +66,20 @@ function speedOf(m: AaRow): ArtificialAnalysisModel["speed"] {
   };
 }
 
+function evaluationCostsOf(m: AaRow): ModelEvaluationCost[] {
+  if (!Array.isArray(m.evaluations)) return [];
+  const costs: ModelEvaluationCost[] = [];
+  for (const entry of m.evaluations) {
+    if (entry === null || typeof entry !== "object") continue;
+    const record = entry as Record<string, unknown>;
+    const slug = str(record.slug);
+    const cost = numCoerceNonNegative(record.weightedCostPerTask);
+    if (!slug || cost == null) continue;
+    costs.push({ slug, weightedCostPerTask: cost });
+  }
+  return costs;
+}
+
 function modalitiesOf(m: AaRow): ModelModalities {
   return { in: pickModalities(m, "input"), out: pickModalities(m, "output") };
 }
@@ -71,11 +91,15 @@ export function compact(m: AaRow, warn?: RatioWarn): ArtificialAnalysisModel {
     slug: str(m.pageSlug),
     name: str(m.name),
     short_name: strOr(m.shortName) ?? null,
-    model_creators: creator.name ? { name: creator.name, color: creator.color || null } : null,
+    model_creators: creator.name
+      ? { name: creator.name, color: creator.color || null, logo: creator.logo || null }
+      : null,
     is_reasoning: bool(m.isReasoning) ?? false,
     is_open_weights: bool(m.isOpenWeights) ?? false,
     parameters: parametersOf(m),
     size_class: strOr(m.sizeClass) ?? numericLabel(m.sizeClass),
+    price_class: strOr(m.priceClass) ?? null,
+    evaluation_costs: evaluationCostsOf(m),
     cost_per_task_usd: numCoerceNonNegative(m.costPerTaskUsd),
     time_per_task_s: numCoerceNonNegative(m.timePerTaskS),
     context_window_tokens: numCoerceNonNegative(m.contextWindowTokens),

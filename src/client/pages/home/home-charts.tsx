@@ -1,17 +1,14 @@
 import { useMemo } from "react";
-import type { ChartData, ChartOptions } from "chart.js";
-import { registerBar } from "@/client/charts/register";
+import ChartFrame from "@/client/components/charts/chart-frame";
+import BarChart from "@/client/components/charts/bar-chart";
 import Card from "@/client/components/layout/card";
 import CardContent from "@/client/components/layout/card-content";
 import CardHeader from "@/client/components/layout/card-header";
-import ChartCanvas, { ChartFrame } from "@/client/components/charts/chart-canvas";
 import {
   AXIS_MAX,
   AXIS_STEP,
   CHART_EMPTY_CLASS,
   RANKING_CHART_HEIGHT,
-  axisTickStyle,
-  cartesianChartOptions,
   ceilToStep,
   seriesColor,
   useChartTheme,
@@ -26,13 +23,9 @@ import { cn } from "@/client/utils/cn";
 import { useDevice } from "@/client/device";
 import type { HomeChartPoint } from "@/shared/types";
 
-registerBar();
-
-const BAR_RADIUS = 3;
 const AXIS_LABEL_MAX_CHARS = 15;
 const MOBILE_AXIS_LABEL_MAX_CHARS = 16;
 const PHONE_ROWS = 7;
-const tickLabel = (value: string | number): string => formatIndex(Number(value));
 
 function axisLabel(value: string, maxChars: number): string {
   return value.length > maxChars ? `${value.slice(0, maxChars - 1)}…` : value;
@@ -61,56 +54,7 @@ export default function HomeCharts({ models }: HomeChartsProps) {
 
   const valueMax = useMemo(() => ceilToStep(rows.reduce((peak, row) => Math.max(peak, row.score), AXIS_MAX)), [rows]);
 
-  const data = useMemo<ChartData<"bar">>(
-    () => ({
-      labels,
-      datasets: [
-        {
-          label: t("score"),
-          data: rows.map((m) => m.score),
-          backgroundColor: seriesColor(theme, 0),
-          borderRadius: BAR_RADIUS,
-          borderSkipped: false,
-          categoryPercentage: 0.7,
-          barPercentage: 0.9,
-        },
-      ],
-    }),
-    [labels, rows, t, theme],
-  );
-
-  const options = useMemo(
-    () =>
-      cartesianChartOptions<"bar", "category">(theme, {
-        interaction: { mode: "index", intersect: false },
-        x: {
-          type: "category",
-          ticks: {
-            ...axisTickStyle(theme),
-            font: { size: 10 },
-            autoSkip: false,
-            maxRotation: isMobile ? 45 : 0,
-            minRotation: isMobile ? 45 : 0,
-          },
-          grid: { display: false },
-        },
-        y: {
-          min: 0,
-          max: valueMax,
-          ticks: { ...axisTickStyle(theme), stepSize: AXIS_STEP, callback: tickLabel },
-        },
-        tooltip: {
-          callbacks: {
-            title: (items) => fullLabels[items[0]?.dataIndex ?? -1] ?? "",
-            label: (ctx) => {
-              const value = ctx.parsed.y;
-              return `${ctx.dataset.label}: ${value == null ? FALLBACK_DASH : formatIndex(value)}`;
-            },
-          },
-        },
-      }) as ChartOptions<"bar">,
-    [theme, isMobile, valueMax, fullLabels],
-  );
+  const values = useMemo(() => rows.map((m) => m.score), [rows]);
 
   const caption = useMemo(() => rows.map((m) => `${m.name}: ${formatIndex(m.score)}`).join("; "), [rows]);
 
@@ -126,7 +70,23 @@ export default function HomeCharts({ models }: HomeChartsProps) {
           />
         ) : (
           <ChartFrame height={RANKING_CHART_HEIGHT}>
-            <ChartCanvas type="bar" data={data} options={options} aria-label={t("intelligenceIndex")} role="img" />
+            <BarChart
+              theme={theme}
+              labels={labels}
+              values={values}
+              max={valueMax}
+              step={AXIS_STEP}
+              color={seriesColor(theme, 0)}
+              legendLabel={t("score")}
+              rotateLabels={isMobile}
+              formatTick={(value) => formatIndex(value)}
+              tooltipTitle={(index) => fullLabels[index] ?? ""}
+              tooltipText={(index) => {
+                const row = rows[index];
+                return `${t("score")}: ${row ? formatIndex(row.score) : FALLBACK_DASH}`;
+              }}
+              ariaLabel={t("intelligenceIndex")}
+            />
             <figcaption className="sr-only">{caption}</figcaption>
           </ChartFrame>
         )}

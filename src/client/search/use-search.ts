@@ -11,14 +11,9 @@ import { SEARCH_FIELDS } from "@/client/search/search-fields";
 import { foldSearchStr } from "@/client/search/match";
 import { defineSource, collect, detailLink, rankSearchHits, type SourceConfig } from "@/client/search/search-rank";
 import { modelId } from "@/shared/utils/models";
+import { valueOf, type Getter } from "@/client/utils/getter";
 
 export const MIN_QUERY = 2;
-
-type Getter<T> = T | (() => T);
-
-function valueOf<T>(v: Getter<T>): T {
-  return typeof v === "function" ? (v as () => T)() : v;
-}
 
 interface SearchState {
   results: SearchResult[];

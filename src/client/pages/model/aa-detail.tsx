@@ -3,6 +3,7 @@ import type { TranslationKey } from "@/shared/i18n";
 import type { ArtificialAnalysisModel } from "@/shared/types";
 import type { BenchmarkKey } from "@/shared/config";
 import {
+  benchmarkLabel,
   formatBoolean,
   formatDate,
   formatDollar,
@@ -67,6 +68,18 @@ export default function AaDetail({ model, showBenchmarks = true, omitBenchmarks 
           )}
           {model.cost_per_task_usd != null && (
             <InfoRow label={t("costPerTask")}>{formatDollar(model.cost_per_task_usd, t)}</InfoRow>
+          )}
+          {model.price_class && <InfoRow label={t("priceClass")}>{titleCase(model.price_class)}</InfoRow>}
+          {model.evaluation_costs.length > 0 && (
+            <InfoRow label={t("weightedCostPerTask")}>
+              <span className="flex flex-col items-end gap-0.5">
+                {model.evaluation_costs.map((entry) => (
+                  <span key={entry.slug} className="whitespace-nowrap">
+                    {benchmarkLabel(entry.slug, t)}: {formatDollar(entry.weightedCostPerTask, t)}
+                  </span>
+                ))}
+              </span>
+            </InfoRow>
           )}
           {model.time_per_task_s != null && (
             <InfoRow label={t("timePerTask")}>{formatDurationMs(model.time_per_task_s * 1000, t)}</InfoRow>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161616" />
     <meta
       name="description"
       content="ModelTide - AI model data dashboard: rankings, benchmarks, pricing and releases"
@@ -38,7 +38,7 @@
       }
 
       html.dark {
-        background: #09090b;
+        background: #161616;
       }
     </style>
     <script>
@@ -61,7 +61,7 @@
         if (dark) document.documentElement.classList.add("dark");
         document.documentElement.style.colorScheme = dark ? "dark" : "light";
         var metas = document.querySelectorAll("meta[name='theme-color']");
-        for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", dark ? "#09090b" : "#ffffff");
+        for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", dark ? "#161616" : "#ffffff");
         var nav = typeof navigator !== "undefined" && navigator.language ? navigator.language : "";
         var resolved = lang || (/^en/i.test(nav) ? "en" : "zh");
         document.documentElement.lang = boot.docLang[resolved];

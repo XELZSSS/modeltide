@@ -21,7 +21,9 @@ export function hexToRgba(hex: string, alpha: number): string {
 }
 
 const PROVIDER_TARGET_LUMINANCE = 0.2;
-const PROVIDER_SATURATION = 0.62;
+const PROVIDER_SATURATION_MIN = 0.35;
+const PROVIDER_SATURATION_MAX = 0.65;
+const PROVIDER_SATURATION_FALLBACK = 0.55;
 const GOLDEN_ANGLE = 137.508;
 
 function srgbToLinear(channel: number): number {
@@ -53,6 +55,18 @@ function hueOf([r, g, b]: readonly [number, number, number]): number | null {
   return degrees < 0 ? degrees + 360 : degrees;
 }
 
+function saturationOf([r, g, b]: readonly [number, number, number]): number {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const delta = max - min;
+  if (delta === 0) return 0;
+  const lightness = (max + min) / 2;
+  return Math.min(1, delta / (1 - Math.abs(2 * lightness - 1)));
+}
+
 function sextantToRgb(h: number, chroma: number, x: number): [number, number, number] {
   switch (Math.floor(h)) {
     case 0:
@@ -79,15 +93,15 @@ function hslToRgb(hue: number, saturation: number, lightness: number): [number, 
   return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
 }
 
-function midToneAt(hue: number): string {
+function midToneAt(hue: number, saturation: number): string {
   let low = 0.15;
   let high = 0.8;
   for (let i = 0; i < 12; i++) {
     const mid = (low + high) / 2;
-    if (luminanceOf(hslToRgb(hue, PROVIDER_SATURATION, mid)) > PROVIDER_TARGET_LUMINANCE) high = mid;
+    if (luminanceOf(hslToRgb(hue, saturation, mid)) > PROVIDER_TARGET_LUMINANCE) high = mid;
     else low = mid;
   }
-  return `hsl(${Math.round(hue)}, ${Math.round(PROVIDER_SATURATION * 100)}%, ${Math.round(low * 100)}%)`;
+  return `hsl(${Math.round(hue)}, ${Math.round(saturation * 100)}%, ${Math.round(low * 100)}%)`;
 }
 
 function hueFromSeed(seed: string): number {
@@ -96,14 +110,19 @@ function hueFromSeed(seed: string): number {
 
 export function providerDotColor(brand: string | null | undefined, seed: string, used: Set<string>): string {
   const rgb = brand ? parseRgb(brand) : null;
-  let hue = (rgb ? hueOf(rgb) : null) ?? hueFromSeed(seed);
+  const brandHue = rgb ? hueOf(rgb) : null;
+  let hue = brandHue ?? hueFromSeed(seed);
+  const saturation =
+    rgb && brandHue !== null
+      ? Math.min(PROVIDER_SATURATION_MAX, Math.max(PROVIDER_SATURATION_MIN, saturationOf(rgb)))
+      : PROVIDER_SATURATION_FALLBACK;
   for (let i = 0; i < 36; i++) {
-    const candidate = midToneAt(hue);
+    const candidate = midToneAt(hue, saturation);
     if (!used.has(candidate)) {
       used.add(candidate);
       return candidate;
     }
     hue = (hue + GOLDEN_ANGLE) % 360;
   }
-  return midToneAt(hue);
+  return midToneAt(hue, saturation);
 }

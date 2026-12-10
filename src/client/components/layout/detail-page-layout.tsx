@@ -24,7 +24,7 @@ export default function DetailPageLayout({
 }: DetailPageLayoutProps) {
   return (
     <PageContainer>
-      <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
+      <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
         <BackButton labelKey={backLabelKey} to={backTo} />
         <div className={DETAIL_BLOCK_GAP}>
           <PageHeader compact={compact} title={title} description={description} />

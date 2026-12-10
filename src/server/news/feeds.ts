@@ -6,7 +6,7 @@ const GOOGLE_AI_BLOG = "https://blog.google/technology/ai/rss/";
 const SIMON_WILLISON = "https://simonwillison.net/atom/everything/";
 const HF_BLOG = "https://huggingface.co/blog/feed.xml";
 const INFOQ_AI = "https://feed.infoq.com/ai-ml-data-eng/";
-const NEXT_PLATFORM = "https://www.nextplatform.com/feed/";
+const EE_TIMES = "https://www.eetimes.com/feed/";
 const SERVE_THE_HOME = "https://www.servethehome.com/feed/";
 const NVIDIA_BLOG = "https://blogs.nvidia.com/feed/";
 const GOOGLE_RESEARCH = "https://research.google/blog/rss/";
@@ -31,7 +31,7 @@ export const rssFeeds: Record<NewsCategory, readonly NewsFeed[]> = {
     { id: "newsInfoQ", url: INFOQ_AI, sourceName: "InfoQ" },
   ],
   hardware: [
-    { id: "newsNextPlatform", url: NEXT_PLATFORM, sourceName: "The Next Platform" },
+    { id: "newsEeTimes", url: EE_TIMES, sourceName: "EE Times" },
     { id: "newsServeTheHome", url: SERVE_THE_HOME, sourceName: "ServeTheHome" },
     { id: "newsNvidia", url: NVIDIA_BLOG, sourceName: "NVIDIA" },
   ],

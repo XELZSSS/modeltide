@@ -174,6 +174,8 @@ export const en = {
   decisionRankings: "Decision",
   decisionIndex: "Decision Index",
   costPerTask: "Cost per task",
+  weightedCostPerTask: "Weighted cost per task",
+  priceClass: "Price class",
   timePerTask: "Time per task",
   accuracyIndex: "Accuracy index",
   brier: "Brier score",

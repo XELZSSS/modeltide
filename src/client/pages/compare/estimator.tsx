@@ -7,6 +7,7 @@ import type { ArtificialAnalysisModel } from "@/shared/types";
 import Card from "@/client/components/layout/card";
 import CardContent from "@/client/components/layout/card-content";
 import CardHeader from "@/client/components/layout/card-header";
+import Dot from "@/client/components/ui/dot";
 import { useTranslation } from "@/client/i18n";
 import { seriesColor, useChartTheme } from "@/client/charts/theme";
 import { useCostEstimates } from "./cost-inputs";
@@ -61,12 +62,9 @@ export default function Estimator({ models }: EstimatorProps) {
               const best = isBestCost(model);
               return (
                 <div key={modelKeyOf(model, index)} className="flex items-center justify-between gap-2">
-                  <span
-                    className="min-w-0 ui-body break-words md:truncate"
-                    style={{ color: seriesColor(theme, index) }}
-                    title={modelDisplayName(model)}
-                  >
-                    {modelDisplayName(model)}
+                  <span className="flex min-w-0 items-center gap-2 ui-body" title={modelDisplayName(model)}>
+                    <Dot size="sm" color={seriesColor(theme, index)} />
+                    <span className="min-w-0 break-words md:truncate">{modelDisplayName(model)}</span>
                   </span>
                   {monthly != null ? (
                     <span className={cn("ui-mono-value", best && "font-semibold text-success")}>

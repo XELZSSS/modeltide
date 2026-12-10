@@ -4,7 +4,6 @@ import { REPO_URL } from "@/client/nav/nav-config";
 import { usePrefetch } from "@/client/hooks/use-prefetch";
 import { FOCUS_RING, ICON_BUTTON } from "@/client/components/ui/interactive-classes";
 import { PAGE_GUTTER, PAGE_WIDTH } from "@/client/nav/layout";
-import { PATHS } from "@/client/router/paths";
 import NavSearch from "@/client/search/nav-search";
 import ThemeToggle from "./theme-toggle";
 import LanguageToggle from "./language-toggle";
@@ -19,16 +18,10 @@ export default function DesktopNav() {
 
   return (
     <nav
-      className="sticky top-0 z-30 hidden h-14 shrink-0 items-center border-b border-border bg-bg-primary md:flex"
+      className="sticky top-0 z-30 hidden h-12 shrink-0 items-center border-b border-border bg-bg-primary md:flex"
       aria-label={t("navPrimary")}
     >
       <div className={INNER}>
-        <Link
-          to={PATHS.home}
-          className={`mr-3 shrink-0 rounded-md ui-card-title font-semibold tracking-title text-text-primary ui-motion hoverable:hover:opacity-70 ${FOCUS_RING}`}
-        >
-          {t("appName")}
-        </Link>
         <div className="flex items-center gap-0.5">
           {all.map((item) => (
             <Link

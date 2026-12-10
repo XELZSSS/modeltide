@@ -1,17 +1,10 @@
 import { useMemo } from "react";
-import type { ChartData, ChartOptions } from "chart.js";
-import { registerDoughnut } from "@/client/charts/register";
 import Card from "@/client/components/layout/card";
 import CardContent from "@/client/components/layout/card-content";
 import CardHeader from "@/client/components/layout/card-header";
-import ChartCanvas, { ChartFrame } from "@/client/components/charts/chart-canvas";
-import {
-  CHART_EMPTY_CLASS,
-  FLEX_CHART_HEIGHT,
-  chartBase,
-  defaultTooltipOptions,
-  useChartTheme,
-} from "@/client/charts/theme";
+import ChartFrame from "@/client/components/charts/chart-frame";
+import DoughnutChart, { type DoughnutSlice } from "@/client/components/charts/doughnut-chart";
+import { CHART_EMPTY_CLASS, FLEX_CHART_HEIGHT, useChartTheme } from "@/client/charts/theme";
 import EmptyState from "@/client/components/feedback/empty-state";
 import { useTranslation } from "@/client/i18n";
 import { formatPercent, formatShortNumber } from "@/shared/utils";
@@ -22,8 +15,6 @@ import { OTHER_TASK_KEY, UNTAGGED_TASK_KEY, taskLabel, type TaskSlice } from "@/
 import { useDevice } from "@/client/device";
 import Dot from "@/client/components/ui/dot";
 import type { TFunction } from "@/shared/i18n";
-
-registerDoughnut();
 
 interface OpenSourceCardProps {
   tasks: TaskSlice[];
@@ -53,60 +44,26 @@ export default function OpenSourceCard({ tasks, trending }: OpenSourceCardProps)
     return tasks.map((_, i) => available[i % available.length]!);
   }, [theme, tasks]);
 
-  const data = useMemo<ChartData<"doughnut">>(
-    () => ({
-      labels: tasks.map((s) => sliceLabelOf(s, t)),
-      datasets: [
-        {
-          data: tasks.map((s) => s.total),
-          backgroundColor: sliceColors,
-          borderColor: theme.tooltipBg,
-          borderWidth: 2,
-          borderRadius: 3,
-          spacing: 1,
-          hoverOffset: 0,
-        },
-      ],
-    }),
-    [tasks, sliceColors, t, theme],
-  );
-
-  const options = useMemo<ChartOptions<"doughnut">>(
-    () => ({
-      ...chartBase,
-      cutout: "62%",
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          ...defaultTooltipOptions(theme),
-          callbacks: {
-            label: (ctx) => {
-              const v = ctx.parsed;
-              return `${ctx.label}: ${formatShortNumber(v, t("notAvailable"))} (${percentOf(v, total, t)})`;
-            },
-          },
-        },
-      },
-    }),
-    [theme, t, total],
-  );
-
-  const caption = useMemo(
+  const slices = useMemo<DoughnutSlice[]>(
     () =>
-      tasks
-        .map(
-          (s) =>
-            `${sliceLabelOf(s, t)}: ${formatShortNumber(s.total, t("notAvailable"))} (${percentOf(s.total, total, t)})`,
-        )
-        .join("; "),
-    [tasks, t, total],
+      tasks.map((slice, index) => {
+        const label = sliceLabelOf(slice, t);
+        return {
+          value: slice.total,
+          color: sliceColors[index]!,
+          tooltipText: `${label}: ${formatShortNumber(slice.total, t("notAvailable"))} (${percentOf(slice.total, total, t)})`,
+        };
+      }),
+    [tasks, sliceColors, t, total],
   );
+
+  const caption = useMemo(() => slices.map((slice) => slice.tooltipText).join("; "), [slices]);
 
   return (
     <Card className="h-full">
       <CardContent className="flex h-full flex-col">
         <CardHeader title={t("openSourceTrendingStats")} subtitle={t("huggingFaceSource")} />
-        <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+        <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex min-w-0 flex-col">
             <p className="mb-2 ui-caption font-medium">{t("opensourceTaskShare")}</p>
             {tasks.length === 0 ? (
@@ -117,13 +74,7 @@ export default function OpenSourceCard({ tasks, trending }: OpenSourceCardProps)
               />
             ) : (
               <ChartFrame height={FLEX_CHART_HEIGHT}>
-                <ChartCanvas
-                  type="doughnut"
-                  data={data}
-                  options={options}
-                  aria-label={t("opensourceTaskShare")}
-                  role="img"
-                />
+                <DoughnutChart theme={theme} slices={slices} ariaLabel={t("opensourceTaskShare")} />
                 <figcaption className="sr-only">{caption}</figcaption>
               </ChartFrame>
             )}

@@ -4,6 +4,12 @@ import type { BenchmarkKey } from "./benchmark.ts";
 interface ModelCreators {
   name: string;
   color: string | null;
+  logo: string | null;
+}
+
+export interface ModelEvaluationCost {
+  slug: string;
+  weightedCostPerTask: number;
 }
 
 export interface ModelPricing {
@@ -47,6 +53,8 @@ export interface ArtificialAnalysisModel {
   is_open_weights: boolean;
   parameters: number | null;
   size_class: string | null;
+  price_class: string | null;
+  evaluation_costs: ModelEvaluationCost[];
   cost_per_task_usd: number | null;
   time_per_task_s: number | null;
   context_window_tokens: number | null;

@@ -1,4 +1,3 @@
-import { PATHS } from "./router/paths";
 import { initCompareStorageSync, initCostStorageSync, initSettingsStorageSync } from "./stores";
 import { registerServiceWorker, unregisterStaleServiceWorker } from "./pwa-client";
 import { FONT_LOAD_SPECS } from "@/shared/pwa";
@@ -14,7 +13,6 @@ function loadFonts(): void {
 function boot(): void {
   registerServiceWorker();
   unregisterStaleServiceWorker();
-  if (window.location.pathname === PATHS.home) void import("./charts/register");
   preloadChunk(loadSettingsSheet);
   preloadChunk(loadMobileMoreSheet);
   loadFonts();

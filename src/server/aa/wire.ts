@@ -23,8 +23,11 @@ export interface AaLeaderboardRow {
   isOpenWeights?: unknown;
   modelCreatorName?: unknown;
   modelCreatorColor?: unknown;
+  modelCreatorLogo?: unknown;
+  priceClass?: unknown;
   intelligenceIndex?: unknown;
   intelligenceIndexCostPerTask?: unknown;
+  intelligenceIndexCost?: unknown;
   intelligenceIndexTimePerTask?: unknown;
   omniscience?: unknown;
   price1mInputTokens?: unknown;
@@ -169,9 +172,12 @@ interface AaRowFields {
   outputSpeed?: unknown;
   timeToFirstToken?: unknown;
   timeToFirstAnswerToken?: unknown;
+  intelligenceIndexCostPerTask?: unknown;
   costPerTaskUsd?: unknown;
   timePerTaskS?: unknown;
   pageSlug?: unknown;
+  priceClass?: unknown;
+  evaluations?: unknown;
   omniscience?: unknown;
   omniscienceBreakdown?: unknown;
   omniscienceHallucinationRate?: unknown;
@@ -221,7 +227,7 @@ export function isLeaderboardRow(row: Record<string, unknown>): row is Record<st
   return AA_ROW_GATES.leaderboardIndex in row;
 }
 
-export function creatorOf(row: AaRow): { name: string; color: string } {
+export function creatorOf(row: AaRow): { name: string; color: string; logo: string } {
   const creator = isRecord(row.creator) ? row.creator : undefined;
-  return { name: text(creator?.name), color: text(creator?.color) };
+  return { name: text(creator?.name), color: text(creator?.color), logo: text(creator?.logo) };
 }

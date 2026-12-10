@@ -16,6 +16,8 @@ export function aaModel(fields: Partial<ArtificialAnalysisModel> = {}): Artifici
     is_open_weights: false,
     parameters: null,
     size_class: null,
+    price_class: null,
+    evaluation_costs: [],
     context_window_tokens: null,
     cost_per_task_usd: null,
     time_per_task_s: null,

@@ -36,6 +36,54 @@ function assertChartPalette(css: string): void {
   }
 }
 
+function hexVar(block: string, varName: string): string {
+  const value = new RegExp(`--${varName}:\\s*(#[0-9a-fA-F]{6});`).exec(block)?.[1];
+  if (value === undefined) {
+    throw new Error(`src/styles/theme.css: --${varName} hex value missing`);
+  }
+  return value;
+}
+
+function relativeLuminance(hex: string): number {
+  const channel = (offset: number): number => {
+    const srgb = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+function contrastRatio(fg: string, bg: string): number {
+  const first = relativeLuminance(fg);
+  const second = relativeLuminance(bg);
+  const [hi, lo] = first > second ? [first, second] : [second, first];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+// --text-tertiary backs small text (ui-meta, captions), so it must clear WCAG AA against every
+// surface it can sit on, in both themes; --bg-secondary is the hardest case in each.
+function assertTextTertiaryContrast(css: string): void {
+  const blocks: readonly { label: string; text: string | undefined }[] = [
+    { label: ":root (light)", text: /:root\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] },
+    { label: ".dark", text: /\.dark\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] },
+  ];
+  for (const { label, text } of blocks) {
+    if (text === undefined) {
+      throw new Error(`src/styles/theme.css: ${label} block missing`);
+    }
+    const tertiary = hexVar(text, "text-tertiary");
+    for (const bgName of ["bg-primary", "bg-secondary", "bg-card"] as const) {
+      const bg = hexVar(text, bgName);
+      const ratio = contrastRatio(tertiary, bg);
+      if (ratio < 4.5) {
+        throw new Error(
+          `src/styles/theme.css: ${label} --text-tertiary (${tertiary}) on --${bgName} (${bg}) is ${ratio.toFixed(2)}:1, ` +
+            `below WCAG AA 4.5:1 for normal text.`,
+        );
+      }
+    }
+  }
+}
+
 const COLOR_SITES: readonly { file: string; required: readonly string[] }[] = [
   {
     file: "index.html",
@@ -105,6 +153,7 @@ export const tokensRule: GuardRule = {
     assertFontStack(themeCss, "font-sans", FONT_STACK_SANS);
     assertFontStack(themeCss, "font-mono", FONT_STACK_MONO);
     assertChartPalette(themeCss);
+    assertTextTertiaryContrast(themeCss);
     assertFontFiles(html, ctx.readText("src/styles/globals.css"));
   },
 };

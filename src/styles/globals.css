@@ -13,6 +13,9 @@
   }
 }
 
+/* Dark mode is class-driven (see app-shell); the default media-based dark: variant would mismatch it. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @font-face {
   font-family: "Geist Mono";
   font-style: normal;

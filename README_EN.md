@@ -48,7 +48,7 @@
 | ----------- | --------------------------------------------------- |
 | Industry    | TechCrunch, Ars Technica, Google AI                 |
 | Open Source | Simon Willison, Hugging Face, InfoQ                 |
-| Hardware    | The Next Platform, ServeTheHome, NVIDIA             |
+| Hardware    | EE Times, ServeTheHome, NVIDIA                      |
 | Research    | Google Research, Google DeepMind, Apple ML Research |
 
 Releases (`/releases`) come from the release data embedded in the Artificial Analysis leaderboard page, so they share its fetch and its cache entry

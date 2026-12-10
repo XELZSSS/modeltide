@@ -4,12 +4,12 @@ import type { Plugin } from "vite";
 import { rootDir } from "../vite.shared.ts";
 const MOTION_CSS = path.join(rootDir, "src/styles/motion.css");
 const CLIENT_DIR = path.join(rootDir, "src/client");
-const MOTION_TIMING = path.join(CLIENT_DIR, "motion", "index.ts");
+const MOTION_TIMING = path.join(CLIENT_DIR, "components", "ui", "loading-dots.tsx");
 const SOURCE_EXTENSIONS = new Set([".tsx", ".ts"]);
 
-const MOTION_FAST_DECLARATION = /export const MOTION_FAST_MS = (\d+);/;
+const MOTION_FAST_DECLARATION = /const MOTION_FAST_MS = (\d+);/;
 
-const EXEMPT_DIRS = new Set([path.join(CLIENT_DIR, "motion")]);
+const EXEMPT_DIRS = new Set<string>();
 
 const MOTION_FAMILIES = ["ui-anim", "ui-motion", "ui-press"] as const;
 
@@ -47,12 +47,12 @@ function assertFastDuration(css: string, timing: string): void {
   const constant = MOTION_FAST_DECLARATION.exec(timing)?.[1];
   if (constant === undefined) {
     throw new Error(
-      "src/client/motion/index.ts: no `export const MOTION_FAST_MS = <number>;` declaration to pin motion.css against",
+      "src/client/components/ui/loading-dots.tsx: no `const MOTION_FAST_MS = <number>;` declaration to pin motion.css against",
     );
   }
   if (declared !== constant) {
     throw new Error(
-      `src/styles/motion.css: --motion-duration-fast is ${declared ?? "unset"}, but MOTION_FAST_MS in src/client/motion/index.ts is ${constant}`,
+      `src/styles/motion.css: --motion-duration-fast is ${declared ?? "unset"}, but MOTION_FAST_MS in src/client/components/ui/loading-dots.tsx is ${constant}`,
     );
   }
 }

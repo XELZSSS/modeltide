@@ -1,7 +1,8 @@
+import { FOCUS_RING } from "./interactive-classes";
 import { variants } from "./variants";
 
 export const buttonVariants = variants({
-  base: "inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap ui-press ui-motion focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  base: `inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap ui-press ui-motion focus-visible:border-ring ${FOCUS_RING} disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0`,
   variants: {
     variant: {
       primary:
@@ -11,9 +12,9 @@ export const buttonVariants = variants({
       ghost: "text-text-secondary hoverable:hover:bg-surface-hover hoverable:hover:text-text-primary",
     },
     size: {
-      sm: "h-10 px-3 ui-label md:h-8 md:px-3",
+      sm: "h-9 px-3 ui-label md:h-8 md:px-3",
       md: "h-10 px-4 ui-label md:h-9",
-      icon: "size-10 md:size-9",
+      icon: "size-10 md:size-8",
     },
   },
   defaults: { variant: "ghost", size: "sm" },

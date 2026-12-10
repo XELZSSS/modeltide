@@ -8,9 +8,9 @@ function usableFields(fields: (string | null | undefined)[]): string[] {
 
 export function matchFolded(folded: string[], needle: string): { matched: boolean; score: number } {
   if (!needle) return { matched: false, score: 0 };
-  for (const f of folded) if (f === needle) return { matched: true, score: 4 };
   let best = 0;
   for (const f of folded) {
+    if (f === needle) return { matched: true, score: 4 };
     if (f.startsWith(needle)) best = Math.max(best, 3);
     else if (f.includes(needle)) best = Math.max(best, 2);
   }

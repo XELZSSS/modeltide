@@ -76,7 +76,7 @@ export default function HomeContent() {
         ))}
       </dl>
 
-      <div className="mt-8 grid grid-cols-1 items-stretch gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-12">
+      <div className="mt-8 grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:grid-cols-12">
         <div className="md:col-span-2 lg:col-span-12">
           <SafeLink href={TAB_HREFS.intelligence} className={CARD_LINK}>
             <IndexRankingChart models={dashboardData.intelligence} />

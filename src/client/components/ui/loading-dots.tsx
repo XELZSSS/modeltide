@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/client/utils/cn";
 import { useTranslation } from "@/client/i18n";
-import { MOTION_FAST_MS } from "@/client/motion";
+const MOTION_FAST_MS = 160;
 
 interface LoadingDotsProps {
   className?: string;

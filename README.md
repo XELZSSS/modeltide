@@ -48,7 +48,7 @@
 | ---- | --------------------------------------------------- |
 | 行业 | TechCrunch、Ars Technica、Google AI                 |
 | 开源 | Simon Willison、Hugging Face、InfoQ                 |
-| 硬件 | The Next Platform、ServeTheHome、NVIDIA             |
+| 硬件 | EE Times、ServeTheHome、NVIDIA                      |
 | 研究 | Google Research、Google DeepMind、Apple ML Research |
 
 发布（`/releases`）取自 Artificial Analysis 排行榜页内嵌的发布数据，与榜单共用同一次抓取与同一份缓存

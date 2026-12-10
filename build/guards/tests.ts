@@ -2,6 +2,7 @@ import { listDirRecursive, type GuardContext, type GuardRule } from "./context.t
 
 const FROZEN_TEST_FILES: readonly string[] = [
   "src/client/api/api.test.ts",
+  "src/client/components/charts/chart-geometry.test.ts",
   "src/client/components/table/table.test.ts",
   "src/client/pages/compare/winner.test.ts",
   "src/client/pages/home/use-home-stats.test.ts",

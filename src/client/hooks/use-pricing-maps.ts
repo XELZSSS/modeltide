@@ -4,13 +4,7 @@ import { modelId } from "@/shared/utils/models";
 import { resolveEffectivePricing, type EffectivePricing } from "@/shared/utils/pricing";
 import { parseCostFields, type CostFieldValues } from "@/shared/scenario";
 import type { ArtificialAnalysisModel } from "@/shared/types/catalog";
-
-type Getter<T> = T | (() => T);
-
-function valueOf<T>(v: Getter<T>): T {
-  return typeof v === "function" ? (v as () => T)() : v;
-}
-
+import { valueOf, type Getter } from "@/client/utils/getter";
 export function usePricingMaps(
   models: Getter<ArtificialAnalysisModel[]>,
   values: Getter<CostFieldValues>,

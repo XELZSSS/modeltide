@@ -1,19 +1,17 @@
-export const THEME_COLORS = { light: "#ffffff", dark: "#09090b" } as const;
+export const THEME_COLORS = { light: "#ffffff", dark: "#161616" } as const;
 
 export const CHART_PALETTE = [
-  "#f54900",
-  "#009689",
-  "#104e64",
-  "#b45309",
-  "#0e7490",
-  "#e12ca7",
-  "#ff2056",
-  "#059669",
-  "#1447e6",
-  "#71717b",
+  "#3b5cf6",
+  "#2eaf5a",
+  "#8e7231",
+  "#d92e3c",
+  "#623be2",
+  "#0096b8",
+  "#ee7330",
+  "#e4429e",
 ] as const;
 
-export const DONUT_PALETTE = ["#f54900", "#009689", "#104e64", "#b45309", "#e12ca7", "#71717b"] as const;
+export const DONUT_PALETTE = ["#3b5cf6", "#2eaf5a", "#8e7231", "#d92e3c", "#623be2", "#0096b8"] as const;
 
 type SupportedLocale = "zh-CN" | "en-US";
 

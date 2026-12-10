@@ -9,8 +9,9 @@
 }
 
 @utility ui-overlay {
-  @apply ui-surface rounded-xl shadow-lg;
+  @apply ui-surface rounded-xl;
   background-color: var(--bg-overlay);
+  box-shadow: var(--elevation-overlay);
 }
 
 @utility ui-display {
@@ -20,15 +21,15 @@
   font-weight: 700;
   letter-spacing: var(--tracking-display);
   font-variant-numeric: tabular-nums;
-  color: var(--text-tertiary);
+  color: var(--text-primary);
   overflow-wrap: anywhere;
 }
 
 @utility ui-page-title {
   font-family: var(--font-sans);
-  font-size: clamp(1.625rem, 1.47rem + 0.78vw, 2rem);
+  font-size: clamp(1.5rem, 1.38rem + 0.6vw, 1.75rem);
   line-height: var(--leading-title);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--tracking-display);
   color: var(--text-primary);
   overflow-wrap: break-word;
@@ -38,9 +39,9 @@
 
 @utility ui-page-title-compact {
   font-family: var(--font-sans);
-  font-size: clamp(1.25rem, 1.17rem + 0.4vw, 1.5rem);
+  font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
   line-height: 1.3;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--tracking-title);
   color: var(--text-primary);
   overflow-wrap: break-word;
@@ -49,8 +50,8 @@
 }
 
 @utility ui-section-title {
-  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  line-height: 1.45;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   font-weight: 600;
   letter-spacing: var(--tracking-title);
   color: var(--text-primary);
@@ -58,8 +59,8 @@
 }
 
 @utility ui-card-title {
-  font-size: 1rem;
-  line-height: 1.375rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-weight: 600;
   color: var(--text-primary);
   text-wrap: balance;
@@ -73,21 +74,18 @@
 }
 
 @utility ui-body-secondary {
-  font-size: 1rem;
-  line-height: var(--leading-text);
+  @apply ui-body;
   color: var(--text-secondary);
-  text-wrap: pretty;
 }
 
 @utility ui-caption {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   line-height: 1.125rem;
   color: var(--text-secondary);
 }
 
 @utility ui-meta {
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
+  @apply ui-caption;
   color: var(--text-tertiary);
 }
 
@@ -97,15 +95,15 @@
 
   @media (width >= 768px) {
     font-size: 0.8125rem;
-    line-height: 1.125rem;
+    line-height: 1.25rem;
   }
 }
 
 @utility ui-metric {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
-  font-size: clamp(1.375rem, 1.28rem + 0.48vw, 1.75rem);
-  line-height: 1.15;
+  font-size: clamp(1.25rem, 1.18rem + 0.35vw, 1.5rem);
+  line-height: 1.2;
   font-weight: 600;
   letter-spacing: var(--tracking-title);
   color: var(--text-primary);
@@ -116,16 +114,17 @@
 @utility ui-mono-value {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 1rem;
-  line-height: 1.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
   color: var(--text-primary);
 }
 
 @utility ui-table-header {
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
+  font-size: 0.6875rem;
+  line-height: 1rem;
   font-weight: 500;
-  letter-spacing: var(--tracking-text);
-  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
   white-space: nowrap;
 }

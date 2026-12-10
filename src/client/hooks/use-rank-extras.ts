@@ -3,13 +3,7 @@ import type { DataTableColumn, NameCellExtras } from "@/client/components/table/
 import type { TFunction } from "@/shared/i18n";
 import { modelDetailHref, rankMapOf } from "@/shared/utils/models";
 import type { ModelSource } from "@/shared/types";
-
-type Getter<T> = T | (() => T);
-
-function valueOf<T>(v: Getter<T>): T {
-  return typeof v === "function" ? (v as () => T)() : v;
-}
-
+import { valueOf, type Getter } from "@/client/utils/getter";
 export function useRankExtras<T>(
   rows: Getter<readonly T[]>,
   idOf: (row: T) => string,
