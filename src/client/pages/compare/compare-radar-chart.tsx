@@ -53,6 +53,8 @@ export default function CompareRadarChart({ models }: CompareRadarChartProps) {
     [radarData, display, t],
   );
 
+  if (labels.length < 3) return null;
+
   return (
     <Card>
       <CardContent className="flex h-full items-center justify-center p-3 sm:p-6">

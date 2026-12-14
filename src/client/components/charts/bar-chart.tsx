@@ -76,7 +76,7 @@ export default function BarChart({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-center pb-2.5" style={{ color: theme.tickSecondary, fontSize: 12 }}>
+      <div className="flex items-center justify-center pb-2.5 ui-caption" style={{ color: theme.tickSecondary }}>
         <span
           className="shrink-0 rounded-full"
           style={{ width: LEGEND_DOT_SIZE, height: LEGEND_DOT_SIZE, marginRight: 6, backgroundColor: color }}

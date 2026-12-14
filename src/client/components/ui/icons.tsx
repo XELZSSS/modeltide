@@ -52,6 +52,7 @@ export const Award = icon([
 export const Check = icon([["path", { d: "M20 6 9 17l-5-5" }]]);
 export const ChevronLeft = icon([["path", { d: "m15 18-6-6 6-6" }]]);
 export const ChevronRight = icon([["path", { d: "m9 18 6-6-6-6" }]]);
+export const ChevronDown = icon([["path", { d: "m6 9 6 6 6-6" }]]);
 export const Clock = icon([
   ["circle", { cx: "12", cy: "12", r: "10" }],
   ["path", { d: "M12 6v6l4 2" }],

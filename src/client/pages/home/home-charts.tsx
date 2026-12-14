@@ -50,9 +50,12 @@ export default function HomeCharts({ models }: HomeChartsProps) {
   const labels = useMemo(
     () =>
       fullLabels.map((label) =>
-        axisLabel(baseModelName(label), isMobile ? MOBILE_AXIS_LABEL_MAX_CHARS : AXIS_LABEL_MAX_CHARS),
+        axisLabel(
+          baseModelName(label),
+          isMobile ? MOBILE_AXIS_LABEL_MAX_CHARS : rows.length > 8 ? 10 : AXIS_LABEL_MAX_CHARS,
+        ),
       ),
-    [fullLabels, isMobile],
+    [fullLabels, isMobile, rows.length],
   );
 
   const valueMax = useMemo(() => ceilToStep(rows.reduce((peak, row) => Math.max(peak, row.score), AXIS_MAX)), [rows]);

@@ -60,7 +60,7 @@ export default function RadarChart({ theme, labels, datasets, max, step, compact
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pb-2">
         {datasets.map((dataset) => (
-          <span key={dataset.label} className="flex items-center" style={{ color: theme.tickSecondary, fontSize: 12 }}>
+          <span key={dataset.label} className="flex items-center ui-caption" style={{ color: theme.tickSecondary }}>
             <span
               className="shrink-0 rounded-full"
               style={{

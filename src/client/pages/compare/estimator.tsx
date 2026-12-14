@@ -23,6 +23,15 @@ export default function Estimator({ models }: EstimatorProps) {
   const { t } = useTranslation();
   const theme = useChartTheme();
 
+  const creators = useMemo(
+    () =>
+      new Set(
+        models
+          .map((model) => model.model_creators?.name?.trim().toLowerCase())
+          .filter((name): name is string => name != null && name !== ""),
+      ),
+    [models],
+  );
   const costState = useCostEstimates(models);
   const costEstimates = costState.costEstimates;
 
@@ -54,7 +63,7 @@ export default function Estimator({ models }: EstimatorProps) {
         <CardHeader title={t("estimatedMonthlyCost")} />
         <div className="flex flex-col gap-3">
           <div className="flex flex-col flex-wrap gap-2 sm:flex-row">
-            <CostForm state={costState} avgCost={costSummary.avg} />
+            <CostForm state={costState} avgCost={costSummary.avg} creators={creators} />
           </div>
           <div className="flex flex-col gap-1.5">
             {models.map((model, index) => {

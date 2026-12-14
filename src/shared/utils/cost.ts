@@ -1,6 +1,9 @@
 import { isFiniteNumber } from "./number";
 import type { ModelPricing } from "@/shared/types/catalog";
 
+export type CacheRetention = "short" | "long";
+export type PeakMode = "peak" | "offpeak" | "auto";
+
 export interface CostScenario {
   dailyInputM: number;
   dailyOutputM: number;
@@ -8,6 +11,10 @@ export interface CostScenario {
   cacheHitRate: number;
   cacheWriteRate: number;
   daysPerMonth: number;
+  avgPromptK: number;
+  cacheRetention: CacheRetention;
+  peakMode: PeakMode;
+  batch: boolean;
 }
 
 export interface CostEstimate {
