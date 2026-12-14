@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { API_VERSION_PARAM } from "@/shared/config/api";
 import { CACHE_VERSION, CONTRACT_VERSION } from "@/shared/config/cache-version.gen.ts";
 import type { ApiErrorBody } from "@/shared/types/api-error";
-import { served } from "@/server/served-payload";
+import { served } from "@/server/core/served-payload";
 import { ClientAbortError, UpstreamError, ValidationError, isTimeoutLike, rethrowIfAllAborted } from "./errors";
 import { handleApiRoute, type ApiRouteDef } from "./router";
 import {

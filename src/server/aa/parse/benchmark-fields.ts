@@ -41,6 +41,7 @@ const BENCHMARK_WIRE_NAMES = {
   aa_3d: "aa3dElo",
   mka: "mkaClimbWsr",
   vials: "vials-aa",
+  calendarbench: "calendarbench",
 } as const satisfies Record<BenchmarkKey, string>;
 
 export type BenchmarkWireName = (typeof BENCHMARK_WIRE_NAMES)[BenchmarkKey];
@@ -94,6 +95,7 @@ const SCORE_KEY_TABLE = {
   mka: "mka",
   vials: "vials-aa",
   aa_3d: "aa-3d",
+  calendarbench: "aa-calendarbench",
 } as const satisfies Partial<Record<BenchmarkKey, string>>;
 
 export type LeaderboardScoreKey = (typeof SCORE_KEY_TABLE)[keyof typeof SCORE_KEY_TABLE];
@@ -103,4 +105,3 @@ export const LEADERBOARD_SCORE_KEYS: Partial<Record<BenchmarkKey, LeaderboardSco
 const MODELS_BENCHMARKS: readonly BenchmarkKey[] = BENCHMARK_KEYS.filter((key) => !MODELS_EXCLUDED.has(key));
 
 export const modelsBenchmarkWireNames: readonly BenchmarkWireName[] = MODELS_BENCHMARKS.map(benchmarkWireName);
-export const omniscienceBenchmarkWireNames: readonly BenchmarkWireName[] = BENCHMARK_KEYS.map(benchmarkWireName);

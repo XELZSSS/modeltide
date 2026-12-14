@@ -68,18 +68,12 @@ export interface AaChangelogRow {
   id?: unknown;
   name?: unknown;
   release?: unknown;
+  deprecated?: unknown;
 }
 
 export interface AaModelRelease {
   slug?: unknown;
-}
-
-export interface AaReleaseRow {
-  slug?: unknown;
   name?: unknown;
-  deprecated?: unknown;
-  releaseDate?: unknown;
-  creator?: unknown;
 }
 
 const AA_ROW_GATES = {
@@ -181,6 +175,10 @@ interface AaRowFields {
   omniscience?: unknown;
   omniscienceBreakdown?: unknown;
   omniscienceHallucinationRate?: unknown;
+  release?: unknown;
+  accuracy?: unknown;
+  attemptRate?: unknown;
+  hallucinationRate?: unknown;
 }
 
 type AaRowTableFields = Partial<Record<BenchmarkWireName, unknown>> & Partial<Record<ModalityWireName, unknown>>;

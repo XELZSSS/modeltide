@@ -57,6 +57,7 @@ export const BENCHMARK_LABELS: Record<BenchmarkKey, TranslationKey> = {
   aa_3d: "benchmarkAa3dElo",
   mka: "benchmarkMka",
   vials: "benchmarkVials",
+  calendarbench: "benchmarkCalendarbench",
 };
 
 type BenchmarkGroupId = "knowledge" | "coding" | "terminal" | "safety" | "generation";
@@ -110,4 +111,5 @@ export const BENCHMARK_GROUP_OF: Record<BenchmarkKey, BenchmarkGroupId> = {
   aa_3d: "generation",
   mka: "knowledge",
   vials: "knowledge",
+  calendarbench: "coding",
 };

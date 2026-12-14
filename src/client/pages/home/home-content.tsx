@@ -64,12 +64,12 @@ export default function HomeContent() {
         <p className="mt-1.5 ui-caption">{statusLine}</p>
       </header>
 
-      <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 border-b border-border pb-5 md:grid-cols-3 lg:grid-cols-6">
+      <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 border-b border-border pb-5 md:grid-cols-4 xl:grid-cols-8">
         {kpis.map((kpi) => (
-          <div key={kpi.label} className="flex min-w-0 flex-col">
+          <div key={kpi.label} className="flex min-w-0 flex-col items-center text-center">
             <dt className="ui-meta">{kpi.label}</dt>
             <dd className="mt-1 ui-metric whitespace-nowrap">{kpi.value}</dd>
-            <dd className="mt-0.5 min-w-0 truncate ui-caption" title={kpi.detail}>
+            <dd className="mt-0.5 max-w-full min-w-0 truncate ui-caption" title={kpi.detail}>
               {kpi.detail}
             </dd>
           </div>

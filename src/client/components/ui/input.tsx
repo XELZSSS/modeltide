@@ -26,10 +26,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       value={value}
       onChange={handleChange}
       className={cn(
-        "h-9 max-w-full min-w-0 rounded-md border border-transparent bg-muted/60 px-3 ui-body ui-motion outline-none placeholder:text-text-tertiary md:h-8",
-        `focus-visible:bg-muted/80 ${FOCUS_RING} hoverable:hover:bg-muted/80`,
-        "disabled:bg-muted/40 disabled:opacity-50",
-        invalid && "bg-destructive/5 ring-2 ring-destructive",
+        "h-9 max-w-full min-w-0 rounded-md border border-border bg-bg-card px-3 ui-body ui-motion outline-none placeholder:text-text-tertiary md:h-8",
+        `focus-visible:border-ring hoverable:hover:border-text-tertiary/50 ${FOCUS_RING}`,
+        "disabled:bg-secondary/60 disabled:opacity-50",
+        invalid && "border-destructive/60 bg-destructive/5 ring-2 ring-destructive",
         className,
       )}
     />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { modelPricing } from "@/test/fixtures";
-import { PRICE_LEG_IDS, PRICE_LEGS, resolveEffectivePricing } from "./pricing";
+import { resolveEffectivePricing } from "./pricing";
 import { estimateCost, type CostScenario } from "./cost";
 import type { ModelPricing } from "@/shared/types/catalog";
 
@@ -23,18 +23,6 @@ describe("resolveEffectivePricing", () => {
   });
 });
 
-describe("PRICE_LEGS", () => {
-  it("maps every leg id onto its pricing field in display order", () => {
-    const pricing = modelPricing();
-    expect(PRICE_LEG_IDS).toEqual(["promptPrice", "completionPrice", "cacheHitPrice", "cacheWritePrice"]);
-    expect(PRICE_LEG_IDS.map((leg) => PRICE_LEGS[leg](pricing))).toEqual([
-      pricing.input,
-      pricing.output,
-      pricing.cacheHit,
-      pricing.cacheWrite,
-    ]);
-  });
-});
 const costScenario = (fields: Partial<CostScenario> = {}): CostScenario => ({
   dailyInputM: 2,
   dailyOutputM: 1,

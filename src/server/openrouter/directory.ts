@@ -5,7 +5,7 @@ import type { AppContext } from "@/server/api/context";
 import { UpstreamError } from "@/server/api/errors";
 import { isRecord } from "@/server/formats/scalars";
 import { parseDirectoryRows, type DirectoryCacheEntry } from "./parse-directory";
-import { definePartialSource, type PartialData } from "@/server/pipeline";
+import { definePartialSource, type PartialData } from "@/server/core/pipeline";
 
 const PRICING_GAP_RATIO = 0.3;
 

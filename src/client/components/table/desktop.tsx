@@ -24,9 +24,9 @@ export default function DesktopTableBody<T extends object>(props: RowListProps<T
   const { rows, renderExpanded } = useRowList(props);
   return (
     <tbody>
-      {rows.map((item) => (
+      {rows.map((item, idx) => (
         <Fragment key={item.id}>
-          <tr className={item.expanded ? ROW_CLASS_EXPANDED : ROW_CLASS}>
+          <tr className={item.expanded ? ROW_CLASS_EXPANDED : cn(ROW_CLASS, idx % 2 === 1 && "bg-bg-secondary/50")}>
             {columns.map((col, colIdx) => (
               <td key={col.id} className={cellClasses(col)} style={{ width: col.width }}>
                 <div className={cellInnerClasses(col)}>

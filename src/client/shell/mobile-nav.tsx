@@ -12,7 +12,7 @@ function barItemClass(active: boolean): string {
 }
 
 function iconWrapClass(active: boolean): string {
-  return `inline-flex h-7 items-center justify-center rounded-lg px-3 ui-motion ${active ? "bg-surface-hover" : ""}`;
+  return `inline-flex h-7 items-center justify-center rounded-lg px-3 ui-motion ${active ? "bg-bg-card shadow-xs ring-1 ring-border" : ""}`;
 }
 
 interface MobileNavProps {
@@ -29,7 +29,7 @@ export default function MobileNav({ onMoreOpen, onSettingsOpen }: MobileNavProps
 
   return (
     <nav
-      className="flex shrink-0 items-stretch border-t border-border bg-bg-primary pb-[env(safe-area-inset-bottom,0px)] md:hidden"
+      className="flex shrink-0 items-stretch border-t border-border bg-bg-secondary pb-[env(safe-area-inset-bottom,0px)] md:hidden"
       aria-label={t("navPrimaryMobile")}
     >
       {primary.map((item) => {

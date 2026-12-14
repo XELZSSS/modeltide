@@ -15,7 +15,11 @@ export function TableHeader({ columns, isExpandable }: { columns: HeaderColumn[]
           {
             key: col.id,
             scope: "col",
-            className: cn(cellClasses(col), "ui-table-header", "sticky top-0 z-10 border-b border-border bg-bg-card"),
+            className: cn(
+              cellClasses(col),
+              "ui-table-header",
+              "sticky top-0 z-10 border-b border-border bg-bg-secondary",
+            ),
             style: { width: col.width },
           },
           createElement(

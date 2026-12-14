@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { TFunction, TranslationKey } from "@/shared/i18n";
 import type { CodingAgentEntry } from "@/shared/types";
 import type { NormalizedHomeDashboard } from "@/client/api/decode/payload";
-import { shortModelId } from "@/shared/utils/models";
+import { baseModelName, shortModelId } from "@/shared/utils/models";
 import { formatIndex, formatPercent, formatRatio, formatScore, formatShortNumber } from "@/shared/utils";
 import { localeOf } from "@/shared/config/ui";
 
@@ -99,14 +99,14 @@ export function computeHomeStats(
       "intelligenceIndex",
       dashboardData.intelligence[0],
       (row) => formatIndex(row.score),
-      (row) => row.name,
+      (row) => baseModelName(row.name),
     ),
     kpiOf(
       t,
       "hallucinationStats",
       hallucinationStats[0],
       (row) => row.valueLabel,
-      (row) => row.label,
+      (row) => baseModelName(row.label),
     ),
     kpiOf(
       t,
@@ -135,6 +135,20 @@ export function computeHomeStats(
       trendingStats[0],
       (row) => row.valueLabel,
       (row) => row.label,
+    ),
+    kpiOf(
+      t,
+      "decisionIndex",
+      decisionRows[0],
+      (row) => row.valueLabel,
+      (row) => baseModelName(row.label),
+    ),
+    kpiOf(
+      t,
+      "codingAgents",
+      dashboardData.codingAgents[0],
+      (row) => String(Math.round(row.score)),
+      (row) => row.agent,
     ),
   ];
 

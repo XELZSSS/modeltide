@@ -3,17 +3,16 @@ import { NEWS_TTL_MS, ttlFor } from "@/shared/config";
 import { SOURCE_LIMITS } from "@/server/formats/limits";
 import { MAX_FEED_BYTES } from "@/server/formats/limits";
 import { cacheKeys } from "@/server/cache/keys";
-import { runLegs } from "@/server/join-legs";
+import { fanOut } from "@/server/core/fan-out";
 import type { NewsCategory, NewsItem } from "@/shared/types";
 import type { AppContext } from "@/server/api/context";
-import { errMsg } from "@/shared/utils";
 import { FEED_ACCEPT, parseFeed } from "@/server/formats/rss-feed-parser";
 
 import { NEWS_LEG_CONCURRENCY, rssFeeds } from "./feeds";
 import { dedupeBy } from "@/shared/utils";
 import { normalizeNewsLink } from "@/server/formats/url";
 
-import { defineParamSource, requireParsed, requireRows } from "@/server/pipeline";
+import { defineParamSource, requireParsed, requireRows } from "@/server/core/pipeline";
 
 function pickNewsItems(ctx: AppContext, category: NewsCategory, allItems: NewsItem[]): NewsItem[] {
   let invalidDates = 0;
@@ -56,19 +55,12 @@ async function fetchNewsRaw(ctx: AppContext, category: NewsCategory): Promise<Ne
       return requireParsed(parseFeed(xml, feed.url, feed.sourceName), ctx.log, feed.id);
     },
   }));
-  const { values, failures } = await runLegs(legs, {
+  const { values, failures } = await fanOut(ctx, legs, {
+    tag: "news",
     concurrency: NEWS_LEG_CONCURRENCY,
     allFailedMessage: `All ${legs.length} feed(s) for "${category}" failed`,
   });
   const allItems = values.flatMap((items) => items ?? []);
-  if (failures.length > 0) {
-    ctx.log(
-      "warn",
-      `[news] ${failures.length}/${values.length} feeds failed for "${category}": ${failures
-        .map((f) => `${f.label}: ${errMsg(f.reason)}`)
-        .join("; ")}`,
-    );
-  }
   return { items: allItems, failCount: failures.length, total: values.length };
 }
 

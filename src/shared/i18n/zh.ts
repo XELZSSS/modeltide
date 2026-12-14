@@ -287,6 +287,7 @@ export const zh = {
   benchmarkAa3dElo: "AA-3D Elo",
   benchmarkMka: "MKA",
   benchmarkVials: "VIALS-AA",
+  benchmarkCalendarbench: "CalendarBench",
   benchmarkGroupKnowledge: "知识与推理",
   benchmarkGroupCoding: "编程与智能体",
   benchmarkGroupTerminal: "终端任务",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { donutSlicePath, polarPoint, polygonPoints, tickValues } from "./chart-geometry";
+import { donutSlicePath, polarPoint, tickValues } from "./chart-geometry";
 
 describe("polarPoint", () => {
   it("places 0 rad at the top and increases clockwise", () => {
@@ -34,17 +34,6 @@ describe("donutSlicePath", () => {
     const path = donutSlicePath(100, 100, 80, 50, 0, Math.PI * 2);
     expect(path.match(/A /g)).toHaveLength(4);
     expect(path.endsWith("Z")).toBe(true);
-  });
-});
-
-describe("polygonPoints", () => {
-  it("joins points as x,y pairs", () => {
-    expect(
-      polygonPoints([
-        { x: 1, y: 2 },
-        { x: 3, y: 4 },
-      ]),
-    ).toBe("1,2 3,4");
   });
 });
 

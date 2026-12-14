@@ -1,7 +1,7 @@
 import type { Env } from "./api/context";
 import { handleApiRoute } from "./api/router";
 import { methodNotAllowedResponse, notFoundResponse, stripBodyForHead } from "./api/responses";
-import { SOURCES } from "./registry";
+import { SOURCES } from "./core/registry";
 
 type RouteEntry = (typeof SOURCES)[number];
 

@@ -22,9 +22,8 @@ interface RadarChartProps {
 const LEGEND_DOT_SIZE = 12;
 
 /**
- * Radar chart replacing the Chart.js radar (which rendered with its tooltip
- * disabled): stepped rings, angle lines, point labels outside the plot,
- * a dot legend on top, and one filled polygon per dataset with null values
+ * Radar chart: stepped rings, angle lines, point labels outside the plot, a
+ * dot legend on top, and one filled polygon per dataset with null values
  * skipped. Exact values stay available in the sr-only caption and the
  * comparison table below the chart.
  */

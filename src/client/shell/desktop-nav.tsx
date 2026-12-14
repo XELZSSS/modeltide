@@ -31,7 +31,7 @@ export default function DesktopNav() {
               aria-current={isActive(item) ? "page" : undefined}
               className={`inline-flex h-8 items-center rounded-md px-3 ui-label font-medium whitespace-nowrap ui-motion ${FOCUS_RING} ${
                 isActive(item)
-                  ? "bg-surface-hover text-text-primary"
+                  ? "bg-bg-card text-text-primary shadow-xs ring-1 ring-border"
                   : "text-text-secondary hoverable:hover:bg-surface-hover hoverable:hover:text-text-primary"
               }`}
               onMouseEnter={() => hover(item.path)}

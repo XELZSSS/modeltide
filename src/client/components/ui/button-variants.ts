@@ -6,10 +6,15 @@ export const buttonVariants = variants({
   variants: {
     variant: {
       primary:
-        "border border-transparent bg-primary text-primary-foreground shadow-xs [--press-text:var(--accent-contrast)] hoverable:hover:bg-primary/90",
+        "border border-transparent bg-primary text-primary-foreground shadow-xs [--press-text:var(--accent-contrast)] hoverable:hover:bg-primary/90 active:bg-primary/80",
+      secondary:
+        "border border-border bg-secondary text-text-primary hoverable:hover:bg-secondary/70 active:bg-secondary/60",
       outline:
-        "border border-border bg-background text-text-primary hoverable:hover:bg-surface-hover hoverable:hover:text-text-primary",
-      ghost: "text-text-secondary hoverable:hover:bg-surface-hover hoverable:hover:text-text-primary",
+        "border border-border bg-bg-card text-text-primary hoverable:hover:bg-surface-hover hoverable:hover:text-text-primary active:bg-surface-hover",
+      danger:
+        "border border-transparent bg-destructive text-primary-foreground shadow-xs hoverable:hover:bg-destructive/90 active:bg-destructive/80",
+      ghost:
+        "text-text-secondary hoverable:hover:bg-surface-hover hoverable:hover:text-text-primary active:bg-surface-hover",
     },
     size: {
       sm: "h-9 px-3 ui-label md:h-8 md:px-3",
@@ -20,5 +25,5 @@ export const buttonVariants = variants({
   defaults: { variant: "ghost", size: "sm" },
 });
 
-export type ButtonVariant = "primary" | "outline" | "ghost";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "danger" | "ghost";
 export type ButtonSize = "sm" | "md" | "icon";

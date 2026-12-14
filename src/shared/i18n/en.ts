@@ -290,6 +290,7 @@ export const en = {
   benchmarkAa3dElo: "AA-3D Elo",
   benchmarkMka: "MKA",
   benchmarkVials: "VIALS-AA",
+  benchmarkCalendarbench: "CalendarBench",
   benchmarkGroupKnowledge: "Knowledge & Reasoning",
   benchmarkGroupCoding: "Coding & Agents",
   benchmarkGroupTerminal: "Terminal Benchmarks",

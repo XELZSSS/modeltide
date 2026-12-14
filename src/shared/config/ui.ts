@@ -1,17 +1,18 @@
-export const THEME_COLORS = { light: "#ffffff", dark: "#161616" } as const;
+export const THEME_COLORS = { light: "#f9f9f9", dark: "#131313" } as const;
 
+// Light-mode chart colours; the dark ramp lives in src/styles/theme.css (.dark --chart-*).
 export const CHART_PALETTE = [
-  "#3b5cf6",
-  "#2eaf5a",
-  "#8e7231",
-  "#d92e3c",
-  "#623be2",
-  "#0096b8",
-  "#ee7330",
-  "#e4429e",
+  "#0060de",
+  "#16a34a",
+  "#a16207",
+  "#dc2626",
+  "#9333ea",
+  "#007e8a",
+  "#ea580c",
+  "#db2777",
 ] as const;
 
-export const DONUT_PALETTE = ["#3b5cf6", "#2eaf5a", "#8e7231", "#d92e3c", "#623be2", "#0096b8"] as const;
+export const DONUT_PALETTE = ["#0060de", "#16a34a", "#a16207", "#dc2626", "#9333ea", "#007e8a"] as const;
 
 type SupportedLocale = "zh-CN" | "en-US";
 

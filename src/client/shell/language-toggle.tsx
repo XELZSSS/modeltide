@@ -58,7 +58,7 @@ export default function LanguageToggle() {
               className={cn(
                 "flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left ui-motion",
                 lang === option.value
-                  ? "text-text-primary"
+                  ? "bg-selected text-text-primary"
                   : "text-text-secondary hoverable:hover:bg-surface-hover hoverable:hover:text-text-primary",
               )}
               onClick={() => choose(option.value)}

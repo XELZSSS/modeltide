@@ -1,7 +1,6 @@
 import { isRecord, numCoerce, str, text } from "@/server/formats/scalars";
 import { droppedWarning, mapRows, parseFail, parseOk, type ParseResult } from "@/server/formats/parse";
-import { extractNeedleJsonArrays, type NeedleScanStats } from "@/server/formats/rsc-scan";
-import { collectReleasesFromSlices, type ReleaseInfo } from "./release-index";
+
 import { benchmarkWireName, LEADERBOARD_BENCHMARK_KEYS, LEADERBOARD_SCORE_KEYS } from "./benchmark-fields";
 
 import { findLongestData } from "@/server/formats/rsc-data";
@@ -18,8 +17,6 @@ import {
   type AaRow,
   type LeaderboardScores,
 } from "../wire";
-
-const AA_RELEASE_MARKER = "releases";
 
 function hallucinationRate(nonHallucination: unknown): number | null {
   const value = numCoerce(nonHallucination);
@@ -45,17 +42,12 @@ function addBenchmarkValues(
   }
 }
 
-function normalizeRow(
-  row: AaLeaderboardRow,
-  releases: Map<string, ReleaseInfo>,
-  seenKeys: Set<BenchmarkKey>,
-): AaRow | null {
+function normalizeRow(row: AaLeaderboardRow, seenKeys: Set<BenchmarkKey>): AaRow | null {
   const release = isRecord(row.release) ? (row.release as AaModelRelease) : undefined;
   const slug = text(row.id);
   const name = text(row.name);
   if (!slug || !name || row.deprecated === true) return null;
   const releaseSlug = text(release?.slug);
-  const releaseInfo = releaseSlug ? releases.get(releaseSlug) : undefined;
   const scores = scoresOf<LeaderboardScores>(row);
   const normalized: AaRow = {
     slug,
@@ -86,23 +78,20 @@ function normalizeRow(
   const shortName = text(row.shortName);
   if (shortName) normalized.shortName = shortName;
   if (row.parameters !== undefined) normalized.parameters = row.parameters;
-  if (releaseInfo) normalized.releaseDate = releaseInfo.releaseDate;
+  // No releaseDate here: AA removed the embedded releases index from this page, so the
+  // date now arrives only via the enrich merge (see collectReleaseIndex).
   addBenchmarkValues(normalized, row, scores, seenKeys);
   return normalized;
 }
 
 export function parseLeaderboardModels(html: unknown): ParseResult<AaRow[]> {
   if (typeof html !== "string" || !html) return parseFail("AA leaderboard page is not a string");
-  const releaseStats: NeedleScanStats = { unparsableSlices: 0 };
-  const scanOpts = { prefixChars: 64, smallSuffixChars: 256 * 1024, maxSuffixChars: 8_000_000 };
-  const slices = extractNeedleJsonArrays(html, `"${AA_RELEASE_MARKER}"`, scanOpts, releaseStats);
-  const releases = collectReleasesFromSlices(slices);
   const seenKeys = new Set<BenchmarkKey>();
   const prop = parseRscPayload<unknown[]>(html, AA_FLIGHT_MARKERS.models, (tree) =>
     findLongestData(tree, AA_FLIGHT_MARKERS.models, (row) => isRecord(row) && isLeaderboardRow(row)),
   );
   if (!prop.ok) return parseFail(prop.error);
-  const { rows: kept, dropped } = mapRows(prop.data, (raw) => normalizeRow(raw, releases, seenKeys));
+  const { rows: kept, dropped } = mapRows(prop.data, (raw) => normalizeRow(raw, seenKeys));
   if (kept.length === 0) return parseFail("AA leaderboard page yielded no usable model rows");
   const missing = LEADERBOARD_BENCHMARK_KEYS.filter((key) => !seenKeys.has(key));
   const warnings: string[] = [];
@@ -110,7 +99,5 @@ export function parseLeaderboardModels(html: unknown): ParseResult<AaRow[]> {
     warnings.push(droppedWarning(dropped, "unusable leaderboard rows (deprecated or without an identity)"));
   if (missing.length > 0)
     warnings.push(`Leaderboard omitted ${missing.length} benchmark wire name(s): ${missing.join(", ")}`);
-  if (releaseStats.unparsableSlices > 0)
-    warnings.push(`Leaderboard had ${releaseStats.unparsableSlices} unparsable JSON slice(s)`);
   return parseOk(kept, warnings);
 }

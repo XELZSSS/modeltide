@@ -6,9 +6,9 @@ import type { AppContext } from "@/server/api/context";
 import { UpstreamError } from "@/server/api/errors";
 import { getChangelogModels } from "@/server/aa/changelog";
 import { getIntelligenceIndex } from "@/server/aa";
-import { fanOut } from "@/server/fan-out";
+import { fanOut } from "@/server/core/fan-out";
 import { toClosedReleases, toClosedReleasesFromIndex } from "./parse";
-import { definePartialSource, requireRows, type PartialData } from "@/server/pipeline";
+import { definePartialSource, requireRows, type PartialData } from "@/server/core/pipeline";
 
 async function fetchClosedReleases(ctx: AppContext): Promise<PartialData<ClosedReleaseEntry[]>> {
   const { values } = await fanOut(

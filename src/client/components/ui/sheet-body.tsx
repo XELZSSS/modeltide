@@ -23,7 +23,7 @@ export default function SheetBody({ className, children }: SheetBodyProps) {
       {moreBelow && (
         <div
           aria-hidden="true"
-          className="from-popover pointer-events-none absolute inset-x-0 bottom-0 h-8 rounded-b-none bg-linear-to-t to-transparent md:rounded-b-xl"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-8 rounded-b-none bg-linear-to-t from-popover to-transparent md:rounded-b-xl"
         />
       )}
     </div>

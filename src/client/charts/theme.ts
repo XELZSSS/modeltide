@@ -18,10 +18,10 @@ function documentIsDark(): boolean {
 function fallbackTheme(): ChartTheme {
   const dark = documentIsDark();
   return {
-    grid: dark ? "rgba(250, 250, 250, 0.10)" : "#e4e4e7",
-    tickSecondary: dark ? "#9f9fa9" : "#62626b",
-    tooltipBg: dark ? "#27272a" : "#f4f4f5",
-    tooltipText: dark ? "#fafafa" : "#09090b",
+    grid: dark ? "rgba(250, 250, 250, 0.10)" : "#e0e0e0",
+    tickSecondary: dark ? "#a3a3a3" : "#525252",
+    tooltipBg: dark ? "#212121" : "#ffffff",
+    tooltipText: dark ? "#e6e6e6" : "#171717",
     palette: CHART_PALETTE,
     donut: DONUT_PALETTE,
   };

@@ -14,7 +14,7 @@ const FROZEN_TEST_FILES: readonly string[] = [
   "src/server/api/api.test.ts",
   "src/server/cache/cache.test.ts",
   "src/server/parsers.test.ts",
-  "src/server/pipeline.test.ts",
+  "src/server/core/pipeline.test.ts",
   "src/server/upstream/upstream.test.ts",
   "src/shared/config/time.test.ts",
   "src/shared/utils/format.test.ts",

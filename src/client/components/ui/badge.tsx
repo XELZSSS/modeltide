@@ -6,7 +6,7 @@ export default function Badge({ className, ...rest }: ComponentPropsWithoutRef<"
     <span
       {...rest}
       className={cn(
-        "inline-flex w-fit max-w-full shrink-0 items-center gap-1 overflow-hidden rounded-md border border-transparent bg-secondary px-2 py-0.5 ui-caption font-medium whitespace-nowrap ui-motion",
+        "inline-flex w-fit max-w-full shrink-0 items-center gap-1 overflow-hidden rounded-md border border-border bg-secondary px-2 py-0.5 ui-caption font-medium whitespace-nowrap text-text-secondary ui-motion",
         className,
       )}
     />

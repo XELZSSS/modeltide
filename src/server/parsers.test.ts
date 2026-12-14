@@ -2,9 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { ArtificialAnalysisModel, OpenSourceModelEntry } from "@/shared/types";
 import { compact } from "./aa/parse/model-compact";
 import { parseChangelogModels } from "./aa/parse/changelog";
+import { collectReleaseIndex } from "./aa/parse/release-index";
 import { parseLeaderboardModels } from "./aa/parse/leaderboard";
 import { mapEntry } from "./aa/parse/coding-agents";
-import type { AaCodingAgentRow, ChangelogModel } from "./aa/wire";
+import type { AaCodingAgentRow, AaRow, ChangelogModel } from "./aa/wire";
 import { toClosedReleases } from "./releases/parse";
 import { decodeEntities } from "./formats/html-entities";
 import { parseFeed as parseFeedResult } from "./formats/rss-feed-parser";
@@ -150,57 +151,49 @@ describe("aa-parse", () => {
     };
   }
 
-  const ANTHROPIC_CREATOR = { slug: "anthropic", name: "Anthropic", logo: "/img/logos/anthropic.svg" };
   const currentModel = (slug: string, name: string, releaseSlug: string) => ({
     id: `${slug}-id`,
     name,
     release: { slug: releaseSlug, name },
   });
-  const claudeOpusRelease = (deprecated: boolean) => ({
-    slug: "claude-opus-5-5",
-    name: "Claude Opus 5.5",
-    deprecated,
-    releaseDate: "2026-09-21",
-    creator: ANTHROPIC_CREATOR,
-  });
 
-  function changelogReleases(): unknown[] {
-    return [
-      claudeOpusRelease(true),
-      {
-        slug: "deepseek-v4-1-flash",
-        name: "DeepSeek V4.1 Flash",
-        deprecated: false,
-        releaseDate: "2026-10-17",
-        creator: { slug: "deepseek", name: "DeepSeek", logo: "/img/logos/deepseek.svg" },
-      },
-    ];
+  function enrichReleaseRow(releaseSlug: string, releaseName: string, releaseDate: string, creatorName: string) {
+    return {
+      release: { slug: releaseSlug, name: releaseName },
+      releaseDate,
+      creator: { slug: creatorName.toLowerCase(), name: creatorName },
+    };
   }
 
-  function changelogHtml(): string {
-    const models = [
-      currentModel("claude-opus-5-5-high", "claude-opus-5-5-high", "claude-opus-5-5"),
-      currentModel("claude-opus-5-5", "Claude Opus 5.5 (Max, Default Fallback)", "claude-opus-5-5"),
-      currentModel("deepseek-v4-1-flash-1017", "deepseek-v4-1-flash-1017", "deepseek-v4-1-flash"),
-    ];
-    return `2:${JSON.stringify({ releases: changelogReleases(), initialModels: models })}\n`;
+  function changelogIndex() {
+    return collectReleaseIndex([
+      enrichReleaseRow("claude-opus-5-5", "Claude Opus 5.5", "2026-09-21", "Anthropic"),
+      enrichReleaseRow("deepseek-v4-1-flash", "DeepSeek V4.1 Flash", "2026-10-17", "DeepSeek"),
+    ] as AaRow[]);
+  }
+
+  function changelogHtml(models: unknown[]): string {
+    return `2:${JSON.stringify({ initialModels: models })}\n`;
   }
 
   describe("parseChangelogModels", () => {
-    it("skips model rows without a release object instead of throwing", () => {
-      const models = [
-        currentModel("claude-opus-5-5-high", "claude-opus-5-5-high", "claude-opus-5-5"),
-        { id: "no-release-id", name: "No Release" },
-      ];
-      const html = `2:${JSON.stringify({ releases: changelogReleases(), initialModels: models })}\n`;
-      expect(parseChangelogModels(html).ok).toBe(false);
+    it("fails instead of throwing when no row joins the release index", () => {
+      const models = [currentModel("mystery-1", "Mystery 1", "mystery-1"), { id: "no-release-id", name: "No Release" }];
+      expect(parseChangelogModels(changelogHtml(models), changelogIndex()).ok).toBe(false);
     });
 
-    it("extracts nested release references from the leaderboard flight payload, skipping deprecated releases", () => {
-      const models = aaUnwrap(parseChangelogModels(changelogHtml()));
-      expect(models).toHaveLength(1);
-      expect(models[0]).toMatchObject({
-        slug: "deepseek-v4-1-flash-1017-id",
+    it("joins leaderboard rows against enrich-derived release dates, skipping deprecated models", () => {
+      const models = [
+        currentModel("claude-opus-5-5-high", "Claude Opus 5.5 (High)", "claude-opus-5-5"),
+        {
+          ...currentModel("claude-opus-5-5", "Claude Opus 5.5 (Max, Default Fallback)", "claude-opus-5-5"),
+          deprecated: true,
+        },
+        currentModel("deepseek-v4-1-flash-1017", "DeepSeek V4.1 Flash 1017 (Max)", "deepseek-v4-1-flash"),
+      ];
+      const parsed = aaUnwrap(parseChangelogModels(changelogHtml(models), changelogIndex()));
+      expect(parsed.map((m) => m.slug)).toEqual(["claude-opus-5-5-high-id", "deepseek-v4-1-flash-1017-id"]);
+      expect(parsed[1]).toMatchObject({
         releaseSlug: "deepseek-v4-1-flash",
         releaseName: "DeepSeek V4.1 Flash",
         releaseDate: "2026-10-17",
@@ -209,12 +202,11 @@ describe("aa-parse", () => {
     });
   });
 
-  function leaderboardHtml(rows: unknown[], releases: unknown[]): string {
-    return JSON.stringify({ releases, initialModels: rows });
+  function leaderboardHtml(rows: unknown[]): string {
+    return JSON.stringify({ initialModels: rows });
   }
 
   describe("parseLeaderboardModels", () => {
-    const releases = [claudeOpusRelease(false)];
     const lbRow = {
       id: "claude-opus-5-5-high-id",
       release: { slug: "claude-opus-5-5", name: "Claude Opus 5.5" },
@@ -247,9 +239,9 @@ describe("aa-parse", () => {
       },
     };
 
-    const leaderboardBody = (rows: unknown[] = [lbRow]) => leaderboardHtml(rows, releases);
+    const leaderboardBody = (rows: unknown[] = [lbRow]) => leaderboardHtml(rows);
 
-    it("normalizes leaderboard rows onto the index shape and joins the release date", () => {
+    it("normalizes leaderboard rows onto the index shape (release date arrives via enrich)", () => {
       const rows = aaUnwrap(parseLeaderboardModels(leaderboardBody()));
       expect(rows).toHaveLength(1);
       const first = rows[0]!;
@@ -261,12 +253,12 @@ describe("aa-parse", () => {
         model_creators: { name: "Anthropic", color: "#cc785c", logo: null },
         intelligence_index: 57.6,
         agentic_index: 72,
-        release_date: "2026-09-21",
         parameters: 32,
         is_reasoning: true,
         pricing: { input: 4, output: 20, cacheHit: 0.2, cacheWrite: 5 },
         speed: { median_output_speed: 146.5, time_to_first_token: 3.2, time_to_first_answer_token: 8.4 },
       });
+      expect(compact(first).release_date).toBeNull();
       expect(compact(first).benchmarks).toMatchObject({
         terminalbench_v2_1: 0.6,
         terminalbench_v4_0: 0.55,
@@ -290,18 +282,16 @@ describe("aa-parse", () => {
     it("drops deprecated rows and rows without a usable identity", () => {
       const rows = aaUnwrap(
         parseLeaderboardModels(
-          leaderboardHtml([lbRow, { ...lbRow, id: "old-1", deprecated: true }, { id: "", name: "" }], releases),
+          leaderboardHtml([lbRow, { ...lbRow, id: "old-1", deprecated: true }, { id: "", name: "" }]),
         ),
       );
       expect(rows.map((r) => r.slug)).toEqual(["claude-opus-5-5-high-id"]);
     });
 
     it("fails when the initialModels prop is missing or not the model matrix", () => {
-      const payload = JSON.stringify({ releases, initialModels: [] });
+      const payload = JSON.stringify({ initialModels: [] });
       expect(parseLeaderboardModels(`2:${JSON.stringify(payload)}\n`).ok).toBe(false);
-      expect(
-        parseLeaderboardModels(leaderboardHtml([{ id: "a", name: "A", release: { slug: "a" } }], releases)).ok,
-      ).toBe(false);
+      expect(parseLeaderboardModels(leaderboardHtml([{ id: "a", name: "A", release: { slug: "a" } }])).ok).toBe(false);
     });
   });
 

@@ -4,13 +4,19 @@ import { cacheKeys } from "@/server/cache/keys";
 import type { ArtificialAnalysisModel } from "@/shared/types";
 import { getModelDirectory } from "@/server/openrouter/directory";
 import { parseLeaderboardModels } from "./parse/leaderboard";
-import { MODELS_PATH_FIELDS, OMNISCIENCE_PATH_FIELDS } from "./parse/enrich-fields";
+import { extractOmniscienceBreakdown, MODELS_PATH_FIELDS, OMNISCIENCE_PATH_FIELDS } from "./parse/enrich-fields";
 import { assembleModels } from "./parse/assemble";
 import { defineEnrichSource, fetchAaRsc } from "./fetch";
 import { upstreamEndpoints } from "@/server/upstream/config";
 import { UpstreamError } from "@/server/api/errors";
-import { definePartialSource, defineSource, requireParsed, requireRows, type PartialData } from "@/server/pipeline";
-import { fanOut } from "@/server/fan-out";
+import {
+  definePartialSource,
+  defineSource,
+  requireParsed,
+  requireRows,
+  type PartialData,
+} from "@/server/core/pipeline";
+import { fanOut } from "@/server/core/fan-out";
 import { MAX_LEADERBOARD_ROWS } from "@/server/formats/limits";
 
 export const getAaLeaderboardBody = defineSource<string, string>({
@@ -21,18 +27,20 @@ export const getAaLeaderboardBody = defineSource<string, string>({
   parse: (body) => body,
 });
 
-const modelsEnrichSource = defineEnrichSource({
+export const modelsEnrichSource = defineEnrichSource({
   key: cacheKeys.aaModelsEnrich,
   label: "/models",
   path: upstreamEndpoints.aaModels,
   fields: MODELS_PATH_FIELDS,
+  consumed: ["intelligenceIndexCostPerTask"],
 });
 
-const omniscienceEnrichSource = defineEnrichSource({
+export const omniscienceEnrichSource = defineEnrichSource({
   key: cacheKeys.aaOmniscienceEnrich,
   label: "/omniscience",
   path: upstreamEndpoints.aaOmniscience,
   fields: OMNISCIENCE_PATH_FIELDS,
+  flatten: extractOmniscienceBreakdown,
 });
 
 async function fetchIntelligenceIndex(ctx: AppContext): Promise<PartialData<ArtificialAnalysisModel[]>> {

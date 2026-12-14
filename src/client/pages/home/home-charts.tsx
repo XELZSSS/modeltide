@@ -17,7 +17,7 @@ import EmptyState from "@/client/components/feedback/empty-state";
 import { useTranslation } from "@/client/i18n";
 import { formatIndex } from "@/shared/utils";
 import { isFiniteNumber } from "@/shared/utils/number";
-import { shortModelId } from "@/shared/utils/models";
+import { baseModelName, shortModelId } from "@/shared/utils/models";
 import { FALLBACK_DASH } from "@/shared/config/ui";
 import { cn } from "@/client/utils/cn";
 import { useDevice } from "@/client/device";
@@ -48,7 +48,10 @@ export default function HomeCharts({ models }: HomeChartsProps) {
   const fullLabels = useMemo(() => rows.map((m) => shortModelId(m.name) || m.id || FALLBACK_DASH), [rows]);
 
   const labels = useMemo(
-    () => fullLabels.map((label) => axisLabel(label, isMobile ? MOBILE_AXIS_LABEL_MAX_CHARS : AXIS_LABEL_MAX_CHARS)),
+    () =>
+      fullLabels.map((label) =>
+        axisLabel(baseModelName(label), isMobile ? MOBILE_AXIS_LABEL_MAX_CHARS : AXIS_LABEL_MAX_CHARS),
+      ),
     [fullLabels, isMobile],
   );
 

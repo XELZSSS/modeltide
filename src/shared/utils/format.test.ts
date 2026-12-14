@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { t } from "@/test/fixtures";
 import { formatDollar, formatPricePerMillion } from "./money";
 import { formatShortNumber, formatTokens, formatTrend, ratioToPercent } from "./number";
-import { dedupeBy, normalizeModelKey, titleCase } from "./text";
-import { isHttpUrl, isInternalHref, safeHref } from "./url";
+import { dedupeBy, normalizeModelKey } from "./text";
+import { isInternalHref, safeHref } from "./url";
 
 const JS_URL = "javascript:alert(1)";
 
@@ -94,26 +94,9 @@ describe("text", () => {
       expect(dedupeBy([{ k: null }, { k: null }], (item) => item.k)).toHaveLength(2);
     });
   });
-
-  describe("titleCase", () => {
-    it("splits and collapses separators while capitalising each word", () => {
-      expect(titleCase("gpt-6-1-sol")).toBe("Gpt 6 1 Sol");
-      expect(titleCase("a--b__c")).toBe("A B C");
-    });
-  });
 });
 
 describe("url", () => {
-  describe("isHttpUrl", () => {
-    it("accepts only the http and https protocols", () => {
-      expect(isHttpUrl("https://example.com/a")).toBe(true);
-      expect(isHttpUrl("  http://example.com  ")).toBe(true);
-      expect(isHttpUrl("ftp://example.com")).toBe(false);
-      expect(isHttpUrl(JS_URL)).toBe(false);
-      expect(isHttpUrl("//example.com")).toBe(false);
-    });
-  });
-
   describe("safeHref", () => {
     it("passes a usable href through and rejects a protocol-relative or non-http target", () => {
       expect(safeHref("/models?tab=openRouterRankings")).toBe("/models?tab=openRouterRankings");

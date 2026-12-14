@@ -1,5 +1,5 @@
 import { buildContext, type AppContext, type Env } from "./context";
-import type { ServedPayload } from "@/server/served-payload";
+import type { ServedPayload } from "@/server/core/served-payload";
 import type { QuerySchema, ValidatedQuery } from "./validation";
 import type { ApiDomain, DomainPayload, PayloadOf } from "@/shared/contract";
 import {

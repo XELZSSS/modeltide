@@ -50,6 +50,11 @@ export function modelDisplayName(m: { short_name?: string | null; name?: string 
   return m?.short_name || m?.name || "";
 }
 
+// Display name without the trailing parenthetical variant suffix (e.g. "(Max, Default Fallback)").
+export function baseModelName(name: string): string {
+  return name.replace(/\s*\([^)]*\)\s*$/, "").trim() || name;
+}
+
 function groupByProvider(models: ArtificialAnalysisModel[], unknownLabel: string) {
   const providers = new Map<string, { name: string; color: string | null; models: ArtificialAnalysisModel[] }>();
   for (const m of models) {

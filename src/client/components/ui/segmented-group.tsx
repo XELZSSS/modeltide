@@ -5,7 +5,10 @@ export default function SegmentedGroup({ className, ...rest }: ComponentPropsWit
   return (
     <div
       {...rest}
-      className={cn("inline-flex max-w-full items-center gap-0.5 rounded-lg bg-muted p-[3px]", className)}
+      className={cn(
+        "inline-flex max-w-full items-center gap-0.5 rounded-lg border border-border bg-muted p-[3px]",
+        className,
+      )}
     />
   );
 }

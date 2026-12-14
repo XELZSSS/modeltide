@@ -2,8 +2,11 @@ import { isRecord, text } from "@/server/formats/scalars";
 import { isUnsuitableContent } from "@/server/formats/content-guards";
 import { mapRows, parseFail, parseOk, type ParseResult } from "@/server/formats/parse";
 import { MAX_SCAN_CHARS } from "@/server/formats/limits";
+import { findLongestData } from "@/server/formats/rsc-data";
+import { parseRscPayload } from "@/server/formats/rsc-parser";
+import { AA_FLIGHT_MARKERS } from "../markers";
 import type { AaChangelogRow, AaModelRelease, ChangelogModel } from "../wire";
-import { scanReleaseIndex, type ReleaseInfo } from "./release-index";
+import type { ReleaseInfo } from "./release-index";
 
 const CHANGELOG_FIELD_MAX = 500;
 
@@ -22,7 +25,7 @@ function collectModelsFrom(
     const name = text(entry.name);
     const releaseSlug = text(release?.slug);
     const releaseInfo = releaseSlug ? releases.get(releaseSlug) : undefined;
-    if (!releaseInfo) return null;
+    if (!releaseInfo || entry.deprecated === true) return null;
     if (!isUsableField(slug) || !isUsableField(name) || !isUsableField(releaseInfo.name)) return null;
     return {
       slug,
@@ -56,11 +59,14 @@ function collectModels(
   return { models: best, skipped, sources };
 }
 
-export function parseChangelogModels(html: unknown): ParseResult<ChangelogModel[]> {
+export function parseChangelogModels(html: unknown, releases: Map<string, ReleaseInfo>): ParseResult<ChangelogModel[]> {
   if (typeof html !== "string" || !html) return parseFail("AA leaderboard body is not a string");
   if (html.length > MAX_SCAN_CHARS) return parseFail(`AA leaderboard body too large (${html.length} chars)`);
-  const { releases, modelArrays } = scanReleaseIndex(html);
-  const { models, skipped, sources } = collectModels(modelArrays, releases);
+  const prop = parseRscPayload<unknown[]>(html, AA_FLIGHT_MARKERS.models, (tree) =>
+    findLongestData(tree, AA_FLIGHT_MARKERS.models),
+  );
+  if (!prop.ok) return parseFail(prop.error);
+  const { models, skipped, sources } = collectModels([prop.data], releases);
   if (models.length === 0) return parseFail("AA leaderboard body yielded no changelog rows");
   const warnings: string[] = [];
   if (skipped > 0) warnings.push(`Skipped ${skipped} changelog rows without a usable release`);

@@ -39,6 +39,7 @@ export const BENCHMARK_KEYS = [
   "aa_3d",
   "mka",
   "vials",
+  "calendarbench",
 ] as const;
 
 export type BenchmarkKey = (typeof BENCHMARK_KEYS)[number];

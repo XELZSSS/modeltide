@@ -109,7 +109,7 @@ export default function Combobox({ controller, status, className, renderStatus, 
           {moreBelow && (
             <div
               aria-hidden="true"
-              className="from-popover pointer-events-none absolute inset-x-0 bottom-0 h-8 rounded-b-xl bg-linear-to-t to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-8 rounded-b-xl bg-linear-to-t from-popover to-transparent"
             />
           )}
         </div>

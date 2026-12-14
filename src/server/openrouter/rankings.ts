@@ -1,6 +1,6 @@
 import { isRecord } from "@/server/formats/scalars";
 import { ONE_HOUR } from "@/shared/config";
-import type { ServedPayload } from "@/server/served-payload";
+import type { ServedPayload } from "@/server/core/served-payload";
 import { cacheKeys } from "@/server/cache/keys";
 import { SITE_URLS } from "@/shared/config/sites";
 import type { OpenRouterRankEntry } from "@/shared/types";
@@ -9,8 +9,8 @@ import { UpstreamError, wrapUpstream } from "@/server/api/errors";
 import { mapModels, type RankingScanStats } from "./parse-rankings";
 import { getModelDirectory } from "./directory";
 import type { DirectoryCacheEntry } from "./parse-directory";
-import { runLegs } from "@/server/join-legs";
-import { defineSource, requireArrayBody, requireRows } from "@/server/pipeline";
+import { fanOut } from "@/server/core/fan-out";
+import { defineSource, requireArrayBody, requireRows } from "@/server/core/pipeline";
 
 const RANKINGS_DRIFT_RATIO = 0.1;
 
@@ -27,13 +27,17 @@ export const getOpenRouterRankings = defineSource<OpenRouterRaw, OpenRouterRankE
   label: "OpenRouter rankings",
   served: true,
   fetch: async (ctx) => {
-    const { values, failures } = await runLegs([
-      {
-        label: "rankings",
-        run: () => ctx.http.json<unknown>(SITE_URLS.openRouterRankingsApi),
-      },
-      { label: "directory", run: () => getModelDirectory(ctx) },
-    ]);
+    const { values, failures } = await fanOut(
+      ctx,
+      [
+        {
+          label: "rankings",
+          run: () => ctx.http.json<unknown>(SITE_URLS.openRouterRankingsApi),
+        },
+        { label: "directory", run: () => getModelDirectory(ctx) },
+      ],
+      { tag: "openrouter-rankings" },
+    );
     const rankingsFailure = failures.find((f) => f.label === "rankings");
     if (rankingsFailure) {
       throw wrapUpstream("OpenRouter: rankings fetch failed", rankingsFailure.reason);

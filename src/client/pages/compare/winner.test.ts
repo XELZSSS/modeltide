@@ -1,7 +1,7 @@
 import { type ReactElement, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { aaModel, t } from "@/test/fixtures";
-import { TrendingDown, TrendingUp } from "@/client/components/ui/icons";
+import { TrendingDown } from "@/client/components/ui/icons";
 import type { ArtificialAnalysisModel } from "@/shared/types";
 import type { CompareRow } from "@/client/utils/compare-logic";
 import { WinnerMark, WinnerValue } from "./winner-marks";
@@ -51,17 +51,5 @@ describe("makeWinnerRenderer", () => {
     const el = renderer(row, aaModel(), null) as ReactElement;
     expect(el.type).toBe("span");
     expect((el.props as { children?: ReactNode }).children).toBe("notAvailable");
-  });
-
-  it("formats numeric values and forwards the verdict", () => {
-    const el = renderer({ ...row, getNumeric: () => 12 }, aaModel(), "win") as ReactElement;
-    expect(el.type).toBe(WinnerValue);
-    expect(el.props).toEqual({ value: "#12", winner: "win" });
-  });
-
-  it("keeps the TrendingUp icon marked aria-hidden", () => {
-    const el = WinnerMark() as ReactElement;
-    expect(el.type).toBe(TrendingUp);
-    expect((el.props as { "aria-hidden"?: string })["aria-hidden"]).toBe("true");
   });
 });

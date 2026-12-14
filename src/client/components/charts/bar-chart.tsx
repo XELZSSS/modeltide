@@ -29,9 +29,9 @@ const BAR_RADIUS = 3;
 const LEGEND_DOT_SIZE = 12;
 
 /**
- * Single-series bar chart replacing the Chart.js bar: category bands with
- * 63% bars (categoryPercentage 0.7 x barPercentage 0.9), a linear Y axis
- * stepped by `step`, and an index-mode hover tooltip (nearest band).
+ * Single-series bar chart: category bands with 63% bars (categoryPercentage
+ * 0.7 x barPercentage 0.9), a linear Y axis stepped by `step`, and an
+ * index-mode hover tooltip (nearest band).
  */
 export default function BarChart({
   theme,

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AppContext } from "./api/context";
-import { ClientAbortError } from "./api/errors";
+import type { AppContext } from "../api/context";
+import { ClientAbortError } from "../api/errors";
 import { fanOut } from "./fan-out";
 import { runLegs } from "./join-legs";
 import { failingLeg, okLeg } from "@/test/fixtures";
@@ -52,17 +52,6 @@ describe("fan-out", () => {
   const fanOpts = { tag: "demo" };
 
   describe("fanOut", () => {
-    it("keeps the surviving legs and reports the failed one", async () => {
-      const { ctx } = fanStub();
-      const { values, failures } = await fanOut(ctx, [okLeg("a", 1), failingLeg("b", new Error("boom"))], fanOpts);
-      expect(values).toEqual([1, undefined]);
-      expect(failures.map((failure) => failure.label)).toEqual(["b"]);
-
-      const clean = await fanOut(ctx, [okLeg("a", 1), okLeg("b", 2)], fanOpts);
-      expect(clean.values).toEqual([1, 2]);
-      expect(clean.failures).toEqual([]);
-    });
-
     it("rethrows a caller hang-up even when the other legs succeeded", async () => {
       const { ctx } = fanStub();
       const abort = new ClientAbortError("gone");

@@ -41,7 +41,14 @@ describe("computeHomeStats", () => {
 
   it("builds KPIs from the first row of each list", () => {
     const stats = computeHomeStats(dashboard(), t, opts);
-    expect(stats.kpis).toHaveLength(6);
+    expect(stats.kpis).toHaveLength(8);
+    expect(stats.kpis[6]).toEqual({
+      label: "decisionIndex",
+      value: expect.any(String),
+      detail: "Model Three",
+    });
+    expect(stats.kpis[6]?.value).not.toBe("notAvailable");
+    expect(stats.kpis[7]).toEqual({ label: "codingAgents", value: "88", detail: "Agent One" });
     expect(stats.kpis[0]).toEqual({
       label: "intelligenceIndex",
       value: formatIndex(91.26),
@@ -51,10 +58,19 @@ describe("computeHomeStats", () => {
     expect(stats.kpis[4]?.detail).toBe("Model Two");
   });
 
-  it("reports the complete status line when no source is partial", () => {
-    const stats = computeHomeStats(dashboard(), t, opts);
-    expect(stats.statusLine).toContain("dataComplete");
-    expect(stats.statusLine).toContain("lastUpdated");
+  it("strips parenthetical variant suffixes from KPI model details", () => {
+    const stats = computeHomeStats(
+      dashboard({
+        intelligence: [{ id: "m1", name: "Model One (Max, Default Fallback)", score: 91.26 }],
+        hallucinations: [{ name: "Model One (High)", accuracy: 0.93 }],
+        decision: [{ id: "m3", name: "Model Three (xHigh)", index: 77.4 }],
+      }),
+      t,
+      opts,
+    );
+    expect(stats.kpis[0]?.detail).toBe("Model One");
+    expect(stats.kpis[1]?.detail).toBe("Model One");
+    expect(stats.kpis[6]?.detail).toBe("Model Three");
   });
 
   it("falls back every KPI to not-available on an empty dashboard", () => {

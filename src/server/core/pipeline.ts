@@ -1,10 +1,10 @@
-import type { AppContext } from "./api/context";
+import type { AppContext } from "../api/context";
 import { ttlFor } from "@/shared/config";
 import type { SourcePayload } from "@/shared/types";
-import type { ParseResult } from "./formats/parse";
-import { UpstreamError, zeroUpstream } from "./api/errors";
-import type { Logger } from "./api/logger";
-import type { CacheScope } from "./cache/types";
+import type { ParseResult } from "../formats/parse";
+import { UpstreamError, zeroUpstream } from "../api/errors";
+import type { Logger } from "../api/logger";
+import type { CacheScope } from "../cache/types";
 import { degraded, served, type ServedPayload } from "./served-payload";
 
 export function requireParsed<T>(result: ParseResult<T>, log: Logger, label: string): T {

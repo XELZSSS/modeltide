@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChartTheme } from "@/client/charts/theme";
 
-export interface ChartTooltipLine {
+interface ChartTooltipLine {
   color: string;
   text: string;
 }
@@ -20,10 +20,9 @@ const TOOLTIP_MAX_WIDTH = 240;
 const TOOLTIP_EDGE_GUTTER = 4;
 
 /**
- * HTML tooltip matching the Chart.js theme this replaces: theme-token
- * background/border, 10px radius and padding, a coloured marker per line,
- * and a fade via the ui-motion token (which the global reduced-motion
- * stylesheet collapses to a near-instant transition).
+ * HTML tooltip: theme-token background/border, 10px radius and padding, a
+ * coloured marker per line, and a fade via the ui-motion token (which the
+ * global reduced-motion stylesheet collapses to a near-instant transition).
  */
 export default function ChartTooltip({ theme, title, lines, x, y, containerWidth }: ChartTooltipProps) {
   const [shown, setShown] = useState(false);

@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
-export interface ChartSize {
+interface ChartSize {
   width: number;
   height: number;
 }
 
 /**
- * Pixel size of a chart container, tracked with ResizeObserver so the SVG
- * charts render at the same size Chart.js canvases did. Starts at 0x0; the
- * first observer callback fires right after mount with the real size.
+ * Pixel size of a chart container, tracked with ResizeObserver. Starts at
+ * 0x0; the first observer callback fires right after mount with the real size.
  */
 export function useChartSize<T extends HTMLElement>(): {
   ref: React.RefObject<T | null>;

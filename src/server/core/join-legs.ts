@@ -1,5 +1,5 @@
-import { rethrowIfAllAborted, UpstreamError } from "./api/errors";
-import { UPSTREAM_MAX_CONNECTIONS } from "./upstream/timeouts";
+import { rethrowIfAllAborted, UpstreamError } from "../api/errors";
+import { UPSTREAM_MAX_CONNECTIONS } from "../upstream/timeouts";
 
 const DEFAULT_LEG_CONCURRENCY = UPSTREAM_MAX_CONNECTIONS;
 

@@ -4,9 +4,8 @@ export interface ChartPoint {
 }
 
 /**
- * Point on a chart circle. Angles follow the Chart.js convention used by the
- * doughnut and radar charts this replaces: 0 rad at the top (12 o'clock),
- * increasing clockwise.
+ * Point on a chart circle. Angles: 0 rad at the top (12 o'clock), increasing
+ * clockwise.
  */
 export function polarPoint(cx: number, cy: number, radius: number, angle: number): ChartPoint {
   return { x: cx + radius * Math.sin(angle), y: cy - radius * Math.cos(angle) };

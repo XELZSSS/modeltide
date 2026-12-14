@@ -1,11 +1,20 @@
 @theme inline {
   /* Canonical tokens are the background and text variable family in the :root and .dark blocks below;
-     the background, primary, secondary and muted aliases are kept for existing call sites. */
+     the background, primary, secondary and muted aliases are kept for existing call sites.
+     Token values follow gpui-kit's semantic colour system (shadcn neutral surfaces + macOS Classic
+     blue primary/selection), adapted to this project's variable names:
+     background = --bg-primary, card = --bg-card, popover = --bg-overlay, primary = --accent,
+     secondary/muted = --bg-secondary, foreground = --text-primary, border = --border, ring = --ring. */
   --color-background: var(--bg-primary);
+  --color-card: var(--bg-card);
+  --color-card-foreground: var(--text-primary);
+  --color-popover: var(--bg-overlay);
+  --color-popover-foreground: var(--text-primary);
   --color-primary: var(--accent);
   --color-primary-foreground: var(--accent-contrast);
   --color-secondary: var(--bg-secondary);
   --color-muted: var(--bg-secondary);
+  --color-input: var(--border);
   --color-surface-hover: var(--hover);
 
   --color-bg-primary: var(--bg-primary);
@@ -52,95 +61,95 @@
 
   --radius: 0.375rem;
 
-  --bg-primary: #ffffff;
+  --bg-primary: #f9f9f9;
   --bg-secondary: #f2f2f2;
   --bg-card: #ffffff;
   --bg-overlay: #ffffff;
   --scrim: color-mix(in srgb, #000000 40%, transparent);
 
   --text-primary: #171717;
-  --text-secondary: #5c5c5c;
-  --text-tertiary: #6e6e6e;
+  --text-secondary: #525252;
+  --text-tertiary: #676767;
 
-  --border: color-mix(in srgb, #000000 10%, transparent);
-  --accent: #3b5cf6;
+  --border: #e0e0e0;
+  --accent: #0060de;
   --accent-contrast: #ffffff;
   --hover: color-mix(in srgb, var(--text-primary) 4%, transparent);
-  --selected: color-mix(in srgb, var(--accent) 10%, transparent);
-  --ring: #7698fd;
-  --elevation-overlay: 0 8px 16px rgb(0 0 0 / 0.12);
+  --selected: color-mix(in srgb, var(--accent) 16%, transparent);
+  --ring: #5b9bf5;
+  --elevation-overlay: 0 8px 24px rgb(0 0 0 / 0.1), 0 2px 6px rgb(0 0 0 / 0.06);
 
-  --destructive: #b82d35;
-  --success: #1d783c;
-  --warning: #68552b;
-  --warning-light: #fefaec;
-  --success-light: #e7f9ea;
-  --info: #3250df;
-  --info-light: #ecf1fe;
-  --destructive-light: #fceceb;
+  --destructive: #dc2626;
+  --success: #15803d;
+  --warning: #854d0e;
+  --warning-light: #fefce8;
+  --success-light: #f0fdf4;
+  --info: #0060de;
+  --info-light: #eff6ff;
+  --destructive-light: #fef2f2;
 
-  --chart-1: #3b5cf6;
-  --chart-2: #2eaf5a;
-  --chart-3: #8e7231;
-  --chart-4: #d92e3c;
-  --chart-5: #623be2;
-  --chart-6: #0096b8;
-  --chart-7: #ee7330;
-  --chart-8: #e4429e;
+  --chart-1: #0060de;
+  --chart-2: #16a34a;
+  --chart-3: #a16207;
+  --chart-4: #dc2626;
+  --chart-5: #9333ea;
+  --chart-6: #007e8a;
+  --chart-7: #ea580c;
+  --chart-8: #db2777;
 
-  --donut-1: #3b5cf6;
-  --donut-2: #2eaf5a;
-  --donut-3: #8e7231;
-  --donut-4: #d92e3c;
-  --donut-5: #623be2;
-  --donut-6: #0096b8;
+  --donut-1: #0060de;
+  --donut-2: #16a34a;
+  --donut-3: #a16207;
+  --donut-4: #dc2626;
+  --donut-5: #9333ea;
+  --donut-6: #007e8a;
 }
 
 .dark {
   color-scheme: dark;
 
-  --bg-primary: #161616;
-  --bg-secondary: #242424;
-  --bg-card: #191919;
-  --bg-overlay: #282828;
+  --bg-primary: #131313;
+  --bg-secondary: #1e1e20;
+  --bg-card: #171717;
+  --bg-overlay: #212121;
   --scrim: color-mix(in srgb, #000000 60%, transparent);
 
-  --text-primary: #ededed;
-  --text-secondary: #a0a0a0;
-  --text-tertiary: #8f8f8f;
+  --text-primary: #e6e6e6;
+  --text-secondary: #a3a3a3;
+  --text-tertiary: #9d9d9d;
 
-  --border: color-mix(in srgb, #ffffff 10%, transparent);
-  --accent: #3b5cf6;
-  --accent-contrast: #ffffff;
+  --border: #2e2e2e;
+  --accent: #077cfd;
+  --accent-contrast: #f2f9ff;
   --hover: color-mix(in srgb, var(--text-primary) 6%, transparent);
-  --selected: color-mix(in srgb, var(--accent) 16%, transparent);
-  --ring: #a2bcff;
-  --elevation-overlay: 0 8px 16px rgb(0 0 0 / 0.45);
+  --selected: color-mix(in srgb, var(--accent) 26%, transparent);
+  --ring: #4da3ff;
+  --elevation-overlay: 0 8px 24px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.3);
 
-  --destructive: #f17471;
-  --success: #6bd586;
-  --warning: #f2cf76;
+  --destructive: #f87171;
+  --success: #4ade80;
+  --warning: #facc15;
   --warning-light: #4b4025;
   --success-light: #14361d;
-  --info: #7698fd;
-  --info-light: #021945;
-  --destructive-light: #461516;
+  --info: #7cb3ff;
+  --info-light: #153057;
+  --destructive-light: #451a1a;
 
-  --chart-1: #7698fd;
-  --chart-2: #6bd586;
-  --chart-3: #f2cf76;
-  --chart-4: #f17471;
-  --chart-5: #8271f8;
-  --chart-6: #00c5df;
-  --chart-7: #ffa478;
-  --chart-8: #f26cb2;
+  --chart-1: #419cff;
+  --chart-2: #30d158;
+  --chart-3: #f0b429;
+  --chart-4: #ff6b5e;
+  --chart-5: #bf7fd8;
+  --chart-6: #2dd4bf;
+  --chart-7: #fb923c;
+  --chart-8: #f472b6;
 
-  --donut-1: #7698fd;
-  --donut-2: #6bd586;
-  --donut-3: #f2cf76;
-  --donut-4: #f17471;
-  --donut-5: #8271f8;
-  --donut-6: #00c5df;
+  --donut-1: #419cff;
+  --donut-2: #30d158;
+  --donut-3: #f0b429;
+  --donut-4: #ff6b5e;
+  --donut-5: #bf7fd8;
+  --donut-6: #2dd4bf;
 }
 
 html:lang(zh) {

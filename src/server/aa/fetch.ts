@@ -2,7 +2,7 @@ import type { AppContext } from "@/server/api/context";
 import { upstreamConfig } from "@/server/upstream/config";
 import { UpstreamError } from "@/server/api/errors";
 import { parseRscPayload } from "@/server/formats/rsc-parser";
-import { defineSource, requireParsed, requireRows, type FixedSource } from "@/server/pipeline";
+import { defineSource, requireParsed, requireRows, type FixedSource } from "@/server/core/pipeline";
 import type { ParseResult } from "@/server/formats/parse";
 import { SLOW_TTL_MS } from "@/shared/config";
 import { presentField, type AaRow } from "./wire";
@@ -19,6 +19,8 @@ interface EnrichSpec {
   label: string;
   path: string;
   fields: readonly (keyof AaRow)[];
+  flatten?: (row: AaRow) => AaRow;
+  consumed?: readonly (keyof AaRow)[];
 }
 const ENRICH_MARKER = AA_FLIGHT_MARKERS.models;
 const extractEnrichRows = (tree: unknown): AaRow[] | null => findLongestData<AaRow>(tree, ENRICH_MARKER);
@@ -28,7 +30,8 @@ function parseEnrich(spec: EnrichSpec, body: string): AaRow[] {
   if (!parsed.ok) {
     throw new UpstreamError(`${spec.label} enrichment parse failed: ${parsed.error}`, { retryable: true });
   }
-  const rows = parsed.data.map(extractEvaluations).map(projectFields(spec.fields));
+  const flatten = spec.flatten ?? extractEvaluations;
+  const rows = parsed.data.map(flatten).map(projectFields(spec.fields));
   return rows.map(keyByModelId);
 }
 
@@ -89,7 +92,11 @@ export function defineEnrichSource(spec: EnrichSpec): FixedSource<AaRow[]> {
     fetch: (ctx) => fetchAaRsc(ctx, spec.path),
     parse: (body, ctx) => {
       const rows = parseEnrich(spec, body);
-      const missing = missingFields(rows, spec.fields);
+      const consumed = new Set<string>(spec.consumed ?? []);
+      const missing = missingFields(
+        rows,
+        spec.fields.filter((field) => !consumed.has(field)),
+      );
       if (missing.length > 0 && rows.length > 0) {
         ctx.log(
           "warn",

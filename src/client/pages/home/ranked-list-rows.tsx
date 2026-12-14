@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { baseModelName } from "@/shared/utils/models";
 
 interface RankedRow {
   label: string;
@@ -26,7 +27,7 @@ export default function RankedListRows<T extends RankedRow>({
             renderLabel(row)
           ) : (
             <span className="min-w-0 flex-1 ui-body break-words md:truncate" title={row.label}>
-              {row.label}
+              {baseModelName(row.label)}
             </span>
           )}
           {renderValue ? renderValue(row) : <span className="shrink-0 ui-mono-value">{row.valueLabel}</span>}

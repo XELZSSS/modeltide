@@ -7,8 +7,8 @@ const tabButtonVariants = variants({
   base: `relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap ui-motion ${FOCUS_RING} disabled:pointer-events-none disabled:opacity-50`,
   variants: {
     active: {
-      true: "bg-background text-text-primary shadow-xs",
-      false: "text-text-secondary hoverable:hover:bg-background/60 hoverable:hover:text-text-primary",
+      true: "bg-bg-card text-text-primary shadow-xs ring-1 ring-border",
+      false: "text-text-secondary hoverable:hover:bg-bg-card/60 hoverable:hover:text-text-primary",
     },
     size: {
       sm: "h-10 px-3 ui-label md:h-7 md:px-2.5",

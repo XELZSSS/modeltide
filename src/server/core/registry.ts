@@ -1,6 +1,6 @@
-import type { ApiRouteDef } from "./api/router";
-import { cacheDurationsForTtl, SHORTEST_CACHE_DURATIONS } from "./api/headers";
-import { qEnum, qStr, type QuerySchema } from "./api/validation";
+import type { ApiRouteDef } from "../api/router";
+import { cacheDurationsForTtl, SHORTEST_CACHE_DURATIONS } from "../api/headers";
+import { qEnum, qStr, type QuerySchema } from "../api/validation";
 import type { ApiDomain } from "@/shared/contract";
 import {
   apiPaths,
@@ -14,15 +14,15 @@ import {
   STATIC_TTL_MS,
 } from "@/shared/config";
 import { OPEN_SOURCE_SORTS } from "@/shared/query-schemas";
-import { getIntelligenceIndex } from "./aa";
-import { getClosedReleases } from "./releases/source";
-import { getHomeDashboard } from "./home/source";
-import { getNews } from "./news/source";
-import { getOpenSourceModels } from "./huggingface/source";
-import { getOpenRouterRankings } from "./openrouter/rankings";
-import { getDecisionIndex } from "./aa/decision";
-import { getCursorBench } from "./cursorbench/source";
-import { getCodingAgentRankings } from "./aa/coding-agents";
+import { getIntelligenceIndex } from "@/server/aa";
+import { getClosedReleases } from "@/server/releases/source";
+import { getHomeDashboard } from "@/server/home/source";
+import { getNews } from "@/server/news/source";
+import { getOpenSourceModels } from "@/server/huggingface/source";
+import { getOpenRouterRankings } from "@/server/openrouter/rankings";
+import { getDecisionIndex } from "@/server/aa/decision";
+import { getCursorBench } from "@/server/cursorbench/source";
+import { getCodingAgentRankings } from "@/server/aa/coding-agents";
 
 interface SourceEntry<D extends ApiDomain = ApiDomain, Q extends QuerySchema = QuerySchema> extends ApiRouteDef<D, Q> {
   readonly path: string;

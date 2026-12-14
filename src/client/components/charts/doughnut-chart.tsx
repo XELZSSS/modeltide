@@ -21,8 +21,8 @@ const SLICE_SPACING_PX = 1;
 const SLICE_BORDER_WIDTH = 2;
 
 /**
- * Doughnut chart replacing the Chart.js doughnut: 62% cutout, 1px spacing,
- * 2px theme-coloured borders, no legend, hover tooltip on the hovered slice.
+ * Doughnut chart: 62% cutout, 1px spacing, 2px theme-coloured borders, no
+ * legend, hover tooltip on the hovered slice.
  */
 export default function DoughnutChart({ theme, slices, ariaLabel }: DoughnutChartProps) {
   const { ref, size } = useChartSize<HTMLDivElement>();

@@ -11,8 +11,8 @@ import { LicenseDropTally } from "./license-tally";
 import { HF_LIST_FIELDS, type HfModel } from "./wire";
 
 import type { OpenSourceModelsQuery } from "@/shared/query-schemas";
-import { defineParamSource, requireArrayBody, requireRows } from "@/server/pipeline";
-import { served, type ServedPayload } from "@/server/served-payload";
+import { defineParamSource, requireArrayBody, requireRows } from "@/server/core/pipeline";
+import { served, type ServedPayload } from "@/server/core/served-payload";
 
 const HF_API = upstreamConfig.huggingface;
 const HF_MODEL_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,96}(?:\/[A-Za-z0-9][A-Za-z0-9._-]{0,96})?$/;
