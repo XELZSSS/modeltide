@@ -3,7 +3,7 @@ import { UpstreamError } from "@/server/api/errors";
 import { fanOut } from "@/server/core/fan-out";
 import { requireParsed } from "@/server/core/pipeline";
 import { served, type ServedPayload } from "@/server/core/served-payload";
-import { getAaLeaderboardBody, modelsEnrichSource, omniscienceEnrichSource } from "./index";
+import { getAaLeaderboardBody, modelsEnrichSource, omniscienceEnrichSource } from "./source";
 import { parseChangelogModels } from "./parse/changelog";
 import { collectReleaseIndex } from "./parse/release-index";
 import type { ChangelogModel } from "./wire";

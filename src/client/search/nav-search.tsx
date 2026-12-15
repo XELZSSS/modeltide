@@ -4,7 +4,7 @@ import Input from "@/client/components/ui/input";
 import { ICON_BUTTON } from "@/client/components/ui/interactive-classes";
 import { useTranslation } from "@/client/i18n";
 import { navigate } from "@/client/router/navigation";
-import { errorTextOf } from "@/client/api/present/error-text";
+import { errorTextOf } from "@/client/api/error-text";
 import SearchResultList from "./search-result-list";
 import SearchStatus from "./search-status";
 import { useCombobox } from "./use-combobox";
@@ -129,7 +129,7 @@ export default function NavSearch() {
               <kbd className="shrink-0 rounded-md border border-border px-1 font-mono ui-meta">esc</kbd>
             </div>
 
-            <div id={listboxId} role="listbox" className="mt-1.5 max-h-[24rem] overflow-y-auto overscroll-contain">
+            <div id={listboxId} role="listbox" className="mt-1.5 max-h-[24rem] overflow-y-scroll overscroll-contain">
               <SearchStatus
                 resultCount={results.length}
                 pending={isPending}

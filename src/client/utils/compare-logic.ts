@@ -4,7 +4,7 @@ import { approxEq } from "@/shared/utils";
 import { isFiniteNumber } from "@/shared/utils/number";
 import { modelId } from "@/shared/utils/models";
 import { PRICE_LEG_IDS, PRICE_LEGS } from "@/shared/utils/pricing";
-import { ceilToStep } from "@/client/charts/theme";
+import { ceilToStep } from "@/client/components/charts/theme";
 export interface CompareRow<T> {
   id: string;
   label: string;

@@ -93,7 +93,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         id="main-content"
         tabIndex={-1}
         aria-label={t("mainContent")}
-        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain focus:outline-none"
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-scroll overscroll-contain focus:outline-none"
       >
         <div className={`${PAGE_WIDTH} ${PAGE_GUTTER}`}>
           <ContractSkewNotice />

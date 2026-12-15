@@ -3,7 +3,7 @@ import { useTranslation } from "@/client/i18n";
 import { useRouteSearchTerm } from "@/client/hooks/use-route-search-term";
 import { navigate } from "@/client/router/navigation";
 import { MIN_QUERY, useSearchAllRankings } from "./use-search";
-import { errorTextOf } from "@/client/api/present/error-text";
+import { errorTextOf } from "@/client/api/error-text";
 import Combobox from "./combobox";
 import SearchResultList from "./search-result-list";
 import SearchStatus from "./search-status";

@@ -2,7 +2,7 @@ import { useTranslation } from "@/client/i18n";
 import type { TranslationKey } from "@/shared/i18n";
 import type { BenchmarkKey } from "@/shared/config";
 import { formatRatio, formatScore } from "@/shared/utils";
-import { useSuspenseArtificialRankingsState } from "@/client/api/view-models";
+import { qArtificialList } from "@/client/api/query/catalog";
 import PartialNotice from "@/client/components/feedback/partial-notice";
 import EmptyState from "@/client/components/feedback/empty-state";
 import StatGrid from "@/client/components/layout/stat-grid";
@@ -18,7 +18,7 @@ const OMIT_BENCHMARKS = ["omniscience"] as const satisfies readonly BenchmarkKey
 
 export default function HallucinationDetail({ decodedId }: { decodedId: string }) {
   const { t } = useTranslation();
-  const aaState = useSuspenseArtificialRankingsState();
+  const aaState = qArtificialList.useSuspenseListState();
   const { model, partial } = useModelLookup(findModel(aaState.items, decodedId, "id", "slug"), aaState.partial);
 
   if (!model) return <ModelMiss partial={partial} />;

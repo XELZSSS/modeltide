@@ -1,4 +1,4 @@
-import { useSuspenseDecisionIndexState } from "@/client/api/view-models";
+import { qDecisionIndex } from "@/client/api/query/catalog";
 import PartialNotice from "@/client/components/feedback/partial-notice";
 import { DETAIL_BLOCK_GAP } from "@/client/nav/layout";
 import ModelMiss from "@/client/components/feedback/model-miss";
@@ -7,7 +7,7 @@ import DetailShell from "./detail-views";
 import { useModelLookup } from "./use-model-lookup";
 
 export default function DecisionDetail({ decodedId }: { decodedId: string }) {
-  const state = useSuspenseDecisionIndexState();
+  const state = qDecisionIndex.useSuspenseListState();
   const { model, partial } = useModelLookup(
     state.items.find((item) => item.id === decodedId),
     state.partial,

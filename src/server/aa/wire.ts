@@ -12,23 +12,17 @@ type LeaderboardScoreField = (typeof AA_SCORE_FIELDS)[keyof typeof AA_SCORE_FIEL
 
 export type LeaderboardScores = Partial<Record<LeaderboardScoreField, unknown>>;
 
-export interface AaLeaderboardRow {
+interface AaSharedRowFields {
   id?: unknown;
   release?: unknown;
   name?: unknown;
   shortName?: unknown;
   parameters?: unknown;
-  deprecated?: unknown;
   isReasoning?: unknown;
   isOpenWeights?: unknown;
-  modelCreatorName?: unknown;
-  modelCreatorColor?: unknown;
-  modelCreatorLogo?: unknown;
   priceClass?: unknown;
   intelligenceIndex?: unknown;
   intelligenceIndexCostPerTask?: unknown;
-  intelligenceIndexCost?: unknown;
-  intelligenceIndexTimePerTask?: unknown;
   omniscience?: unknown;
   price1mInputTokens?: unknown;
   price1mOutputTokens?: unknown;
@@ -38,6 +32,15 @@ export interface AaLeaderboardRow {
   timeToFirstToken?: unknown;
   timeToFirstAnswerToken?: unknown;
   contextWindowTokens?: unknown;
+}
+
+export interface AaLeaderboardRow extends AaSharedRowFields {
+  deprecated?: unknown;
+  modelCreatorName?: unknown;
+  modelCreatorColor?: unknown;
+  modelCreatorLogo?: unknown;
+  intelligenceIndexCost?: unknown;
+  intelligenceIndexTimePerTask?: unknown;
   scores?: unknown;
 }
 
@@ -145,37 +148,18 @@ const AA_FIELD_ALIASES: Record<string, readonly string[]> = {
   "vials-aa": ["vials-aa", "vials"],
 };
 
-interface AaRowFields {
-  id?: unknown;
+interface AaRowFields extends AaSharedRowFields {
   slug?: unknown;
-  name?: unknown;
-  shortName?: unknown;
   creator?: unknown;
-  intelligenceIndex?: unknown;
   analystAgent?: unknown;
-  isReasoning?: unknown;
-  isOpenWeights?: unknown;
   releaseDate?: unknown;
-  parameters?: unknown;
   sizeClass?: unknown;
-  contextWindowTokens?: unknown;
-  price1mInputTokens?: unknown;
-  price1mOutputTokens?: unknown;
-  cacheHitPrice?: unknown;
-  cacheWritePrice?: unknown;
-  outputSpeed?: unknown;
-  timeToFirstToken?: unknown;
-  timeToFirstAnswerToken?: unknown;
-  intelligenceIndexCostPerTask?: unknown;
   costPerTaskUsd?: unknown;
   timePerTaskS?: unknown;
   pageSlug?: unknown;
-  priceClass?: unknown;
   evaluations?: unknown;
-  omniscience?: unknown;
   omniscienceBreakdown?: unknown;
   omniscienceHallucinationRate?: unknown;
-  release?: unknown;
   accuracy?: unknown;
   attemptRate?: unknown;
   hallucinationRate?: unknown;

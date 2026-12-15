@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useSuspenseArtificialRankingsState } from "@/client/api/view-models";
+import { qArtificialList } from "@/client/api/query/catalog";
 import TabStateShell from "@/client/components/navigation/tab-state-shell";
 import SearchableDataTable from "@/client/components/table/data-table";
 import { col, monoCol, rightCol, type DataTableColumn } from "@/client/components/table/table-columns.ts";
@@ -13,7 +13,7 @@ const getProviderRowId = (p: ProviderStats): string => p.name;
 const getProviderSearchFields = (p: ProviderStats): string[] => [p.name];
 
 export default function ProviderCompareTab() {
-  const state = useSuspenseArtificialRankingsState();
+  const state = qArtificialList.useSuspenseListState();
   const { t } = useTranslation();
 
   const providerStats = useMemo(() => providerStatsOf(state.items, t), [state.items, t]);

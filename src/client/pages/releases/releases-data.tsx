@@ -10,7 +10,7 @@ import {
 import DataTable from "@/client/components/table/data-table";
 import PartialNotice from "@/client/components/feedback/partial-notice";
 import { useTranslation } from "@/client/i18n";
-import { useSuspenseClosedReleasesState } from "@/client/api/view-models";
+import { qClosedReleasesList } from "@/client/api/query/catalog";
 import { useMalformedGuard } from "@/client/hooks/use-malformed-guard";
 import { FOCUS_RING } from "@/client/components/ui/interactive-classes";
 import { formatDate, safeHref } from "@/shared/utils";
@@ -24,7 +24,7 @@ import {
 export default function ReleasesData() {
   const { t: translate, lang } = useTranslation();
 
-  const state = useSuspenseClosedReleasesState();
+  const state = qClosedReleasesList.useSuspenseListState();
 
   useMalformedGuard(state.malformed, "closedReleases");
 

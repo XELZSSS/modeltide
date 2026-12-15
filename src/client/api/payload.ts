@@ -1,6 +1,6 @@
 import type { HomeDashboardData, HomeOpenSourceEntry } from "@/shared/types";
 import { isPartialPayload } from "@/shared/types/payload";
-import { malformedPayload } from "../transport/error";
+import { malformedPayload } from "./transport/error";
 import { reportClientWarning } from "@/client/monitoring";
 
 function payloadData(payload: unknown, label: string): unknown {

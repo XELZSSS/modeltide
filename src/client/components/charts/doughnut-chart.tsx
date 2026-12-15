@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ChartTheme } from "@/client/charts/theme";
+import type { ChartTheme } from "./theme";
 import ChartTooltip from "./chart-tooltip";
 import { donutSlicePath, polarPoint } from "./chart-geometry";
 import { useChartSize } from "./use-chart-size";

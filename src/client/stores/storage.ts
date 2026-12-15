@@ -112,3 +112,35 @@ export function syncStorageEvents<TState extends object>(spec: StorageEventSpec<
   window.addEventListener("storage", listener);
   return () => window.removeEventListener("storage", listener);
 }
+
+interface StoreLike<TState extends object> {
+  getState: () => TState;
+  setState: (patch: Partial<TState>) => void;
+  subscribe: (listener: (state: TState) => void) => () => void;
+}
+
+export interface StoreSyncSpec<TState extends object> extends PersistSpec<TState> {
+  store: StoreLike<TState>;
+  apply: (state: TState, persisted: unknown) => void;
+}
+
+const startedStores = new WeakSet<object>();
+
+export function initStoreSync<TState extends object>(spec: StoreSyncSpec<TState>): void {
+  if (startedStores.has(spec.store)) return;
+  startedStores.add(spec.store);
+  persistState<TState>(
+    (listener) =>
+      spec.store.subscribe((state) => {
+        listener(state);
+      }),
+    () => spec.store.getState(),
+    spec,
+  );
+  syncStorageEvents<TState>({
+    key: spec.key,
+    version: spec.version,
+    read: () => spec.store.getState(),
+    apply: spec.apply,
+  });
+}

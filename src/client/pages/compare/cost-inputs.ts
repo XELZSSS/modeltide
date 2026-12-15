@@ -5,12 +5,12 @@ import { usePricingMaps } from "@/client/hooks/use-pricing-maps";
 import { useCostStore } from "@/client/stores";
 import type { ArtificialAnalysisModel } from "@/shared/types";
 
-export interface CostFieldOptionDef {
+interface CostFieldOptionDef {
   value: string;
   labelKey: TranslationKey;
 }
 
-export interface CostFieldDefShape {
+interface CostFieldDefShape {
   id: CostFieldId;
   labelKey: TranslationKey;
   unit?: string;

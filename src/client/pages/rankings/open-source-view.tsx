@@ -13,7 +13,7 @@ import {
 } from "@/client/components/table/table-columns.ts";
 import { SEARCH_FIELDS } from "@/client/search/search-fields";
 import type { TFunction } from "@/shared/i18n";
-import OpenSourceExpandedRow from "./os/open-source-expanded-row";
+import OpenSourceExpandedRow from "./open-source-expanded-row";
 
 function buildOpenSourceColumns(
   t: TFunction,

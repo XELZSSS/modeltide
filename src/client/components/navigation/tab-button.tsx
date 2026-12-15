@@ -1,21 +1,23 @@
 import type { ReactNode } from "react";
 import { cn } from "@/client/utils/cn";
 import { FOCUS_RING } from "@/client/components/ui/interactive-classes";
-import { variants } from "@/client/components/ui/variants";
+const TAB_BUTTON_BASE = `relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap ui-motion ${FOCUS_RING} disabled:pointer-events-none disabled:opacity-50`;
 
-const tabButtonVariants = variants({
-  base: `relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap ui-motion ${FOCUS_RING} disabled:pointer-events-none disabled:opacity-50`,
-  variants: {
-    active: {
-      true: "bg-bg-card text-text-primary shadow-xs ring-1 ring-border",
-      false: "text-text-secondary hoverable:hover:bg-bg-card/60 hoverable:hover:text-text-primary",
-    },
-    size: {
-      sm: "h-10 px-3 ui-label md:h-7 md:px-2.5",
-      md: "h-10 px-3.5 ui-label md:h-8 md:px-3",
-    },
-  },
-});
+const TAB_BUTTON_ACTIVE_CLASSES = {
+  true: "bg-bg-card text-text-primary shadow-xs ring-1 ring-border",
+  false: "text-text-secondary hoverable:hover:bg-bg-card/60 hoverable:hover:text-text-primary",
+} as const;
+
+const TAB_BUTTON_SIZE_CLASSES = {
+  sm: "h-10 px-3 ui-label md:h-7 md:px-2.5",
+  md: "h-10 px-3.5 ui-label md:h-8 md:px-3",
+} as const;
+
+type TabButtonSize = keyof typeof TAB_BUTTON_SIZE_CLASSES;
+
+function tabButtonVariants(active: boolean, size: TabButtonSize): string {
+  return `${TAB_BUTTON_BASE} ${TAB_BUTTON_ACTIVE_CLASSES[String(active) as "true" | "false"]} ${TAB_BUTTON_SIZE_CLASSES[size]}`;
+}
 
 export default function TabButton({
   active = false,
@@ -30,7 +32,7 @@ export default function TabButton({
   children,
 }: {
   active?: boolean;
-  size?: "sm" | "md";
+  size?: TabButtonSize;
   id?: string;
   tabIndex?: number;
   ariaControls?: string;
@@ -50,7 +52,7 @@ export default function TabButton({
       aria-selected={role === "tab" ? active : undefined}
       aria-checked={role === "radio" ? active : undefined}
       tabIndex={resolvedTabIndex}
-      className={cn(tabButtonVariants({ active, size }), className)}
+      className={cn(tabButtonVariants(active, size), className)}
       onMouseEnter={() => onIntent?.(true)}
       onMouseLeave={() => onIntent?.(false)}
       onFocus={() => onIntent?.(true)}

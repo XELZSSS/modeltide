@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from "react";
 import { cn } from "@/client/utils/cn";
 import { useTranslation } from "@/client/i18n";
 import { useDevice } from "@/client/device";
-import { seriesColor, useChartTheme } from "@/client/charts/theme";
+import { seriesColor, useChartTheme } from "@/client/components/charts/theme";
 import Card from "@/client/components/layout/card";
 import CardContent from "@/client/components/layout/card-content";
 import Dot from "@/client/components/ui/dot";

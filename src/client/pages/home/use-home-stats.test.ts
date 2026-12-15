@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { t } from "@/test/fixtures";
-import type { NormalizedHomeDashboard } from "@/client/api/decode/payload";
+import { emptyHomeLists, t } from "@/test/fixtures";
+import type { NormalizedHomeDashboard } from "@/client/api/payload";
 import { formatIndex, formatPercent, formatRatio } from "@/shared/utils";
 import { computeHomeStats } from "./use-home-stats";
 
@@ -76,15 +76,7 @@ describe("computeHomeStats", () => {
   it("falls back every KPI to not-available on an empty dashboard", () => {
     const stats = computeHomeStats(
       dashboard({
-        codingAgents: [],
-        opensource: [],
-        openSourceTasks: [],
-        intelligence: [],
-        coding: [],
-        usage: [],
-        decision: [],
-        providers: [],
-        hallucinations: [],
+        ...emptyHomeLists(),
         partial: true,
       }),
       t,

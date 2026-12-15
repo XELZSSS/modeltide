@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { ChartTheme } from "@/client/charts/theme";
+import type { ChartTheme } from "./theme";
 
 interface ChartTooltipLine {
   color: string;

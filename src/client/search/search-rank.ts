@@ -3,20 +3,7 @@ import { SEARCH_SOURCE_TO_MODEL_SOURCE } from "@/client/nav/sources";
 import { matchFolded, fuzzyHit, preparedFieldsFor, type PreparedFields } from "./match";
 import { normalizeModelKey } from "@/shared/utils";
 import type { SearchResult, SearchResultSource } from "./types";
-import type {
-  ArtificialAnalysisModel,
-  DecisionIndexEntry,
-  HallucinationRankingEntry,
-  OpenRouterRankEntry,
-  OpenSourceModelEntry,
-} from "@/shared/types";
-
-type SearchItem =
-  | ArtificialAnalysisModel
-  | OpenRouterRankEntry
-  | OpenSourceModelEntry
-  | HallucinationRankingEntry
-  | DecisionIndexEntry;
+import type { SearchItem } from "./search-fields";
 
 interface PreparedEntry {
   item: SearchItem;

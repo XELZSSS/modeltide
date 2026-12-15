@@ -1,7 +1,7 @@
 import { useTranslation } from "@/client/i18n";
 import { formatShortNumber } from "@/shared/utils";
 import { shortModelId } from "@/shared/utils/models";
-import { useSuspenseOpenSourceModelState } from "@/client/api/view-models";
+import { qOpenSourceModelById } from "@/client/api/query/catalog";
 import PartialNotice from "@/client/components/feedback/partial-notice";
 import StatGrid from "@/client/components/layout/stat-grid";
 import Badge from "@/client/components/ui/badge";
@@ -15,7 +15,7 @@ import { useModelLookup } from "./use-model-lookup";
 
 export default function OpenSourceDetail({ decodedId }: { decodedId: string }) {
   const { t } = useTranslation();
-  const state = useSuspenseOpenSourceModelState(decodedId);
+  const state = qOpenSourceModelById(decodedId).useSuspenseListState();
   const { model, partial } = useModelLookup(state.items[0], state.partial);
 
   if (!model) return <ModelMiss partial={partial} />;

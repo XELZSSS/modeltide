@@ -2,7 +2,7 @@ import { createStore } from "@/client/utils/store";
 import type { ArtificialAnalysisModel } from "@/shared/types";
 import { STORAGE_KEYS } from "@/shared/config";
 import { modelId } from "@/shared/utils/models";
-import { loadPersistedState, persistState, syncStorageEvents } from "./storage";
+import { initStoreSync, loadPersistedState } from "./storage";
 
 const MAX_COMPARE = 2;
 const COMPARE_STORE_VERSION = 0;
@@ -63,28 +63,13 @@ export const useCompareStore = createStore<CompareState>((set, get) => ({
   clearExceed: () => set({ exceedAt: null }),
 }));
 
-let compareSyncStarted = false;
-
 export function initCompareStorageSync(): void {
-  if (compareSyncStarted) return;
-  compareSyncStarted = true;
-  persistState<CompareState>(
-    (listener) =>
-      useCompareStore.subscribe((state) => {
-        listener(state);
-      }),
-    () => useCompareStore.getState(),
-    {
-      kind: "session",
-      key: STORAGE_KEYS.compare,
-      version: COMPARE_STORE_VERSION,
-      snapshot: (store) => ({ compareIds: store.compareIds }),
-    },
-  );
-  syncStorageEvents<CompareState>({
+  initStoreSync<CompareState>({
+    store: useCompareStore,
+    kind: "session",
     key: STORAGE_KEYS.compare,
     version: COMPARE_STORE_VERSION,
-    read: () => useCompareStore.getState(),
+    snapshot: (store) => ({ compareIds: store.compareIds }),
     apply: (state, persisted) => {
       const ids = cleanIds((persisted as { compareIds?: unknown } | undefined)?.compareIds);
       if (ids.join("\0") !== state.compareIds.join("\0")) useCompareStore.setState({ compareIds: ids });

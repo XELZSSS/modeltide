@@ -1,4 +1,4 @@
-import { useSuspenseOpenRouterRankings } from "@/client/api/view-models";
+import { qOpenRouterList } from "@/client/api/query/catalog";
 import ModelMiss from "@/client/components/feedback/model-miss";
 import Notice from "@/client/components/feedback/notice";
 import PartialNotice from "@/client/components/feedback/partial-notice";
@@ -10,7 +10,7 @@ import { useModelLookup } from "./use-model-lookup";
 
 export default function OrDetailView({ decodedId }: { decodedId: string }) {
   const { t } = useTranslation();
-  const state = useSuspenseOpenRouterRankings();
+  const state = qOpenRouterList.useSuspenseListState();
   const { model, partial } = useModelLookup(findModel(state.items, decodedId, "id"), state.partial);
 
   if (!model) return <ModelMiss partial={partial} />;

@@ -1,12 +1,7 @@
-import { useSuspenseDecisionIndexState } from "@/client/api/view-models";
-import TabStateShell from "@/client/components/navigation/tab-state-shell";
+import { qDecisionIndex } from "@/client/api/query/catalog";
 import DecisionRankingsView from "./decision-view";
+import { createRankingTab } from "./ranking-tab";
 
-export default function DecisionRankingsTab() {
-  const state = useSuspenseDecisionIndexState();
-  return (
-    <TabStateShell state={state} domain="decisionIndex">
-      <DecisionRankingsView rankings={state.items} />
-    </TabStateShell>
-  );
-}
+export default createRankingTab(qDecisionIndex.useSuspenseListState, "decisionIndex", (state) => (
+  <DecisionRankingsView rankings={state.items} />
+));

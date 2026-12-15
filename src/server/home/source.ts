@@ -1,6 +1,6 @@
 import type { AppContext } from "@/server/api/context";
 import { fanOut } from "@/server/core/fan-out";
-import { getIntelligenceIndex } from "@/server/aa";
+import { getIntelligenceIndex } from "@/server/aa/source";
 import { getCodingAgentRankings } from "@/server/aa/coding-agents";
 import { getDecisionIndex } from "@/server/aa/decision";
 import { getOpenSourceModelList } from "@/server/huggingface/source";

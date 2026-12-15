@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { TFunction, TranslationKey } from "@/shared/i18n";
 import type { CodingAgentEntry } from "@/shared/types";
-import type { NormalizedHomeDashboard } from "@/client/api/decode/payload";
+import type { NormalizedHomeDashboard } from "@/client/api/payload";
 import { baseModelName, shortModelId } from "@/shared/utils/models";
 import { formatIndex, formatPercent, formatRatio, formatScore, formatShortNumber } from "@/shared/utils";
 import { localeOf } from "@/shared/config/ui";
@@ -40,6 +40,17 @@ interface HomeStatsOptions {
   lang: string;
 }
 
+const CLOCK_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
+
+function clockFormatter(lang: string): Intl.DateTimeFormat {
+  let formatter = CLOCK_FORMATTERS.get(lang);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(localeOf(lang), { hour: "2-digit", minute: "2-digit" });
+    CLOCK_FORMATTERS.set(lang, formatter);
+  }
+  return formatter;
+}
+
 function kpiOf<T>(
   t: TFunction,
   labelKey: TranslationKey,
@@ -51,6 +62,10 @@ function kpiOf<T>(
   return { label: t(labelKey), value: valueOf(row), detail: detailOf(row) };
 }
 
+function barStats<T>(rows: readonly T[], labelOf: (row: T) => string, valueOf: (row: T) => string): HomeBarStat[] {
+  return rows.map((row) => ({ label: labelOf(row), valueLabel: valueOf(row) }));
+}
+
 export function computeHomeStats(
   dashboardData: NormalizedHomeDashboard,
   t: TFunction,
@@ -58,15 +73,17 @@ export function computeHomeStats(
 ): HomeStats {
   const { updatedAt, lang } = opts;
 
-  const trendingStats = dashboardData.opensource.map((model) => ({
-    label: shortModelId(model.id),
-    valueLabel: formatShortNumber(model.downloads, t("notAvailable")),
-  }));
+  const trendingStats = barStats(
+    dashboardData.opensource,
+    (model) => shortModelId(model.id),
+    (model) => formatShortNumber(model.downloads, t("notAvailable")),
+  );
 
-  const hallucinationStats = dashboardData.hallucinations.map((entry) => ({
-    label: entry.name,
-    valueLabel: formatRatio(entry.accuracy, t),
-  }));
+  const hallucinationStats = barStats(
+    dashboardData.hallucinations,
+    (entry) => entry.name,
+    (entry) => formatRatio(entry.accuracy, t),
+  );
 
   const providerStats = dashboardData.providers.map(({ name, color, avgSpeed }) => ({
     name: name ?? t("unknown"),
@@ -74,22 +91,25 @@ export function computeHomeStats(
     avgSpeed,
   }));
 
-  const codingRows = dashboardData.coding.map((point) => ({
-    label: shortModelId(point.name) || point.id,
-    valueLabel: formatPercent(point.score, t),
-  }));
+  const codingRows = barStats(
+    dashboardData.coding,
+    (point) => shortModelId(point.name) || point.id,
+    (point) => formatPercent(point.score, t),
+  );
 
-  const usageRows = dashboardData.usage.map((point) => ({
-    label: shortModelId(point.name) || point.id,
-    valueLabel: formatShortNumber(point.totalTokens, t("notAvailable")),
-  }));
+  const usageRows = barStats(
+    dashboardData.usage,
+    (point) => shortModelId(point.name) || point.id,
+    (point) => formatShortNumber(point.totalTokens, t("notAvailable")),
+  );
 
-  const decisionRows = dashboardData.decision.map((point) => ({
-    label: point.name,
-    valueLabel: formatScore(point.index, t),
-  }));
+  const decisionRows = barStats(
+    dashboardData.decision,
+    (point) => point.name,
+    (point) => formatScore(point.index, t),
+  );
 
-  const clock = new Intl.DateTimeFormat(localeOf(lang), { hour: "2-digit", minute: "2-digit" });
+  const clock = clockFormatter(lang);
   const health = dashboardData.partial ? t("dataPartial") : t("dataComplete");
   const statusLine = `${t("lastUpdated")} ${clock.format(updatedAt)} · ${health}`;
 

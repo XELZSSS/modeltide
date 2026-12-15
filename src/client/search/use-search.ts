@@ -1,11 +1,6 @@
 import { useMemo } from "react";
-import {
-  useAllOpenSourceModels,
-  useArtificialRankings,
-  useDecisionIndex,
-  useHallucinationRankings,
-  useOpenRouterRankings,
-} from "@/client/api/view-models";
+import { qArtificialList, qDecisionIndex, qOpenRouterList, qOpenSourceModelsList } from "@/client/api/query/catalog";
+import { useHallucinationRankings } from "@/client/api/view-models";
 import type { SearchResult } from "@/client/search/types";
 import { SEARCH_FIELDS } from "@/client/search/search-fields";
 import { foldSearchStr } from "@/client/search/match";
@@ -34,15 +29,15 @@ export function useSearchAllRankings(
   const warmEnabled = warm !== undefined && valueOf(warm) === true && baseEnabled;
   const enabled = warmEnabled || (baseEnabled && !(defer !== undefined && valueOf(defer) === true));
 
-  const artificialQ = useArtificialRankings(enabled);
-  const openSourceQ = useAllOpenSourceModels(enabled);
-  const orQ = useOpenRouterRankings(enabled);
-  const decisionQ = useDecisionIndex(enabled);
+  const artificialState = qArtificialList.useListState(enabled);
+  const openSourceState = qOpenSourceModelsList.useListState(enabled);
+  const orState = qOpenRouterList.useListState(enabled);
+  const decisionState = qDecisionIndex.useListState(enabled);
 
-  const artificialItems = artificialQ.state.items;
-  const openSourceItems = openSourceQ.state.items;
-  const orItems = orQ.state.items;
-  const decisionItems = decisionQ.state.items;
+  const artificialItems = artificialState.items;
+  const openSourceItems = openSourceState.items;
+  const orItems = orState.items;
+  const decisionItems = decisionState.items;
 
   const hallucinationRankings = useHallucinationRankings(artificialItems, enabled);
 
@@ -110,16 +105,15 @@ export function useSearchAllRankings(
   }, [term, enabled, baseEnabled, sources]);
 
   const error = enabled
-    ? (artificialQ.state.error ?? openSourceQ.state.error ?? orQ.state.error ?? decisionQ.state.error)
+    ? (artificialState.error ?? openSourceState.error ?? orState.error ?? decisionState.error)
     : null;
 
   return {
     results,
     isPending:
-      enabled &&
-      (artificialQ.state.pending || openSourceQ.state.pending || orQ.state.pending || decisionQ.state.pending),
+      enabled && (artificialState.pending || openSourceState.pending || orState.pending || decisionState.pending),
     isError: error !== null,
     error,
-    partial: artificialQ.state.partial || openSourceQ.state.partial || orQ.state.partial || decisionQ.state.partial,
+    partial: artificialState.partial || openSourceState.partial || orState.partial || decisionState.partial,
   };
 }

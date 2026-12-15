@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "@/client/i18n";
 import { useDevice } from "@/client/device";
-import { AXIS_STEP, RADAR_CHART_HEIGHT, seriesColor, useChartTheme } from "@/client/charts/theme";
+import { AXIS_STEP, RADAR_CHART_HEIGHT, seriesColor, useChartTheme } from "@/client/components/charts/theme";
 import Card from "@/client/components/layout/card";
 import CardContent from "@/client/components/layout/card-content";
 import ChartFrame from "@/client/components/charts/chart-frame";

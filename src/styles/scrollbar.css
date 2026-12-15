@@ -1,7 +1,12 @@
+/* Scrollbars are always rendered (overflow-*-scroll at the call sites) and
+   the vertical gutter is reserved up front, so a scrollbar appearing after
+   async content loads never shifts the layout. */
 html,
 main,
 .overflow-x-auto,
-.overflow-y-auto {
+.overflow-y-auto,
+.overflow-x-scroll,
+.overflow-y-scroll {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--text-tertiary) 42%, transparent) transparent;
 
@@ -18,4 +23,14 @@ main,
   &::-webkit-scrollbar-track {
     background: transparent;
   }
+
+  &::-webkit-scrollbar-button {
+    display: none;
+  }
+}
+
+main,
+.overflow-y-auto,
+.overflow-y-scroll {
+  scrollbar-gutter: stable;
 }

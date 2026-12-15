@@ -1,12 +1,7 @@
-import { useSuspenseOpenSourceModelsState } from "@/client/api/view-models";
-import TabStateShell from "@/client/components/navigation/tab-state-shell";
+import { qOpenSourceModelsList } from "@/client/api/query/catalog";
 import OpenSourceRankingsView from "./open-source-view";
+import { createRankingTab } from "./ranking-tab";
 
-export default function OpenSourceTab() {
-  const state = useSuspenseOpenSourceModelsState();
-  return (
-    <TabStateShell state={state} domain="openSourceModels">
-      <OpenSourceRankingsView rankings={state.items} />
-    </TabStateShell>
-  );
-}
+export default createRankingTab(qOpenSourceModelsList.useSuspenseListState, "openSourceModels", (state) => (
+  <OpenSourceRankingsView rankings={state.items} />
+));

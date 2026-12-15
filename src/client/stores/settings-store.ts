@@ -2,7 +2,7 @@ import { createStore } from "@/client/utils/store";
 import { THEME_MODES, type ThemeMode } from "@/shared/types";
 import type { Lang } from "@/shared/i18n";
 import { SETTINGS_STORAGE_VERSION, STORAGE_KEYS } from "@/shared/config";
-import { loadPersistedState, persistState, syncStorageEvents } from "./storage";
+import { initStoreSync, loadPersistedState } from "./storage";
 
 const VERSION = SETTINGS_STORAGE_VERSION;
 
@@ -46,28 +46,13 @@ export const useSettingsStore = createStore<SettingsState>((set) => ({
   setThemeMode: (themeMode) => set({ themeMode }),
 }));
 
-let settingsSyncStarted = false;
-
 export function initSettingsStorageSync(): void {
-  if (settingsSyncStarted) return;
-  settingsSyncStarted = true;
-  persistState<SettingsState>(
-    (listener) =>
-      useSettingsStore.subscribe((state) => {
-        listener(state);
-      }),
-    () => useSettingsStore.getState(),
-    {
-      kind: "local",
-      key: STORAGE_KEYS.settings,
-      version: VERSION,
-      snapshot: (store) => ({ themeMode: store.themeMode, lang: store.lang }),
-    },
-  );
-  syncStorageEvents<SettingsState>({
+  initStoreSync<SettingsState>({
+    store: useSettingsStore,
+    kind: "local",
     key: STORAGE_KEYS.settings,
     version: VERSION,
-    read: () => useSettingsStore.getState(),
+    snapshot: (store) => ({ themeMode: store.themeMode, lang: store.lang }),
     apply: (_state, persisted) => {
       const stored = persisted as PersistedSettings | undefined;
       if (isThemeMode(stored?.themeMode)) useSettingsStore.setState({ themeMode: stored.themeMode });

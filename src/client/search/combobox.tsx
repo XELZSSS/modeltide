@@ -95,7 +95,7 @@ export default function Combobox({ controller, status, className, renderStatus, 
         <div className="absolute top-full right-0 left-0 z-20 mt-1.5 sm:right-0 sm:left-auto sm:w-72 sm:max-w-[calc(100vw-2rem)]">
           <div
             ref={panelBody}
-            className="max-h-[28rem] ui-overlay overflow-y-auto overscroll-contain"
+            className="max-h-[28rem] ui-overlay overflow-y-scroll overscroll-contain"
             style={panelStyle}
             onScroll={measurePanel}
           >

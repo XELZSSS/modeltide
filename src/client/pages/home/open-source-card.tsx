@@ -4,7 +4,7 @@ import CardContent from "@/client/components/layout/card-content";
 import CardHeader from "@/client/components/layout/card-header";
 import ChartFrame from "@/client/components/charts/chart-frame";
 import DoughnutChart, { type DoughnutSlice } from "@/client/components/charts/doughnut-chart";
-import { CHART_EMPTY_CLASS, FLEX_CHART_HEIGHT, useChartTheme } from "@/client/charts/theme";
+import { CHART_EMPTY_CLASS, FLEX_CHART_HEIGHT, useChartTheme } from "@/client/components/charts/theme";
 import EmptyState from "@/client/components/feedback/empty-state";
 import { useTranslation } from "@/client/i18n";
 import { formatPercent, formatShortNumber } from "@/shared/utils";

@@ -1,4 +1,4 @@
-import { unwrapListPartial } from "../decode/payload";
+import { unwrapListPartial } from "../payload";
 import { malformedPayload } from "../transport/error";
 
 export interface ListState<T> {

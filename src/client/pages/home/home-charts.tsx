@@ -12,7 +12,7 @@ import {
   ceilToStep,
   seriesColor,
   useChartTheme,
-} from "@/client/charts/theme";
+} from "@/client/components/charts/theme";
 import EmptyState from "@/client/components/feedback/empty-state";
 import { useTranslation } from "@/client/i18n";
 import { formatIndex } from "@/shared/utils";

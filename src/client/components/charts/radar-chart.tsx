@@ -1,4 +1,4 @@
-import type { ChartTheme } from "@/client/charts/theme";
+import type { ChartTheme } from "./theme";
 import { hexToRgba } from "@/shared/utils/color";
 import { polarPoint, polygonPoints, tickValues, type ChartPoint } from "./chart-geometry";
 import { useChartSize } from "./use-chart-size";

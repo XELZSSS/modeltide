@@ -1,12 +1,7 @@
-import { useSuspenseArtificialRankingsState } from "@/client/api/view-models";
-import TabStateShell from "@/client/components/navigation/tab-state-shell";
+import { qArtificialList } from "@/client/api/query/catalog";
 import AaView from "./aa-view";
+import { createRankingTab } from "./ranking-tab";
 
-export default function ModelRankingsTab() {
-  const state = useSuspenseArtificialRankingsState();
-  return (
-    <TabStateShell state={state} domain="artificialIndex">
-      <AaView rankings={state.items} partial={state.partial} />
-    </TabStateShell>
-  );
-}
+export default createRankingTab(qArtificialList.useSuspenseListState, "artificialIndex", (state) => (
+  <AaView rankings={state.items} partial={state.partial} />
+));

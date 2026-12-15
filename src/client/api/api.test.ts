@@ -1,23 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { assertPayloadShape, normalizeHomeDashboard, unwrapListPartial } from "./decode/payload";
+import { assertPayloadShape, normalizeHomeDashboard, unwrapListPartial } from "./payload";
 import { partialPollInterval } from "./query/partial-poll";
+import { emptyHomeLists } from "@/test/fixtures";
 
 const list = (...ids: string[]) => ids.map((id) => ({ id }));
 
 const DOMAIN = "domain";
 const INDEX_LABEL = "artificialIndex";
 
-const EMPTY_LISTS = {
-  codingAgents: [],
-  opensource: [],
-  openSourceTasks: [],
-  intelligence: [],
-  coding: [],
-  usage: [],
-  decision: [],
-  providers: [],
-  hallucinations: [],
-};
+const EMPTY_LISTS = emptyHomeLists();
 
 const MALFORMED_LIST = { data: [], partial: false, malformed: true };
 

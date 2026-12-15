@@ -1,12 +1,7 @@
-import { useSuspenseCursorBenchState } from "@/client/api/view-models";
-import TabStateShell from "@/client/components/navigation/tab-state-shell";
+import { qCursorBench } from "@/client/api/query/catalog";
 import CursorBenchView from "./cursorbench-view";
+import { createRankingTab } from "./ranking-tab";
 
-export default function CursorBenchRankingsTab() {
-  const state = useSuspenseCursorBenchState();
-  return (
-    <TabStateShell state={state} domain="cursorBench">
-      <CursorBenchView rows={state.items} />
-    </TabStateShell>
-  );
-}
+export default createRankingTab(qCursorBench.useSuspenseListState, "cursorBench", (state) => (
+  <CursorBenchView rows={state.items} />
+));

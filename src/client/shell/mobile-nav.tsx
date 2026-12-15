@@ -1,4 +1,4 @@
-import { MoreHorizontal, Settings } from "@/client/components/ui/icons";
+import { MoreHorizontal, Settings, type IconComponent } from "@/client/components/ui/icons";
 import { Link } from "react-router";
 import { useTranslation } from "@/client/i18n";
 import { usePrefetch } from "@/client/hooks/use-prefetch";
@@ -13,6 +13,17 @@ function barItemClass(active: boolean): string {
 
 function iconWrapClass(active: boolean): string {
   return `inline-flex h-7 items-center justify-center rounded-lg px-3 ui-motion ${active ? "bg-bg-card shadow-xs ring-1 ring-border" : ""}`;
+}
+
+function BarItemContent({ Icon, label, active }: { Icon: IconComponent; label: string; active: boolean }) {
+  return (
+    <>
+      <span className={iconWrapClass(active)}>
+        <Icon size={18} aria-hidden="true" />
+      </span>
+      <span>{label}</span>
+    </>
+  );
 }
 
 interface MobileNavProps {
@@ -44,24 +55,15 @@ export default function MobileNav({ onMoreOpen, onSettingsOpen }: MobileNavProps
             className={barItemClass(active)}
             onTouchStart={() => touch(item.path)}
           >
-            <span className={iconWrapClass(active)}>
-              <Icon size={18} aria-hidden="true" />
-            </span>
-            <span>{item.label}</span>
+            <BarItemContent Icon={Icon} label={item.label} active={active} />
           </Link>
         );
       })}
       <button type="button" aria-label={t("more")} className={barItemClass(isMoreActive)} onClick={onMoreOpen}>
-        <span className={iconWrapClass(isMoreActive)}>
-          <MoreHorizontal size={18} aria-hidden="true" />
-        </span>
-        <span>{t("more")}</span>
+        <BarItemContent Icon={MoreHorizontal} label={t("more")} active={isMoreActive} />
       </button>
       <button type="button" aria-label={t("settings")} className={barItemClass(false)} onClick={onSettingsOpen}>
-        <span className={iconWrapClass(false)}>
-          <Settings size={18} aria-hidden="true" />
-        </span>
-        <span>{t("settings")}</span>
+        <BarItemContent Icon={Settings} label={t("settings")} active={false} />
       </button>
     </nav>
   );

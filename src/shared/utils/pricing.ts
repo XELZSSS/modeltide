@@ -25,7 +25,7 @@ export const PRICE_LEG_IDS = [
 
 const finiteOrNull = (v: unknown): number | null => (isFiniteNumber(v) ? v : null);
 
-export const OPENAI_LONG_CONTEXT_MIN_PROMPT_K = 272;
+const OPENAI_LONG_CONTEXT_MIN_PROMPT_K = 272;
 
 function scaleLeg(value: number | null, factor: number): number | null {
   return value == null || !isFiniteNumber(value) ? value : value * factor;
@@ -40,7 +40,21 @@ export function longContextPricing(
   avgPromptK: number,
   contextWindowTokens?: number | null,
 ): ModelPricing | null | undefined {
-  if (!pricing || creatorName?.trim().toLowerCase() !== "openai") return pricing;
+  return longContextPricingForCreator(
+    pricing,
+    creatorName?.trim().toLowerCase() ?? "",
+    avgPromptK,
+    contextWindowTokens,
+  );
+}
+
+function longContextPricingForCreator(
+  pricing: ModelPricing | null | undefined,
+  creator: string,
+  avgPromptK: number,
+  contextWindowTokens?: number | null,
+): ModelPricing | null | undefined {
+  if (!pricing || creator !== "openai") return pricing;
   if (!(avgPromptK >= OPENAI_LONG_CONTEXT_MIN_PROMPT_K)) return pricing;
   if (contextWindowTokens != null && contextWindowTokens < OPENAI_LONG_CONTEXT_MIN_PROMPT_K * 1000) return pricing;
   return {
@@ -91,9 +105,9 @@ export function adjustPricingForScenario(
   scenario: PricingScenarioOptions,
   contextWindowTokens?: number | null,
 ): ModelPricing | null | undefined {
-  const base = longContextPricing(pricing, creatorName, scenario.avgPromptK, contextWindowTokens);
-  if (!base) return base;
   const creator = creatorName?.trim().toLowerCase() ?? "";
+  const base = longContextPricingForCreator(pricing, creator, scenario.avgPromptK, contextWindowTokens);
+  if (!base) return base;
   let { input, output, cacheHit, cacheWrite } = base;
   if (scenario.cacheRetention === "long" && cacheWrite != null) {
     if (creator === "anthropic") cacheWrite = scaleLeg(cacheWrite, 1.6);

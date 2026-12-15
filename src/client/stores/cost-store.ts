@@ -1,7 +1,7 @@
 import { createStore } from "@/client/utils/store";
 import { STORAGE_KEYS } from "@/shared/config";
 import { DEFAULT_COST_FIELDS, type CostFieldId } from "@/shared/scenario";
-import { loadPersistedState, persistState, syncStorageEvents } from "./storage";
+import { initStoreSync, loadPersistedState } from "./storage";
 
 const COST_STORE_VERSION = 1;
 
@@ -37,28 +37,13 @@ export const useCostStore = createStore<CostState>((set, get) => ({
   },
 }));
 
-let costSyncStarted = false;
-
 export function initCostStorageSync(): void {
-  if (costSyncStarted) return;
-  costSyncStarted = true;
-  persistState<CostState>(
-    (listener) =>
-      useCostStore.subscribe((state) => {
-        listener(state);
-      }),
-    () => useCostStore.getState(),
-    {
-      kind: "local",
-      key: STORAGE_KEYS.cost,
-      version: COST_STORE_VERSION,
-      snapshot: (store) => ({ values: store.values }),
-    },
-  );
-  syncStorageEvents<CostState>({
+  initStoreSync<CostState>({
+    store: useCostStore,
+    kind: "local",
     key: STORAGE_KEYS.cost,
     version: COST_STORE_VERSION,
-    read: () => useCostStore.getState(),
+    snapshot: (store) => ({ values: store.values }),
     apply: (state, persisted) => {
       const values = cleanValues((persisted as { values?: unknown } | undefined)?.values);
       if (COST_FIELD_IDS.some((id) => values[id] !== state.values[id])) useCostStore.setState({ values });

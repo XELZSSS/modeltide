@@ -14,7 +14,7 @@ import {
   STATIC_TTL_MS,
 } from "@/shared/config";
 import { OPEN_SOURCE_SORTS } from "@/shared/query-schemas";
-import { getIntelligenceIndex } from "@/server/aa";
+import { getIntelligenceIndex } from "@/server/aa/source";
 import { getClosedReleases } from "@/server/releases/source";
 import { getHomeDashboard } from "@/server/home/source";
 import { getNews } from "@/server/news/source";

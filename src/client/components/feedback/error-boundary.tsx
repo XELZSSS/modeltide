@@ -6,7 +6,7 @@ import EmptyState from "@/client/components/feedback/empty-state";
 import Button from "@/client/components/ui/button";
 import { reportClientError } from "@/client/monitoring";
 import PageContainer from "@/client/components/layout/page-container";
-import { errorTextOf } from "@/client/api/present/error-text";
+import { errorTextOf } from "@/client/api/error-text";
 
 interface ErrorBoundaryProps {
   children: ReactNode;

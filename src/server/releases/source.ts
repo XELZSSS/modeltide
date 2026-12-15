@@ -5,7 +5,7 @@ import type { ClosedReleaseEntry } from "@/shared/types";
 import type { AppContext } from "@/server/api/context";
 import { UpstreamError } from "@/server/api/errors";
 import { getChangelogModels } from "@/server/aa/changelog";
-import { getIntelligenceIndex } from "@/server/aa";
+import { getIntelligenceIndex } from "@/server/aa/source";
 import { fanOut } from "@/server/core/fan-out";
 import { toClosedReleases, toClosedReleasesFromIndex } from "./parse";
 import { definePartialSource, requireRows, type PartialData } from "@/server/core/pipeline";

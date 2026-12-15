@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/client/utils/cn";
-import { CHART_HEIGHT } from "@/client/charts/theme";
+import { CHART_HEIGHT } from "./theme";
 
 export default function ChartFrame({ height = CHART_HEIGHT, children }: { height?: string; children?: ReactNode }) {
   return (

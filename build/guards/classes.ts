@@ -1,6 +1,6 @@
 import { listDirRecursive, type GuardRule } from "./context.ts";
 
-const COLOR_SOURCES = new Set(["src/client/charts/theme.ts"]);
+const COLOR_SOURCES = new Set(["src/client/components/charts/theme.ts"]);
 
 const SPEC_RULES: readonly { pattern: RegExp; message: string }[] = [
   { pattern: /#[0-9a-fA-F]{3,8}\b/, message: "raw colour; use a theme token or a `ui-*` role" },

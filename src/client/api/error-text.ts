@@ -1,6 +1,6 @@
 import type { TFunction, TranslationKey } from "@/shared/i18n";
 import type { ApiDomain } from "@/shared/config/api";
-import { ApiClientError, type ClientErrorKind } from "../transport/error";
+import { ApiClientError, type ClientErrorKind } from "./transport/error";
 
 const KIND_TEXT: Record<ClientErrorKind, { title: TranslationKey; message: TranslationKey }> = {
   "client-abort": { title: "errorAbortedTitle", message: "errorAbortedMessage" },

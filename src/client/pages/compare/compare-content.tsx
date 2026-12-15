@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "@/client/i18n";
 import EmptyState from "@/client/components/feedback/empty-state";
-import { useSuspenseArtificialRankingsState } from "@/client/api/view-models";
+import { qArtificialList } from "@/client/api/query/catalog";
 import { useCompareStore } from "@/client/stores";
 import { useCompareModels, usePruneCompareIds } from "@/client/hooks/use-compare-models";
 import { navigate } from "@/client/router/navigation";
@@ -20,7 +20,7 @@ interface CompareContentProps {
 
 export default function CompareContent({ backTo, children }: CompareContentProps) {
   const { t } = useTranslation();
-  const state = useSuspenseArtificialRankingsState();
+  const state = qArtificialList.useSuspenseListState();
   const models = useCompareModels(state.items);
   const [pruned, setPruned] = useState(false);
   const pruneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

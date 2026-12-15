@@ -1,12 +1,7 @@
-import { useSuspenseCodingAgentRankings } from "@/client/api/view-models";
-import TabStateShell from "@/client/components/navigation/tab-state-shell";
+import { qCodingAgentRankings } from "@/client/api/query/catalog";
 import CodingAgentView from "./coding-agent-view";
+import { createRankingTab } from "./ranking-tab";
 
-export default function CodingAgentRankingsTab() {
-  const state = useSuspenseCodingAgentRankings();
-  return (
-    <TabStateShell state={state} domain="codingAgentRankings">
-      <CodingAgentView rows={state.items} />
-    </TabStateShell>
-  );
-}
+export default createRankingTab(qCodingAgentRankings.useSuspenseListState, "codingAgentRankings", (state) => (
+  <CodingAgentView rows={state.items} />
+));

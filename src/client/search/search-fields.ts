@@ -17,6 +17,8 @@ interface SourceSearchRow {
 
 type SearchFieldAccessor<T> = (item: T) => (string | null | undefined)[];
 
+export type SearchItem = SourceSearchRow[keyof SourceSearchRow];
+
 export const SEARCH_FIELDS = {
   aa: (m: ArtificialAnalysisModel) => [m.name, m.slug, m.short_name, m.model_creators?.name],
   or: (e: OpenRouterRankEntry) => [e.name, e.id, e.creator],

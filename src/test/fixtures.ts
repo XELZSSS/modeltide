@@ -51,6 +51,55 @@ export function openSourceRow(fields: Partial<OpenSourceModelEntry> = {}): OpenS
   };
 }
 
+export function aaLeaderboardRow(fields: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    id: "claude-opus-5-5-high-id",
+    release: { slug: "claude-opus-5-5", name: "Claude Opus 5.5" },
+    name: "Claude Opus 5.5 (High)",
+    shortName: "Opus 5.5 (high)",
+    deprecated: false,
+    isReasoning: true,
+    isOpenWeights: false,
+    parameters: 32,
+    modelCreatorName: "Anthropic",
+    modelCreatorColor: "#cc785c",
+    intelligenceIndex: 57.6,
+    omniscience: 46.4,
+    price1mInputTokens: 4,
+    price1mOutputTokens: 20,
+    cacheHitPrice: 0.2,
+    cacheWritePrice: 5,
+    outputSpeed: 146.5,
+    timeToFirstToken: 3.2,
+    timeToFirstAnswerToken: 8.4,
+    scores: {
+      "terminalbench-2-1": 0.6,
+      "terminalbench-4-0": 0.55,
+      frontierphysics: 0.45,
+      "gpqa-diamond": 0.83,
+      "gdpval-aa-normalized": 1586.76,
+      "aa-analyst-agent": 0.72,
+      "omniscience-accuracy": 0.66,
+      "omniscience-non-hallucination": 0.414,
+    },
+    ...fields,
+  };
+}
+
+export function emptyHomeLists() {
+  return {
+    codingAgents: [],
+    opensource: [],
+    openSourceTasks: [],
+    intelligence: [],
+    coding: [],
+    usage: [],
+    decision: [],
+    providers: [],
+    hallucinations: [],
+  };
+}
+
 export const okLeg = <T>(label: string, value: T) => ({ label, run: async () => value });
 
 export const failingLeg = (label: string, reason: unknown) => ({

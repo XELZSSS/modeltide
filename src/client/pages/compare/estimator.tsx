@@ -9,7 +9,7 @@ import CardContent from "@/client/components/layout/card-content";
 import CardHeader from "@/client/components/layout/card-header";
 import Dot from "@/client/components/ui/dot";
 import { useTranslation } from "@/client/i18n";
-import { seriesColor, useChartTheme } from "@/client/charts/theme";
+import { seriesColor, useChartTheme } from "@/client/components/charts/theme";
 import { useCostEstimates } from "./cost-inputs";
 import CostForm from "./cost-form";
 import { WinnerMark } from "./winner-marks";

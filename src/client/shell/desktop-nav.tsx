@@ -1,18 +1,23 @@
+import { lazy, Suspense } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "@/client/i18n";
 import { REPO_URL } from "@/client/nav/nav-config";
 import { usePrefetch } from "@/client/hooks/use-prefetch";
 import { FOCUS_RING, ICON_BUTTON } from "@/client/components/ui/interactive-classes";
 import { PAGE_GUTTER, PAGE_WIDTH } from "@/client/nav/layout";
-import NavSearch from "@/client/search/nav-search";
+import { Search } from "@/client/components/ui/icons";
+import { useDevice } from "@/client/device";
 import ThemeToggle from "./theme-toggle";
 import LanguageToggle from "./language-toggle";
 import { useNavItems } from "./use-nav-items";
+
+const NavSearch = lazy(() => import("@/client/search/nav-search"));
 
 const INNER = `${PAGE_WIDTH} ${PAGE_GUTTER} flex items-center gap-1`;
 
 export default function DesktopNav() {
   const { t } = useTranslation();
+  const isMobile = useDevice();
   const { all, isActive } = useNavItems();
   const { hover, cancel } = usePrefetch();
 
@@ -44,7 +49,23 @@ export default function DesktopNav() {
           ))}
         </div>
         <div className="ml-auto flex min-w-0 items-center gap-2">
-          <NavSearch />
+          {!isMobile && (
+            <Suspense
+              fallback={
+                <button
+                  type="button"
+                  title={t("searchAction")}
+                  aria-label={t("searchAction")}
+                  disabled
+                  className={ICON_BUTTON}
+                >
+                  <Search size={16} aria-hidden="true" />
+                </button>
+              }
+            >
+              <NavSearch />
+            </Suspense>
+          )}
           <ThemeToggle />
           <LanguageToggle />
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={ICON_BUTTON}>
